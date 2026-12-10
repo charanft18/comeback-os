@@ -1,1047 +1,651 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="aurora">
+<html lang="en" data-mode="grind">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#07080A" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070913" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="Comeback OS v4.5 — Flagship Personal Discipline, Focus & CSE Mastery System" />
-  <title>Comeback OS v4.5 — Luxury Discipline System</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <meta name="description" content="Comeback OS — Dual-Mode Personal Discipline, Deep Focus & Momentum Operating System." />
+  <title>Comeback OS</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2300f5d4'/%3E%3Cstop offset='100%25' stop-color='%237b2cbf'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23070913'/%3E%3Cpath d='M36 10L16 36h14l-2 18 20-26H34l2-18z' fill='url(%23g)'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <!-- Ambient Specular Orbs & Readiness Aura -->
-  <div class="bg-orbs" id="bgOrbs" aria-hidden="true">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
+  <!-- Dynamic Aurora Ambient Background -->
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-orb orb-1"></div>
+    <div class="aurora-orb orb-2"></div>
+    <div class="aurora-orb orb-3"></div>
   </div>
 
-  <!-- Global Tactile Toast -->
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-  <!-- Hidden Silent Audio Bridge for Android Chrome MediaSession Lock-Screen Controls -->
-  <audio id="mediaBridgeAudio" loop playsinline aria-hidden="true" style="display:none;"></audio>
-
-  <div class="app-shell">
-    <!-- Desktop Left Navigation Rail (5 Tabs) -->
-    <aside class="rail" aria-label="Primary Navigation">
-      <div class="brand rail-brand">
-        <span class="brand-dot"></span>
-        <div class="brand-text">
-          <span class="brand-name">Comeback OS</span>
-          <span class="brand-ver tnum">v4.5 PRO</span>
-        </div>
+  <!-- Top App Header -->
+  <header class="app-header glass-panel">
+    <div class="header-left">
+      <div class="brand-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
       </div>
-
-      <button class="nav-item active" data-tab="launcher" onclick="switchTab('launcher')">
-        <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.8"/></svg>
-        <span>Launcher</span>
-      </button>
-
-      <button class="nav-item" data-tab="mission" onclick="switchTab('mission')">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-        <span>Mission</span>
-      </button>
-
-      <button class="nav-item" data-tab="telemetry" onclick="switchTab('telemetry')">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
-        <span>Telemetry</span>
-      </button>
-
-      <button class="nav-item" data-tab="explore" onclick="switchTab('explore')">
-        <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-        <span>Explore</span>
-      </button>
-
-      <button class="nav-item" data-tab="vault" onclick="switchTab('vault')">
-        <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <span>Vault</span>
-      </button>
-
-      <div class="rail-footer">
-        <button class="rail-cmd-btn" onclick="openCommandPalette()">
-          <svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <span>Command</span>
-          <kbd class="tnum">⌘K</kbd>
-        </button>
-        <div class="rail-badge">B.Tech CSE 2024–28</div>
-        <div class="rail-sub">Hostel Discipline OS</div>
+      <div class="brand-meta">
+        <span class="brand-title">COMEBACK OS</span>
+        <span class="brand-rank" id="header-rank-pill">LVL 1 · INITIATE</span>
       </div>
-    </aside>
-
-    <!-- Main Viewport -->
-    <div class="main-wrap">
-      <!-- Sticky Top Bar -->
-      <header class="topbar">
-        <div class="brand">
-          <span class="brand-dot"></span>
-          <span class="brand-name">Comeback OS</span>
-          <span id="istClock" class="pill tnum clock-pill">--:--:-- IST</span>
-          <span id="shieldPill" class="pill tnum shield-pill" title="Earned Streak Shields (1 per 7 Good Days, max 2)">
-            <svg class="ic-xs" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            <span id="shieldCount">0</span>
-          </span>
-        </div>
-
-        <div class="top-actions">
-          <button id="btnCmdTop" class="icon-btn" onclick="openCommandPalette()" title="Global Command Palette (Ctrl/Cmd+K)">
-            <svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <span class="btn-lbl">Cmd</span>
-          </button>
-
-          <button id="btnSound" class="icon-btn on" onclick="toggleSfx()" title="Tactile Sound &amp; Haptics">
-            <svg class="ic" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-            <span class="btn-lbl">SFX</span>
-          </button>
-
-          <button id="btnAlarms" class="icon-btn on" onclick="toggleMasterAlarms()" title="Master Session Alarms">
-            <svg class="ic" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            <span class="btn-lbl">Alarms</span>
-          </button>
-
-          <button id="btnWake" class="icon-btn" onclick="toggleWakeLock()" title="Keep Screen Awake">
-            <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-            <span class="btn-lbl">Wake</span>
-          </button>
-        </div>
-      </header>
-
-      <!-- Main Content Container -->
-      <main class="content">
-        <!-- 1. Instant 40s CSS Purpose Slideshow Banner -->
-        <section id="purposeBanner" class="glass purpose-banner" onclick="shufflePurposeBanner()" title="Tap to shuffle reminders">
-          <div id="purposeTrack" class="purpose-track"></div>
-          <div class="p-dots">
-            <span class="p-dot"></span><span class="p-dot"></span><span class="p-dot"></span>
-            <span class="p-dot"></span><span class="p-dot"></span><span class="p-dot"></span>
-          </div>
-        </section>
-
-        <!-- 2. 5 Balanced Top Stat Cards -->
-        <section id="topStats" class="stats-grid">
-          <div class="glass stat-card">
-            <span class="stat-lbl">Good Days</span>
-            <span id="stGood" class="stat-val tnum c-em">0</span>
-          </div>
-          <div class="glass stat-card">
-            <span class="stat-lbl">Bad Days</span>
-            <span id="stBad" class="stat-val tnum c-red">0</span>
-          </div>
-          <div class="glass stat-card">
-            <span class="stat-lbl">Total Days</span>
-            <span id="stTotal" class="stat-val tnum c-sky">0</span>
-          </div>
-          <div class="glass stat-card">
-            <span class="stat-lbl">Current Streak</span>
-            <span id="stStreak" class="stat-val tnum c-amb">0</span>
-          </div>
-          <div class="glass stat-card">
-            <span class="stat-lbl">Best Streak</span>
-            <span id="stBest" class="stat-val tnum c-vio">0</span>
-          </div>
-        </section>
-
-        <!-- =========================================================
-             TAB 1: LAUNCHER
-             ========================================================= -->
-        <section id="tab-launcher" class="tab-view">
-          <!-- Late-Night Grace Window Banner (Visible 00:00–02:00 AM IST if yesterday unlogged) -->
-          <div id="graceBanner" class="glass grace-banner hidden">
-            <div class="grace-info">
-              <svg class="ic c-amb" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-              <div>
-                <strong>Late-Night Grace Window Active</strong>
-                <p id="graceText" class="muted">Still up before 2:00 AM IST? You can submit yesterday's draft cleanly.</p>
-              </div>
-            </div>
-            <div class="grace-actions">
-              <button class="btn btn-sm btn-primary" onclick="openSubmitModal(true)">Log Yesterday</button>
-              <button class="btn btn-sm" onclick="dismissGraceWindow()">Start Today</button>
-            </div>
-          </div>
-
-          <!-- Exam & Placement Countdown Strip -->
-          <div class="glass countdown-strip">
-            <div class="strip-head">
-              <span class="strip-lbl">
-                <svg class="ic-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
-                Target Countdowns
-              </span>
-              <button class="btn btn-xs" onclick="openCountdownModal()">
-                <svg class="ic-xs" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                Manage
-              </button>
-            </div>
-            <div id="countdownPills" class="countdown-pills"></div>
-          </div>
-
-          <!-- Two Mode Launcher Cards -->
-          <div class="mode-grid">
-            <button class="glass mode-card" onclick="openMode('holiday')">
-              <div class="mode-card-top">
-                <span class="mode-icon mode-icon-hol">
-                  <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
-                </span>
-                <span class="mode-arrow">
-                  <svg class="ic" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-                </span>
-              </div>
-              <h3>Holiday Mode</h3>
-              <p>Full hostel day routine: 20 clean slots from 5:30 AM to 11:30 PM with 5 Frozen Breaks &amp; Productive bonus.</p>
-              <div class="mode-meta">
-                <span class="pill">20 Slots</span>
-                <span class="pill tnum">80 Base Pts</span>
-                <span class="pill c-em tnum">Target ≥ 60</span>
-                <span id="draftPillHoliday" class="pill tnum">5/20 logged</span>
-              </div>
-            </button>
-
-            <button class="glass mode-card" onclick="openMode('college')">
-              <div class="mode-card-top">
-                <span class="mode-icon mode-icon-col">
-                  <svg class="ic" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-                </span>
-                <span class="mode-arrow">
-                  <svg class="ic" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-                </span>
-              </div>
-              <h3>College Mode</h3>
-              <p>Class &amp; lab day routine: 20 focused slots from 5:30 AM to 11:30 PM with evening Java/DSA &amp; Career blocks.</p>
-              <div class="mode-meta">
-                <span class="pill">20 Slots</span>
-                <span class="pill tnum">80 Base Pts</span>
-                <span class="pill c-em tnum">Target ≥ 60</span>
-                <span id="draftPillCollege" class="pill tnum">3/20 logged</span>
-              </div>
-            </button>
-          </div>
-
-          <!-- Unified Monthly Calendar -->
-          <div class="glass card-pad">
-            <div class="cal-head">
-              <button class="btn btn-sm" onclick="shiftCal(-1)">
-                <svg class="ic" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> Prev
-              </button>
-              <strong id="calTitle" class="sec-title">Month Year</strong>
-              <button class="btn btn-sm" onclick="shiftCal(1)">
-                Next <svg class="ic" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
-              </button>
-            </div>
-            <div id="calGrid" class="cal-grid"></div>
-            <div class="cal-legend">
-              <span><i class="dot dot-em"></i> ≥75% Good</span>
-              <span><i class="dot dot-red"></i> &lt;75% Bad</span>
-              <span><b>H/C</b> Holiday / College</span>
-              <span><b>N/A</b> Unlogged (keeps streak)</span>
-            </div>
-          </div>
-        </section>
-
-        <!-- =========================================================
-             TAB 2: MISSION
-             ========================================================= -->
-        <section id="tab-mission" class="tab-view hidden">
-          <!-- Sticky Live Mission HUD -->
-          <div id="missionHud" class="glass hud">
-            <div class="hud-top">
-              <div class="hud-ring-wrap">
-                <svg width="70" height="70" viewBox="0 0 64 64" class="hud-svg">
-                  <circle cx="32" cy="32" r="27" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="5.5"/>
-                  <!-- 75% Gold Target Threshold Tick -->
-                  <line x1="32" y1="2" x2="32" y2="9" stroke="#F59E0B" stroke-width="2" transform="rotate(270 32 32)"/>
-                  <circle id="hudRingProgress" cx="32" cy="32" r="27" fill="none" stroke="var(--accent)" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="169.65" stroke-dashoffset="169.65" transform="rotate(-90 32 32)"/>
-                </svg>
-                <span id="hudPct" class="hud-pct tnum">0%</span>
-              </div>
-
-              <div class="hud-meta">
-                <div class="hud-title-row">
-                  <strong id="hudModeLbl" class="sec-title">Holiday Mode</strong>
-                  <span id="hudReadinessPill" class="pill tnum">On Track</span>
-                </div>
-                <div class="hud-sub tnum">
-                  <span id="hudScore">0 / 80 pts</span>
-                  <span class="sep">•</span>
-                  <span id="hudLogged">0/20 slots</span>
-                  <span class="sep">•</span>
-                  <span id="hudTargetNote" class="c-amb">Need 60 pts</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="hud-actions">
-              <button class="btn btn-sm" onclick="switchMode()">
-                <svg class="ic" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
-                Switch Mode
-              </button>
-              <button class="btn btn-sm btn-accent" onclick="openFocusStudio()">
-                <svg class="ic" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                Focus Studio
-              </button>
-              <button id="btnQuickPills" class="btn btn-sm" onclick="toggleQuickPills()">
-                <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="4"/></svg>
-                1-Tap Pills
-              </button>
-              <button class="btn btn-sm" onclick="fillRemainingOnTime()">
-                <svg class="ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-                Fill On Time
-              </button>
-              <button class="btn btn-sm btn-danger-soft" onclick="resetCurrentDraft()">
-                <svg class="ic" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-                Reset
-              </button>
-              <button class="btn btn-sm btn-primary" onclick="openSubmitModal(false)">
-                <svg class="ic" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-                Submit Day
-              </button>
-            </div>
-
-            <div id="catChips" class="chip-row"></div>
-          </div>
-
-          <!-- 10-Second Urge Breaker Bar -->
-          <div class="glass urge-bar">
-            <div class="urge-left">
-              <span class="urge-icon">
-                <svg class="ic" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-              </span>
-              <div>
-                <strong>10-Second Urge Breaker</strong>
-                <div class="muted tnum">Resisted today: <span id="urgesCount" class="c-em">0</span></div>
-              </div>
-            </div>
-            <button class="btn btn-sm btn-amb" onclick="openUrgeBreaker()">Break Urge Now</button>
-          </div>
-
-          <!-- Slip Recovery Banner -->
-          <div id="slipBanner" class="glass slip-banner hidden">
-            <svg class="ic c-amb" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-            <div>
-              <strong>Slip Detected — Immediate Recovery Protocol</strong>
-              <p class="muted">One slipped slot never ruins the day. Lock in the very next slot On Time to boost your Slip-Recovery Rate.</p>
-            </div>
-          </div>
-
-          <!-- Swipe Gesture Discoverability Hint -->
-          <div class="swipe-hint muted">
-            <span>Swipe right on any active slot for <b>On time</b> • Swipe left for <b>Late</b></span>
-          </div>
-
-          <!-- 20-Slot Mission List -->
-          <div id="slotList" class="slot-list"></div>
-        </section>
-
-        <!-- =========================================================
-             TAB 3: TELEMETRY (PURE SVG ANALYTICS)
-             ========================================================= -->
-        <section id="tab-telemetry" class="tab-view hidden">
-          <!-- Pro Telemetry KPI Strip -->
-          <div class="tel-kpi-grid">
-            <div class="glass tel-kpi">
-              <span class="stat-lbl">Slip-Recovery Rate</span>
-              <span id="srrVal" class="tel-kpi-val tnum c-em">--%</span>
-              <span id="srrSub" class="muted">Next-slot bounce-back</span>
-            </div>
-            <div class="glass tel-kpi">
-              <span class="stat-lbl">7-Day Velocity</span>
-              <span id="velVal" class="tel-kpi-val tnum c-sky">--%</span>
-              <span id="velSub" class="muted">vs prior 7 days</span>
-            </div>
-            <div class="glass tel-kpi">
-              <span class="stat-lbl">Rolling 7D Grade</span>
-              <span id="gradeVal" class="tel-kpi-val tnum c-amb">--</span>
-              <span id="gradeSub" class="muted">S / A / B / C tier</span>
-            </div>
-            <div class="glass tel-kpi">
-              <span class="stat-lbl">Focus Impact</span>
-              <span id="focusDeltaVal" class="tel-kpi-val tnum c-vio">--</span>
-              <span id="focusDeltaSub" class="muted">≥2h Focus vs 0h days</span>
-            </div>
-          </div>
-
-          <!-- 5-Minute Sunday Weekly Review Ritual Card -->
-          <div id="weeklyReviewCard" class="glass review-banner">
-            <div class="review-left">
-              <span class="mode-icon mode-icon-col">
-                <svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-              </span>
-              <div>
-                <strong>Sunday Weekly Review Ritual</strong>
-                <p id="weeklyRulePreview" class="muted">Run a 5-minute audit of your past 7 days and lock 1 non-negotiable rule for next week.</p>
-              </div>
-            </div>
-                        <button class="btn btn-sm btn-primary" onclick="openWeeklyReview()">Open Review</button>
-          </div>
-
-          <!-- 365-Day Consistency Heatmap -->
-          <div class="glass card-pad">
-            <div class="sec-head">
-              <div>
-                <h3 class="sec-title">365-Day Consistency Heatmap</h3>
-                <p class="muted">Tap any logged day cell to inspect exact points, mode, and journal note.</p>
-              </div>
-              <span id="heatmapYearPill" class="pill tnum">Last 365 Days</span>
-            </div>
-            <div id="heatmapWrap" class="heatmap-wrap"></div>
-          </div>
-
-          <!-- Radar & Sparkline 2-Column Grid -->
-          <div class="two-col">
-            <div class="glass card-pad">
-              <div class="sec-head">
-                <h3 class="sec-title">5-Axis Performance Radar</h3>
-                <span class="pill">All-Time</span>
-              </div>
-              <div id="radarWrap" class="svg-center"></div>
-            </div>
-
-            <div class="glass card-pad">
-              <div class="sec-head">
-                <h3 class="sec-title">14-Day Momentum Sparkline</h3>
-                <span id="peakWindowPill" class="pill tnum">75% Target</span>
-              </div>
-              <div id="sparkWrap" class="svg-center"></div>
-            </div>
-          </div>
-
-          <!-- Category Breakdown & Lifestyle Tag Correlations -->
-          <div class="two-col">
-            <div class="glass card-pad">
-              <div class="sec-head">
-                <h3 class="sec-title">Category Breakdown</h3>
-                <span class="pill">Avg Execution</span>
-              </div>
-              <div id="catBreakdown" class="cat-bars"></div>
-            </div>
-
-            <div class="glass card-pad">
-              <div class="sec-head">
-                <h3 class="sec-title">Lifestyle Tag Correlations</h3>
-                <span class="pill">Score Delta</span>
-              </div>
-              <div id="tagCorrelations" class="tag-corr-list"></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- =========================================================
-             TAB 4: EXPLORE (RESOURCES, SM-2 REVISION, OPPORTUNITIES, BOOKS)
-             ========================================================= -->
-        <section id="tab-explore" class="tab-view hidden">
-          <div class="glass subtab-bar">
-            <button class="subtab-btn active" data-sub="resources" onclick="switchExploreSub('resources')">
-              <svg class="ic-xs" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
-              Resources
-            </button>
-            <button class="subtab-btn" data-sub="sm2" onclick="switchExploreSub('sm2')">
-              <svg class="ic-xs" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10H12V2z"/><path d="M12 12L2.1 12.1"/></svg>
-              SM-2 Queue
-              <span id="sm2DueBadge" class="badge-dot tnum">0</span>
-            </button>
-            <button class="subtab-btn" data-sub="opps" onclick="switchExploreSub('opps')">
-              <svg class="ic-xs" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-              India Opps
-            </button>
-            <button class="subtab-btn" data-sub="books" onclick="switchExploreSub('books')">
-              <svg class="ic-xs" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-              Free Books
-            </button>
-          </div>
-
-          <!-- Sub-tab 1: Smart YouTube Playlist Finder & Tech News -->
-          <div id="exp-resources" class="exp-view">
-            <div class="glass card-pad">
-              <div class="sec-head">
-                <div>
-                  <h3 class="sec-title">Smart YouTube Playlist Finder</h3>
-                  <p class="muted">Direct verified course playlists + universal playlist-only search for any CSE or CRT topic.</p>
-                </div>
-              </div>
-              <div class="search-row">
-                <input id="plSearchInput" type="search" class="input" placeholder="Search topic or course (e.g., DSA, Java, DBMS, Aptitude, React)..." oninput="renderPlaylists()" />
-                <button class="btn btn-sm" onclick="clearPlaylistSearch()">Clear</button>
-              </div>
-              <div id="plChips" class="chip-row"></div>
-              <div id="plList" class="card-grid"></div>
-              <div id="plUniversalWrap" class="mt-16">
-                <h4 class="sub-head">Universal Live YouTube Playlist Search</h4>
-                <div id="plUniversal" class="card-grid-3"></div>
-              </div>
-            </div>
-
-            <div class="glass card-pad mt-16">
-              <div class="sec-head">
-                <div>
-                  <h3 class="sec-title">Today's Engineering &amp; AI Feed</h3>
-                  <p class="muted">Live developer articles synced via Dev.to API (graceful offline fallback).</p>
-                </div>
-                <button class="btn btn-xs" onclick="loadTechNews(true)">Refresh</button>
-              </div>
-              <div id="techNewsList" class="card-grid"></div>
-            </div>
-          </div>
-
-          <!-- Sub-tab 2: Offline SM-2 Spaced Repetition Revision Queue -->
-          <div id="exp-sm2" class="exp-view hidden">
-            <div class="glass card-pad">
-              <div class="sec-head">
-                <div>
-                  <h3 class="sec-title">SM-2 Spaced Repetition Engine</h3>
-                  <p class="muted">Lock solved DSA problems &amp; Core CS concepts into long-term interview memory (1d → 6d → 15d → 38d → 95d).</p>
-                </div>
-                <div class="sm2-stats tnum">
-                  <span class="pill c-amb">Due: <b id="sm2DueCount">0</b></span>
-                  <span class="pill c-em">Total: <b id="sm2TotalCount">0</b></span>
-                </div>
-              </div>
-
-              <div class="sm2-add-form">
-                <input id="sm2TitleInput" type="text" class="input" placeholder="Topic / Problem (e.g., Dijkstra Shortest Path, B+ Trees)..." />
-                <select id="sm2CatInput" class="input select-sm">
-                  <option value="DSA">DSA</option>
-                  <option value="Java">Java</option>
-                  <option value="DBMS">DBMS</option>
-                  <option value="OS">OS</option>
-                  <option value="CN">CN</option>
-                  <option value="System Design">System Design</option>
-                </select>
-                <button class="btn btn-primary btn-sm" onclick="addSm2Card()">Add Card</button>
-              </div>
-
-              <h4 class="sub-head mt-16">Due for Recall Today</h4>
-              <div id="sm2DueList" class="sm2-list"></div>
-
-              <h4 class="sub-head mt-16">All Scheduled Topics</h4>
-              <div id="sm2AllList" class="sm2-list"></div>
-            </div>
-          </div>
-
-          <!-- Sub-tab 3: Live India Student Opportunities Radar -->
-          <div id="exp-opps" class="exp-view hidden">
-            <div class="glass card-pad">
-              <div class="sec-head">
-                <div>
-                  <h3 class="sec-title">India Student Opportunities Radar</h3>
-                  <p class="muted">Verified, zero-scam hiring, internship, hackathon &amp; free certification portals.</p>
-                </div>
-                <span id="oppsDate" class="pill tnum">Today IST</span>
-              </div>
-              <div id="oppsList" class="opps-wrap"></div>
-            </div>
-          </div>
-
-          <!-- Sub-tab 4: Free Books Multi-Platform Search -->
-          <div id="exp-books" class="exp-view hidden">
-            <div class="glass card-pad">
-              <div class="sec-head">
-                <div>
-                  <h3 class="sec-title">Free E-Book Discovery</h3>
-                  <p class="muted">Live Open Library search + instant free filters across Google Play Books, Kindle, Libby &amp; Gutenberg.</p>
-                </div>
-              </div>
-              <div class="search-row">
-                <input id="bookSearchInput" type="search" class="input" placeholder="Search any book, CS textbook, or author..." onkeydown="if(event.key==='Enter') searchFreeBooks()" />
-                <button class="btn btn-primary btn-sm" onclick="searchFreeBooks()">Search</button>
-              </div>
-              <div id="booksPlatformList" class="chip-row mt-12"></div>
-              <div id="booksApiList" class="card-grid mt-16"></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- =========================================================
-             TAB 5: VAULT
-             ========================================================= -->
-        <section id="tab-vault" class="tab-view hidden">
-          <!-- Weekly Backup Health Nudge -->
-          <div id="backupNudge" class="glass slip-banner hidden">
-            <svg class="ic c-amb" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <div style="flex:1">
-              <strong>Weekly Backup Reminder</strong>
-              <p class="muted">It has been 7+ days since your last JSON export. Copy or download a backup to protect your streak.</p>
-            </div>
-            <button class="btn btn-xs btn-primary" onclick="downloadJsonBackup()">Export Now</button>
-          </div>
-
-          <!-- Luxury Theme & LCH Contrast Calibration -->
-          <div class="glass card-pad">
-            <div class="sec-head">
-              <div>
-                <h3 class="sec-title">Appearance &amp; Contrast</h3>
-                <p class="muted">Calibrated obsidian themes with Linear-style contrast tuning.</p>
-              </div>
-            </div>
-            <div class="theme-grid">
-              <button class="theme-chip active" data-theme-pick="aurora" onclick="setTheme('aurora')">
-                <span class="swatch sw-aurora"></span>Aurora Midnight
-              </button>
-              <button class="theme-chip" data-theme-pick="cyber" onclick="setTheme('cyber')">
-                <span class="swatch sw-cyber"></span>Cyber Teal
-              </button>
-              <button class="theme-chip" data-theme-pick="crimson" onclick="setTheme('crimson')">
-                <span class="swatch sw-crimson"></span>Crimson Focus
-              </button>
-              <button class="theme-chip" data-theme-pick="oled" onclick="setTheme('oled')">
-                <span class="swatch sw-oled"></span>Obsidian OLED
-              </button>
-            </div>
-            <div class="slider-row mt-16">
-              <label for="contrastRange">Surface &amp; Border Contrast</label>
-              <input id="contrastRange" type="range" min="30" max="100" value="65" oninput="setContrast(this.value)" />
-              <span id="contrastVal" class="pill tnum">65%</span>
-            </div>
-          </div>
-
-          <!-- Collectible 3D Focus Gems & Mastery Ranks -->
-          <div class="glass card-pad gem-vault-card mt-16">
-            <div class="sec-head">
-              <div>
-                <h3 class="sec-title">Focus Gems &amp; Mastery Ranks</h3>
-                <p class="muted">Unlock crystalline ranks through Good Days, Streaks, and Focus Studio hours.</p>
-              </div>
-              <span id="currentRankPill" class="pill c-vio">Initiate</span>
-            </div>
-            <div id="gemShowcase" class="gem-grid"></div>
-          </div>
-
-          <!-- Master Alarm Engine & Native .ics Export -->
-          <div class="glass card-pad mt-16">
-            <div class="sec-head">
-              <div>
-                <h3 class="sec-title">Master Alarm Engine</h3>
-                <p class="muted">Exact IST start/end alerts with 250% DynamicsCompressor loudness boost &amp; native Calendar export.</p>
-              </div>
-            </div>
-            <div class="alarm-controls">
-              <div class="form-group">
-                <label for="alarmSoundSel">Alarm Ringtone (20 Classical Motifs + My Music)</label>
-                <select id="alarmSoundSel" class="input" onchange="setAlarmSound(this.value)"></select>
-              </div>
-              <div class="slider-row">
-                <label for="alarmVolRange">Master Loudness Boost</label>
-                <input id="alarmVolRange" type="range" min="10" max="250" value="100" oninput="setAlarmVol(this.value)" />
-                <span id="alarmVolVal" class="pill tnum">100%</span>
-              </div>
-              <div class="btn-row">
-                <button class="btn btn-sm" onclick="testAlarmSound()">
-                  <svg class="ic" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                  Test Ringtone
-                </button>
-                <button class="btn btn-sm btn-danger-soft" onclick="stopAlarmSound()">
-                  <svg class="ic" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12"/></svg>
-                  Stop
-                </button>
-                <button class="btn btn-sm btn-primary" onclick="exportScheduleICS()">
-                  <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                  Export .ics Alarms
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Permanent My Music Upload Vault (IndexedDB) -->
-          <div class="glass card-pad mt-16">
-            <div class="sec-head">
-              <div>
-                <h3 class="sec-title">My Music Vault (IndexedDB)</h3>
-                <p class="muted">Upload .mp3, .m4a, or .wav files permanently for Focus Studio &amp; Alarm Ringtones.</p>
-              </div>
-              <span id="storageQuota" class="pill tnum">Checking storage...</span>
-            </div>
-            <div class="btn-row">
-              <label class="btn btn-sm btn-accent upload-lbl">
-                <svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                Upload Audio Files
-                <input id="musicUpload" type="file" accept="audio/*" multiple hidden onchange="handleMusicUpload(event)" />
-              </label>
-            </div>
-            <div id="myMusicList" class="music-list mt-12"></div>
-          </div>
-
-          <!-- 3-Template Shareable PNG Studio -->
-          <div class="glass card-pad mt-16">
-            <div class="sec-head">
-              <div>
-                <h3 class="sec-title">Shareable Comeback PNG Studio</h3>
-                <p class="muted">Privacy-safe, luxury-styled PNG cards ready for Instagram or WhatsApp status.</p>
-              </div>
-            </div>
-            <div class="btn-row">
-              <button class="btn btn-sm" onclick="generateShareCard('receipt')">Obsidian Receipt</button>
-              <button class="btn btn-sm" onclick="generateShareCard('heatmap')">365-Day Heatmap Card</button>
-              <button class="btn btn-sm" onclick="generateShareCard('rank')">Weekly Rank Card</button>
-              <button id="btnDownloadPng" class="btn btn-sm btn-primary hidden" onclick="downloadShareCard()">Download PNG</button>
-            </div>
-            <div class="canvas-wrap mt-12">
-              <canvas id="shareCanvas" width="900" height="1200" class="share-canvas hidden"></canvas>
-            </div>
-          </div>
-
-          <!-- Motivation Quote Generator -->
-          <div class="glass card-pad mt-16">
-            <div class="sec-head">
-              <div>
-                <h3 class="sec-title">Motivation Corner</h3>
-                <p class="muted">Fresh, non-repeating B.Tech CSE &amp; hostel discipline quotes on demand.</p>
-              </div>
-              <div class="btn-row">
-                <select id="quoteCountSel" class="input select-xs tnum">
-                  <option value="1">1</option>
-                  <option value="2">2</option>
-                  <option value="3" selected>3</option>
-                  <option value="4">4</option>
-                  <option value="5">5</option>
-                </select>
-                <button class="btn btn-sm btn-primary" onclick="generateQuotes()">Generate Quotes</button>
-              </div>
-            </div>
-            <div id="quotesBox" class="quotes-box mt-12"></div>
-          </div>
-
-          <!-- v3/v4 JSON Backup & Restore -->
-          <div class="glass card-pad mt-16">
-            <div class="sec-head">
-              <div>
-                <h3 class="sec-title">v3 / v4 JSON Backup &amp; Restore</h3>
-                <p class="muted">100% backward-compatible with v3 backups. Exports history, drafts, SM-2 queue &amp; settings.</p>
-              </div>
-            </div>
-            <div class="btn-row">
-              <button class="btn btn-sm btn-primary" onclick="copyJsonBackup()">Copy JSON Backup</button>
-              <button class="btn btn-sm" onclick="downloadJsonBackup()">Download .json</button>
-              <label class="btn btn-sm upload-lbl">
-                Import .json File
-                <input id="jsonFileInput" type="file" accept=".json,application/json" hidden onchange="importJsonFile(event)" />
-              </label>
-            </div>
-            <textarea id="jsonPaste" class="input json-area mt-12 tnum" rows="4" placeholder="Paste your Comeback OS v3 or v4 JSON backup here..."></textarea>
-            <div class="btn-row mt-12">
-              <button class="btn btn-sm btn-accent" onclick="restorePastedJson()">Restore Pasted Backup</button>
-              <button class="btn btn-sm btn-danger-soft" onclick="clearJsonPaste()">Clear Text</button>
-            </div>
-            <div id="jsonStatus" class="muted mt-8"></div>
-          </div>
-        </section>
-      </main>
     </div>
 
-    <!-- Mobile Floating Bottom Navigation Bar (<768px) -->
-    <nav class="bottom-nav" aria-label="Mobile Navigation">
-      <button class="bnav-item active" data-tab="launcher" onclick="switchTab('launcher')">
-        <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.8"/></svg>
-        <span>Home</span>
+    <div class="header-right">
+      <!-- 1-Tap Dual Mode Switcher -->
+      <button type="button" id="mode-toggle-btn" class="mode-switch" aria-label="Switch Operating Mode">
+        <span class="mode-indicator" id="mode-indicator-dot"></span>
+        <span class="mode-label" id="mode-toggle-label">GRIND MODE</span>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2">
+          <polyline points="17 1 21 5 17 9"></polyline>
+          <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+          <polyline points="7 23 3 19 7 15"></polyline>
+          <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+        </svg>
       </button>
-      <button class="bnav-item" data-tab="mission" onclick="switchTab('mission')">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-        <span>Mission</span>
-      </button>
-      <button class="bnav-item" data-tab="telemetry" onclick="switchTab('telemetry')">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
-        <span>Stats</span>
-      </button>
-      <button class="bnav-item" data-tab="explore" onclick="switchTab('explore')">
-        <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-        <span>Explore</span>
-      </button>
-      <button class="bnav-item" data-tab="vault" onclick="switchTab('vault')">
-        <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <span>Vault</span>
-      </button>
-    </nav>
-  </div>
 
-  <!-- Floating Persistent Mini Focus Pill -->
-  <button id="miniFocusPill" class="mini-focus-pill hidden" onclick="openFocusStudio()">
-    <span class="pulse-dot"></span>
-        <span id="miniFocusTime" class="tnum">25:00</span>
-    <span id="miniFocusSlot">Focus</span>
-  </button>
+      <!-- Settings & Data Vault Trigger -->
+      <button type="button" id="open-settings-btn" class="icon-btn" aria-label="Open Settings and Data Vault" title="Settings & Data Vault">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
 
-  <!-- Floating Jump to NOW Button (Visible in Mission Tab) -->
-  <button id="btnJumpNow" class="fab-now hidden" onclick="jumpToNowSlot()" title="Jump to Active IST Slot">
-    <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
-    <span>NOW</span>
-  </button>
+  <!-- Main Scrollable Viewport -->
+  <main class="app-main" id="app-main">
 
-  <!-- =========================================================================
-       MODAL 1: ZEN FOCUS STUDIO
-       ========================================================================= -->
-  <div id="focusModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Zen Focus Studio">
-    <div id="focusShell" class="glass modal-card focus-shell">
-      <div class="focus-head">
-        <div>
-          <span class="pill" id="focusSlotBadge">Deep Work Session</span>
-          <h3 id="focusSlotTitle" class="sec-title mt-4">Zen Focus Studio</h3>
-        </div>
-        <div class="btn-row">
-          <button class="icon-btn" onclick="toggleFocusPiP()" title="Picture-in-Picture Floating Timer">
-            <svg class="ic" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="12" y="11" width="8" height="6" rx="1"/></svg>
-          </button>
-          <button id="btnFocusRotate" class="icon-btn hidden" onclick="toggleFocusLandscape()" title="Rotate 9:16 / 16:9 Layout">
-            <svg class="ic" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M12 18h.01"/></svg>
-          </button>
-          <button id="btnFocusFS" class="icon-btn" onclick="toggleFocusFullscreen()" title="Edge-to-Edge Fullscreen (9:16 / 16:9)">
-            <svg class="ic" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-          </button>
-          <button class="icon-btn" onclick="closeFocusStudio()" title="Minimize Focus Studio">
-            <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>
-        </div>
-      </div>
-
-      <div class="focus-body">
-        <!-- Left/Top: Timer & Breathing Pane -->
-        <div class="focus-timer-pane">
-          <div class="focus-mode-tabs">
-            <button class="subtab-btn active" data-fmode="timer" onclick="setFocusMode('timer')">Timer</button>
-            <button class="subtab-btn" data-fmode="pomodoro" onclick="setFocusMode('pomodoro')">Pomodoro</button>
-            <button class="subtab-btn" data-fmode="stopwatch" onclick="setFocusMode('stopwatch')">Stopwatch</button>
+    <!-- ================================================================ -->
+    <!-- TAB 1: COMMAND CENTER DASHBOARD                                  -->
+    <!-- ================================================================ -->
+    <section id="view-command" class="tab-view active" aria-labelledby="nav-command">
+      <!-- Greeting & Comeback Score Hero -->
+      <div class="glass-card hero-card">
+        <div class="hero-top">
+          <div class="hero-copy">
+            <p class="eyebrow" id="dashboard-date-label">TODAY</p>
+            <h1 class="hero-greeting" id="dashboard-greeting">Ready to Execute.</h1>
+            <p class="momentum-cue" id="momentum-banner-text">Lock your Top 3 non-negotiables and build momentum.</p>
           </div>
 
-          <div class="focus-clock-ring">
-            <svg width="210" height="210" viewBox="0 0 200 200">
-              <circle cx="100" cy="100" r="88" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="8"/>
-              <circle id="focusRingProg" cx="100" cy="100" r="88" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="552.92" stroke-dashoffset="0" transform="rotate(-90 100 100)"/>
+          <div class="score-ring-wrap" aria-label="Daily Comeback Score">
+            <svg class="score-ring" viewBox="0 0 120 120">
+              <circle class="ring-track" cx="60" cy="60" r="50"></circle>
+              <circle class="ring-progress" id="comeback-ring-circle" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
             </svg>
-            <div class="focus-clock-inner">
-              <div id="focusDisplay" class="focus-digits tnum">25:00</div>
-              <div id="focusPhaseLbl" class="muted">Ready to Lock In</div>
+            <div class="score-ring-center">
+              <span class="score-value" id="comeback-score-value">0%</span>
+              <span class="score-sub">SCORE</span>
             </div>
           </div>
-
-          <!-- Timer Presets -->
-          <div id="focusPresets" class="chip-row center-row">
-            <button class="chip" onclick="setFocusMinutes(25)">25m</button>
-            <button class="chip" onclick="setFocusMinutes(45)">45m</button>
-            <button class="chip" onclick="setFocusMinutes(60)">60m</button>
-            <button class="chip" onclick="setFocusMinutes(90)">90m</button>
-          </div>
-
-          <div class="btn-row center-row mt-12">
-            <button id="btnFocusStart" class="btn btn-primary" onclick="toggleFocusRun()">Start Focus</button>
-            <button class="btn" onclick="resetFocusTimer()">Reset</button>
-            <button id="btnFocusLap" class="btn hidden" onclick="recordStopwatchLap()">Lap</button>
-          </div>
-
-          <!-- Focus Purity & Distraction Counter -->
-          <div class="purity-bar mt-12">
-            <span class="tnum">Purity: <b id="focusPurityVal" class="c-em">100%</b> (<span id="focusDistractions">0</span> slips)</span>
-            <button class="btn btn-xs" onclick="logFocusDistraction(true)">+1 Distraction</button>
-            <button class="btn btn-xs" onclick="toggleBoxBreathing()">Box Breathe</button>
-          </div>
-
-          <!-- Box Breathing 16s Pacer -->
-          <div id="breathBox" class="breath-box hidden mt-12">
-            <div id="breathOrb" class="breath-orb"></div>
-            <span id="breathText" class="tnum">Inhale — 4s</span>
-          </div>
-
-          <!-- Stopwatch Laps -->
-          <div id="lapsList" class="laps-list hidden mt-12"></div>
         </div>
 
-        <!-- Right/Bottom: Web Audio Studio Pane -->
-        <div class="focus-audio-pane">
-          <div class="audio-head">
-            <strong class="sec-title">Audio Studio</strong>
-            <div class="slider-inline">
-              <input id="focusVolRange" type="range" min="0" max="150" value="85" oninput="setFocusVol(this.value)" />
-              <span id="focusVolVal" class="pill tnum">85%</span>
-            </div>
+        <!-- Telemetry Strip -->
+        <div class="telemetry-grid">
+          <div class="telemetry-item">
+            <span class="tele-label">STREAK</span>
+            <span class="tele-val" id="dash-streak-val">0d</span>
           </div>
-
-          <div class="focus-mode-tabs mt-8">
-            <button class="subtab-btn active" data-atab="binaural" onclick="switchAudioTab('binaural')">Binaural</button>
-            <button class="subtab-btn" data-atab="music" onclick="switchAudioTab('music')">Synth (24)</button>
-            <button class="subtab-btn" data-atab="noise" onclick="switchAudioTab('noise')">Noise</button>
-            <button class="subtab-btn" data-atab="mymusic" onclick="switchAudioTab('mymusic')">My Music</button>
+          <div class="telemetry-item">
+            <span class="tele-label">SHIELDS</span>
+            <span class="tele-val" id="dash-shields-val">0/3</span>
           </div>
-
-          <div id="audioTrackGrid" class="audio-track-grid mt-12"></div>
-
-          <div class="audio-now mt-12">
-            <span id="audioNowLbl" class="muted">Audio Idle</span>
-            <button class="btn btn-xs btn-danger-soft" onclick="stopAllFocusAudio()">Stop Audio</button>
+          <div class="telemetry-item">
+            <span class="tele-label">FOCUS</span>
+            <span class="tele-val" id="dash-focus-val">0m</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="tele-label">TOTAL XP</span>
+            <span class="tele-val" id="dash-xp-val">0</span>
           </div>
         </div>
       </div>
-    </div>
-  </div>
 
-  <!-- =========================================================================
-       MODAL 2: GLOBAL COMMAND PALETTE (⌘K)
-       ========================================================================= -->
-  <div id="cmdModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Command Palette">
-    <div class="glass modal-card cmd-card">
-      <div class="cmd-head">
-        <svg class="ic muted" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input id="cmdInput" type="search" class="cmd-input" placeholder="Type a command, timer, theme, playlist, or tab..." oninput="renderCommandList()" />
-        <button class="btn btn-xs" onclick="closeCommandPalette()">ESC</button>
-      </div>
-      <div id="cmdList" class="cmd-list"></div>
-    </div>
-  </div>
+      <!-- Quick-Action Launchpad -->
+      <div class="launchpad-grid" role="group" aria-label="Quick Actions">
+        <button type="button" class="launch-btn glass-card" data-action="quick-focus">
+          <span class="launch-icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          </span>
+          <span class="launch-text">Start Focus</span>
+        </button>
 
-  <!-- =========================================================================
-       MODAL 3: SUBMIT DAY MODAL
-       ========================================================================= -->
-  <div id="submitModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Submit Day">
-    <div class="glass modal-card">
-      <div class="modal-head">
-        <h3 id="submitModalTitle" class="sec-title">Submit Daily Execution</h3>
-        <button class="icon-btn" onclick="closeModal('submitModal')">
-          <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <button type="button" class="launch-btn glass-card" data-action="quick-win">
+          <span class="launch-icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
+          </span>
+          <span class="launch-text">Log Win</span>
+        </button>
+
+        <button type="button" class="launch-btn glass-card" data-action="quick-checkin">
+          <span class="launch-icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+          </span>
+          <span class="launch-text">Check-In</span>
+        </button>
+
+        <button type="button" class="launch-btn glass-card" data-action="quick-dump">
+          <span class="launch-icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+          </span>
+          <span class="launch-text">Brain Dump</span>
         </button>
       </div>
-      <div id="submitSummary" class="submit-summary tnum"></div>
 
-      <!-- Streak Shield Option (Only visible if <75% and shields > 0) -->
-      <div id="shieldOfferBox" class="shield-offer hidden mt-12">
-        <label class="check-row">
-          <input id="useShieldCheck" type="checkbox" />
-          <span>Use 1 Earned Streak Shield to freeze your streak on this &lt;75% day</span>
-        </label>
+      <!-- Top 3 Non-Negotiables -->
+      <div class="glass-card section-card">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Top 3 Non-Negotiables</h2>
+            <p class="section-sub" id="top3-counter-label">0 of 3 locked in today</p>
+          </div>
+          <span class="xp-chip">+25 XP EACH</span>
+        </div>
+
+        <form id="top3-form" class="inline-add-form" autocomplete="off">
+          <input type="text" id="top3-input" class="glass-input" maxlength="90" placeholder="Add a critical non-negotiable (max 3)..." aria-label="New non-negotiable task" />
+          <button type="submit" id="top3-add-btn" class="btn btn-primary">Lock</button>
+        </form>
+
+        <ul id="top3-list" class="task-list" aria-live="polite"></ul>
+        <div id="top3-empty" class="empty-state hidden">
+          <p>No non-negotiables locked for today.</p>
+          <button type="button" class="btn btn-ghost btn-sm" id="top3-empty-cta">Focus Input Above</button>
+        </div>
       </div>
 
-      <div class="mt-16">
-        <label class="sub-head">Quick Lifestyle Correlation Tags (1-Tap)</label>
-        <div id="submitTags" class="chip-row mt-8"></div>
+      <!-- Today's Mode-Adaptive Habits Preview -->
+      <div class="glass-card section-card">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Today's Protocol</h2>
+            <p class="section-sub" id="dash-protocol-mode-hint">Showing Grind Mode targets</p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" data-nav-jump="habits">Manage All</button>
+        </div>
+        <ul id="dash-habits-list" class="habit-list"></ul>
+        <div id="dash-habits-empty" class="empty-state hidden">
+          <p>No habits configured yet. Build your daily protocol.</p>
+          <button type="button" class="btn btn-primary btn-sm" data-action="open-habit-modal">+ Create First Habit</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: HABIT, STREAK & CONSISTENCY ENGINE                        -->
+    <!-- ================================================================ -->
+    <section id="view-habits" class="tab-view" aria-labelledby="nav-habits">
+      <div class="glass-card section-card">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Consistency Protocol</h2>
+            <p class="section-sub">Dual targets adapt automatically to your active mode.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" data-action="open-habit-modal">+ New Habit</button>
+        </div>
+
+        <!-- Streak & Shield Status Banner -->
+        <div class="shield-banner">
+          <div class="shield-info">
+            <span class="shield-badge">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              <strong id="habit-shield-count">0 / 3</strong> Shields
+            </span>
+            <span class="shield-desc" id="habit-shield-progress">7-day streak earns +1 Comeback Shield</span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-xs" id="toggle-archived-btn">Show Archived</button>
+        </div>
+
+        <!-- Category Filter Chips -->
+        <div class="chip-row" id="habit-category-filters" role="tablist">
+          <button type="button" class="chip active" data-cat="all">All</button>
+          <button type="button" class="chip" data-cat="Study/Skill">Study / Skill</button>
+          <button type="button" class="chip" data-cat="Health/Body">Health / Body</button>
+          <button type="button" class="chip" data-cat="Mindset">Mindset</button>
+          <button type="button" class="chip" data-cat="Project/Work">Project / Work</button>
+        </div>
+
+        <ul id="habits-full-list" class="habit-list"></ul>
+
+        <div id="habits-empty-state" class="empty-state hidden">
+          <p>Your habit engine is empty. Add habits with both Grind and Reset targets so you never break the chain.</p>
+          <button type="button" class="btn btn-primary" data-action="open-habit-modal">+ Create Your First Habit</button>
+        </div>
       </div>
 
-      <div class="mt-16">
-        <label for="submitNote" class="sub-head">1-Line Reflection Note</label>
-        <input id="submitNote" type="text" class="input mt-8" maxlength="160" placeholder="How did today feel? What made you proud or slipped?" />
+      <!-- 70-Day Consistency Heatmap -->
+      <div class="glass-card section-card">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">70-Day Consistency Matrix</h2>
+            <p class="section-sub">Daily intensity calculated from Comeback Score</p>
+          </div>
+          <div class="heatmap-legend" aria-hidden="true">
+            <span>Less</span>
+            <i class="hm-cell lv-0"></i>
+            <i class="hm-cell lv-1"></i>
+            <i class="hm-cell lv-2"></i>
+            <i class="hm-cell lv-3"></i>
+            <i class="hm-cell lv-4"></i>
+            <span>More</span>
+          </div>
+        </div>
+        <div class="heatmap-scroll">
+          <div id="consistency-heatmap" class="heatmap-grid" role="img" aria-label="70-day consistency heatmap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 3: DEEP FOCUS & EXECUTION STUDIO                             -->
+    <!-- ================================================================ -->
+    <section id="view-focus" class="tab-view" aria-labelledby="nav-focus">
+      <div class="glass-card studio-card">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="studio-title">Deep Focus Lab</h2>
+            <p class="section-sub" id="studio-subtitle">1 XP earned per completed focus minute</p>
+          </div>
+          <span class="xp-chip" id="studio-session-xp">+25 XP READY</span>
+        </div>
+
+        <!-- Timer Presets -->
+        <div class="chip-row" id="timer-preset-row">
+          <button type="button" class="chip active" data-preset="pomodoro" data-mins="25">Pomodoro 25m</button>
+          <button type="button" class="chip" data-preset="deep" data-mins="50">Deep Work 50m</button>
+          <button type="button" class="chip" data-preset="sprint" data-mins="15">Sprint 15m</button>
+          <button type="button" class="chip" data-preset="breathe" data-mins="4">Box Breathe 4m</button>
+          <button type="button" class="chip" data-preset="custom" data-mins="30">Custom</button>
+        </div>
+
+        <!-- Custom Minutes Bar (Hidden unless Custom selected) -->
+        <div id="custom-timer-bar" class="custom-timer-bar hidden">
+          <label for="custom-mins-input">Minutes (1–180):</label>
+          <input type="number" id="custom-mins-input" class="glass-input compact-input" min="1" max="180" value="30" />
+          <button type="button" id="apply-custom-mins-btn" class="btn btn-ghost btn-sm">Set</button>
+        </div>
+
+        <!-- Task Link Selector -->
+        <div class="field-group">
+          <label for="focus-task-select" class="field-label">Linked Objective</label>
+          <select id="focus-task-select" class="glass-select">
+            <option value="">General Deep Focus Block</option>
+          </select>
+        </div>
+
+        <!-- Timer Display OR Box-Breathing Visual Pacer -->
+        <div class="timer-stage">
+          <div id="standard-timer-visual" class="timer-dial">
+            <svg class="timer-svg" viewBox="0 0 220 220">
+              <circle class="timer-track" cx="110" cy="110" r="96"></circle>
+              <circle class="timer-progress" id="focus-ring-circle" cx="110" cy="110" r="96" stroke-dasharray="603.19" stroke-dashoffset="0"></circle>
+            </svg>
+            <div class="timer-readout">
+              <span class="timer-clock" id="focus-clock-display">25:00</span>
+              <span class="timer-state" id="focus-state-label">READY TO LOCK IN</span>
+            </div>
+          </div>
+
+          <div id="breathing-pacer-visual" class="breathing-stage hidden">
+            <div class="breath-circle" id="breath-circle">
+              <span id="breath-phase-text">INHALE</span>
+              <small id="breath-countdown-text">4s</small>
+            </div>
+            <p class="breath-sub" id="breath-total-remaining">Session remaining: 04:00</p>
+          </div>
+        </div>
+
+        <!-- Primary Timer Controls -->
+        <div class="timer-controls">
+          <button type="button" id="timer-start-pause-btn" class="btn btn-primary btn-lg">Start Session</button>
+          <button type="button" id="timer-reset-btn" class="btn btn-ghost">Reset</button>
+          <button type="button" id="timer-complete-now-btn" class="btn btn-ghost" title="Log elapsed minutes now">Finish Early</button>
+        </div>
+
+        <!-- Web Audio API Soundscape Engine (Zero External Dependencies) -->
+        <div class="soundscape-panel">
+          <div class="soundscape-head">
+            <span class="field-label">Offline Web Audio Soundscape</span>
+            <button type="button" id="audio-mute-toggle" class="btn btn-ghost btn-xs">Audio: OFF</button>
+          </div>
+          <div class="sound-grid" id="soundscape-selector">
+            <button type="button" class="sound-pill active" data-sound="none">Silent</button>
+            <button type="button" class="sound-pill" data-sound="brown">Brown Noise</button>
+            <button type="button" class="sound-pill" data-sound="pink">Pink Rain</button>
+            <button type="button" class="sound-pill" data-sound="binaural">40Hz Focus</button>
+            <button type="button" class="sound-pill" data-sound="drone">Calm Drone</button>
+          </div>
+          <div class="volume-row">
+            <span class="vol-label">Gain</span>
+            <input type="range" id="soundscape-volume" min="0" max="100" value="45" aria-label="Soundscape Volume" />
+            <button type="button" id="test-chime-btn" class="btn btn-ghost btn-xs">Test Chime</button>
+          </div>
+        </div>
       </div>
 
-      <div class="btn-row mt-16 end-row">
-        <button class="btn" onclick="closeModal('submitModal')">Cancel</button>
-        <button class="btn btn-primary" onclick="confirmSubmitDay()">Save &amp; Submit</button>
+      <!-- Distraction Blocker Scratchpad -->
+      <div class="glass-card section-card">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Distraction Park</h2>
+            <p class="section-sub">Dump random thoughts in 2 seconds without breaking focus.</p>
+          </div>
+          <button type="button" id="clear-parked-btn" class="btn btn-ghost btn-xs">Clear All</button>
+        </div>
+
+        <form id="distraction-form" class="inline-add-form" autocomplete="off">
+          <input type="text" id="distraction-input" class="glass-input" maxlength="140" placeholder="Park a distracting thought or idea..." aria-label="Park a distracting thought" />
+          <button type="submit" class="btn btn-primary">Park</button>
+        </form>
+
+        <ul id="distraction-list" class="scratchpad-list"></ul>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 4: EXPLORE & KNOWLEDGE AGGREGATOR                            -->
+    <!-- ================================================================ -->
+    <section id="view-explore" class="tab-view" aria-labelledby="nav-explore">
+      <div class="glass-card section-card">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Resource Intelligence Hub</h2>
+            <p class="section-sub">Live Open Library ebooks, study frameworks & curated playbooks.</p>
+          </div>
+          <span class="xp-chip" id="explore-source-badge">LIVE + OFFLINE</span>
+        </div>
+
+        <!-- Unified Search Bar -->
+        <form id="explore-search-form" class="inline-add-form" autocomplete="off">
+          <input type="search" id="explore-search-input" class="glass-input" placeholder="Search books, topics, mental models, coding..." aria-label="Search learning resources" />
+          <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+
+        <!-- Resource Type Filter -->
+        <div class="chip-row" id="explore-type-filters">
+          <button type="button" class="chip active" data-etype="all">All Sources</button>
+          <button type="button" class="chip" data-etype="ebook">Live Ebooks</button>
+          <button type="button" class="chip" data-etype="playbook">Mental Models</button>
+          <button type="button" class="chip" data-etype="playlist">Focus Audio/Video</button>
+          <button type="button" class="chip" data-etype="saved">Saved Vault</button>
+        </div>
+
+        <div id="explore-status-bar" class="explore-status hidden"></div>
+        <div id="explore-results-grid" class="explore-grid"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 5: ANALYTICS, GAMIFICATION & REFLECTION VAULT                -->
+    <!-- ================================================================ -->
+    <section id="view-vault" class="tab-view" aria-labelledby="nav-vault">
+      <!-- XP & Rank Progression Card -->
+      <div class="glass-card section-card">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="vault-rank-title">Rank: Initiate</h2>
+            <p class="section-sub" id="vault-xp-subtitle">0 XP · Next rank at 250 XP</p>
+          </div>
+          <span class="xp-chip" id="vault-level-badge">LEVEL 1</span>
+        </div>
+
+        <div class="xp-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="vault-xp-progressbar">
+          <div class="xp-bar-fill" id="vault-xp-fill" style="width: 0%"></div>
+        </div>
+
+        <!-- Weekly Auto-Review Summary -->
+        <div class="weekly-review-grid">
+          <div class="review-stat">
+            <span class="rev-num" id="rev-focus-hours">0.0h</span>
+            <span class="rev-lbl">7d Focus</span>
+          </div>
+          <div class="review-stat">
+            <span class="rev-num" id="rev-habit-rate">0%</span>
+            <span class="rev-lbl">Habit Rate</span>
+          </div>
+          <div class="review-stat">
+            <span class="rev-num" id="rev-best-day">—</span>
+            <span class="rev-lbl">Best Day</span>
+          </div>
+          <div class="review-stat">
+            <span class="rev-num" id="rev-current-streak">0d</span>
+            <span class="rev-lbl">Streak</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Milestone Badges Grid -->
+      <div class="glass-card section-card">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Milestone Badges</h2>
+            <p class="section-sub" id="badges-unlocked-count">0 of 8 unlocked</p>
+          </div>
+        </div>
+        <div id="badges-grid" class="badges-grid"></div>
+      </div>
+
+      <!-- Daily Energy/Mood Check-In -->
+      <div class="glass-card section-card">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Daily Telemetry Check-In</h2>
+            <p class="section-sub">Calibrate energy & focus (+10 XP once daily)</p>
+          </div>
+          <span class="xp-chip" id="checkin-status-chip">PENDING</span>
+        </div>
+
+        <div class="checkin-sliders">
+          <div class="slider-block">
+            <div class="slider-top">
+              <label for="energy-range">Physical & Mental Energy</label>
+              <strong id="energy-val-label">3 / 5</strong>
+            </div>
+            <input type="range" id="energy-range" min="1" max="5" value="3" />
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-top">
+              <label for="focus-quality-range">Clarity & Focus Readiness</label>
+              <strong id="focus-quality-label">3 / 5</strong>
+            </div>
+            <input type="range" id="focus-quality-range" min="1" max="5" value="3" />
+          </div>
+        </div>
+
+        <button type="button" id="save-checkin-btn" class="btn btn-primary btn-block">Log Today's Check-In</button>
+      </div>
+
+      <!-- Quick Win & Micro-Journal Feed -->
+      <div class="glass-card section-card">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Quick Wins & Reflection Log</h2>
+            <p class="section-sub">Capture proof of progress and lessons learned</p>
+          </div>
+        </div>
+
+        <form id="win-log-form" class="win-form" autocomplete="off">
+          <div class="win-form-row">
+            <select id="win-tag-select" class="glass-select compact-select" aria-label="Entry type">
+              <option value="WIN">Quick Win</option>
+              <option value="LESSON">Lesson</option>
+              <option value="GRATEFUL">Gratitude</option>
+            </select>
+            <input type="text" id="win-text-input" class="glass-input" maxlength="180" placeholder="Write a 1-line win or reflection..." aria-label="Log entry" />
+            <button type="submit" class="btn btn-primary">Save</button>
+          </div>
+        </form>
+
+        <ul id="wins-feed-list" class="wins-list"></ul>
+        <div id="wins-empty-state" class="empty-state hidden">
+          <p>No wins logged yet. Record your first win to build undeniable evidence.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================================================================== -->
+  <!-- FIXED BOTTOM NAVIGATION BAR (5 ERGONOMIC TABS)                     -->
+  <!-- ================================================================== -->
+  <nav class="bottom-nav glass-panel" aria-label="Primary Navigation">
+    <button type="button" class="nav-item active" id="nav-command" data-tab="command">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
+      <span>Command</span>
+    </button>
+
+    <button type="button" class="nav-item" id="nav-habits" data-tab="habits">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+      <span>Habits</span>
+    </button>
+
+    <button type="button" class="nav-item" id="nav-focus" data-tab="focus">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+      <span>Focus</span>
+    </button>
+
+    <button type="button" class="nav-item" id="nav-explore" data-tab="explore">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
+      <span>Explore</span>
+    </button>
+
+    <button type="button" class="nav-item" id="nav-vault" data-tab="vault">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+      <span>Vault</span>
+    </button>
+  </nav>
+
+  <!-- ================================================================== -->
+  <!-- MODAL 1: HABIT CREATE / EDIT BOTTOM SHEET                          -->
+  <!-- ================================================================== -->
+  <div id="habit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="habit-modal-title">
+    <div class="modal-sheet glass-card">
+      <div class="modal-header">
+        <h3 id="habit-modal-title">Create Habit Protocol</h3>
+        <button type="button" class="icon-btn" data-close-modal="habit-modal" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="habit-crud-form" class="modal-body" autocomplete="off">
+        <input type="hidden" id="habit-edit-id" value="" />
+
+        <div class="field-group">
+          <label for="habit-name-input" class="field-label">Habit Name</label>
+          <input type="text" id="habit-name-input" class="glass-input" required maxlength="60" placeholder="e.g., Deep Coding / Study" />
+        </div>
+
+        <div class="field-group">
+          <label for="habit-category-select" class="field-label">Category</label>
+          <select id="habit-category-select" class="glass-select">
+            <option value="Study/Skill">Study / Skill</option>
+            <option value="Health/Body">Health / Body</option>
+            <option value="Mindset">Mindset</option>
+            <option value="Project/Work">Project / Work</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="habit-grind-input" class="field-label">Attack / Grind Mode Target (Full Execution)</label>
+          <input type="text" id="habit-grind-input" class="glass-input" required maxlength="80" placeholder="e.g., 60 mins focused problem solving" />
+        </div>
+
+        <div class="field-group">
+          <label for="habit-reset-input" class="field-label">Recovery / Reset Mode Target (Minimum Viable)</label>
+          <input type="text" id="habit-reset-input" class="glass-input" required maxlength="80" placeholder="e.g., 10 mins reviewing flashcards or 1 problem" />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close-modal="habit-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Protocol</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================================================================== -->
+  <!-- MODAL 2: SETTINGS, DATA VAULT & DEMO CONTROLS                      -->
+  <!-- ================================================================== -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal-sheet glass-card">
+      <div class="modal-header">
+        <h3 id="settings-modal-title">System & Data Vault</h3>
+        <button type="button" class="icon-btn" data-close-modal="settings-modal" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Personalization Name -->
+        <div class="field-group">
+          <label for="user-name-input" class="field-label">Operator Callsign / Name</label>
+          <div class="inline-add-form">
+            <input type="text" id="user-name-input" class="glass-input" maxlength="32" placeholder="Enter your name..." />
+            <button type="button" id="save-username-btn" class="btn btn-primary">Save</button>
+          </div>
+        </div>
+
+        <!-- Demo Mode Controls -->
+        <div class="vault-box">
+          <h4>Instant Preview / Demo Data</h4>
+          <p class="section-sub">Load realistic 30-day sample data to test charts, streaks, and ranks—or clear it cleanly.</p>
+          <div class="btn-row">
+            <button type="button" id="load-demo-btn" class="btn btn-ghost btn-sm">Load Demo Data</button>
+            <button type="button" id="clear-demo-btn" class="btn btn-ghost btn-sm">Clear Demo Data</button>
+          </div>
+        </div>
+
+        <!-- Backup & Export -->
+        <div class="vault-box">
+          <h4>Backup & Portable Reports</h4>
+          <p class="section-sub">100% offline local storage. Export timestamped backups anytime.</p>
+          <div class="btn-row">
+            <button type="button" id="export-json-btn" class="btn btn-primary btn-sm">Export JSON Backup</button>
+            <button type="button" id="export-csv-btn" class="btn btn-ghost btn-sm">Export CSV Report</button>
+            <button type="button" id="export-md-btn" class="btn btn-ghost btn-sm">Export Markdown</button>
+          </div>
+        </div>
+
+        <!-- Validated JSON Restore -->
+        <div class="vault-box">
+          <h4>Restore from JSON Backup</h4>
+          <p class="section-sub">Schema-validated import protects against corrupted files.</p>
+          <input type="file" id="import-json-file" accept=".json,application/json" class="glass-input file-input" />
+          <div id="import-preview-box" class="import-preview hidden"></div>
+        </div>
+
+        <!-- 2-Step Danger Zone -->
+        <div class="vault-box danger-box">
+          <h4>Danger Zone</h4>
+          <p class="section-sub">Permanently erase all habits, logs, XP, and settings on this device.</p>
+          <button type="button" id="factory-reset-btn" class="btn btn-danger btn-sm">Erase All Data</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- =========================================================================
-       MODAL 4: DATE INSPECTOR MODAL
-       ========================================================================= -->
-  <div id="dateModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Date Inspector">
-    <div class="glass modal-card">
-      <div class="modal-head">
-        <h3 id="dateModalTitle" class="sec-title">Date Inspector</h3>
-        <button class="icon-btn" onclick="closeModal('dateModal')">
-          <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
+  <!-- ================================================================== -->
+  <!-- MODAL 3: RESOURCE READER / PLAYBOOK VIEWER                         -->
+  <!-- ================================================================== -->
+  <div id="reader-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reader-modal-title">
+    <div class="modal-sheet glass-card">
+      <div class="modal-header">
+        <h3 id="reader-modal-title">Resource Brief</h3>
+        <button type="button" class="icon-btn" data-close-modal="reader-modal" aria-label="Close reader">&times;</button>
       </div>
-      <div id="dateModalBody" class="date-modal-body"></div>
+      <div class="modal-body" id="reader-modal-body"></div>
     </div>
   </div>
 
-  <!-- =========================================================================
-       MODAL 5: 10-SECOND URGE BREAKER MODAL
-       ========================================================================= -->
-  <div id="urgeModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Urge Breaker">
-    <div class="glass modal-card center-card">
-      <h3 class="sec-title">10-Second Urge Breaker</h3>
-      <div id="urgeTimer" class="urge-digits tnum">10</div>
-      <p id="urgeMsg" class="muted">Take one slow breath. Reels give 15 seconds of dopamine and steal hours of self-respect.</p>
-      <button class="btn btn-primary mt-16" onclick="closeUrgeBreaker()">Return to Mission</button>
-    </div>
-  </div>
+  <!-- Non-Blocking Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-  <!-- =========================================================================
-       MODAL 6: PROOF-OF-WORK MICRO-LOGGER MODAL
-       ========================================================================= -->
-  <div id="powModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Log Proof of Work">
-    <div class="glass modal-card">
-      <div class="modal-head">
-        <h3 class="sec-title">Log Proof of Work</h3>
-        <button class="icon-btn" onclick="closeModal('powModal')">
-          <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-      <p id="powSlotLabel" class="muted">Attach a concrete artifact to this study session.</p>
-      <input id="powInput" type="text" class="input mt-12" maxlength="140" placeholder="e.g., Solved 3 DP Mediums on LeetCode, revised DBMS B+ Trees..." />
-      <label class="check-row mt-12">
-        <input id="powAddSm2" type="checkbox" />
-        <span>Also add this topic to my SM-2 Spaced Repetition Queue</span>
-      </label>
-      <div class="btn-row mt-16 end-row">
-        <button class="btn" onclick="closeModal('powModal')">Skip</button>
-        <button class="btn btn-primary" onclick="saveProofOfWork()">Save Artifact</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================================
-       MODAL 7: SUNDAY WEEKLY REVIEW RITUAL MODAL
-       ========================================================================= -->
-  <div id="reviewModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Sunday Weekly Review">
-    <div class="glass modal-card">
-      <div class="modal-head">
-        <h3 class="sec-title">5-Minute Weekly Review Ritual</h3>
-        <button class="icon-btn" onclick="closeModal('reviewModal')">
-          <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-      <div id="reviewStatsWrap" class="review-stats-grid tnum"></div>
-      <div class="mt-16">
-        <label for="weeklyRuleInput" class="sub-head">Lock 1 Non-Negotiable Rule for Next Week</label>
-        <input id="weeklyRuleInput" type="text" class="input mt-8" maxlength="120" placeholder="e.g., Zero phone before 6:45 AM Yoga &amp; finish 2 DSA problems daily" />
-      </div>
-      <div class="btn-row mt-16 end-row">
-        <button class="btn" onclick="closeModal('reviewModal')">Close</button>
-        <button class="btn btn-primary" onclick="saveWeeklyRule()">Lock Weekly Rule</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================================
-       MODAL 8: EXAM & PLACEMENT COUNTDOWN MANAGER
-       ========================================================================= -->
-  <div id="countdownModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Manage Countdowns">
-    <div class="glass modal-card">
-      <div class="modal-head">
-        <h3 class="sec-title">Exam &amp; Placement Countdowns</h3>
-        <button class="icon-btn" onclick="closeModal('countdownModal')">
-          <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-      <div class="sm2-add-form">
-        <input id="cdTitleInput" type="text" class="input" maxlength="28" placeholder="Milestone (e.g., Sem Exams, TCS CodeVita)" />
-        <input id="cdDateInput" type="date" class="input" />
-        <button class="btn btn-primary btn-sm" onclick="addCountdown()">Add</button>
-      </div>
-      <div id="cdManageList" class="music-list mt-12"></div>
-    </div>
-  </div>
-
-  <!-- =========================================================================
-       MODAL 9: ACTIVE SESSION ALARM RINGING OVERLAY
-       ========================================================================= -->
-  <div id="alarmRingModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Session Alarm">
-    <div class="glass modal-card center-card alarm-ring-card">
-      <div class="alarm-pulse-icon">
-        <svg class="ic-lg" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-      </div>
-      <span id="alarmRingType" class="pill c-amb">Session Starting</span>
-      <h2 id="alarmRingSlot" class="mt-8">Java / DSA</h2>
-      <p id="alarmRingTime" class="muted tnum">10:30–12:30 IST</p>
-      <div class="btn-row center-row mt-16">
-        <button class="btn btn-primary" onclick="dismissActiveAlarm()">Dismiss Alarm</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modular Script Execution Order -->
-  <script src="data.js"></script>
-  <script src="storage.js"></script>
-  <script src="studio.js"></script>
-  <script src="pro.js"></script>
-  <script src="app.js"></script>
+  <!-- Modular Vanilla ES6+ Engine -->
+  <script src="./storage.js"></script>
+  <script src="./data.js"></script>
+  <script src="./studio.js"></script>
+  <script src="./pro.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>
