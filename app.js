@@ -1,1228 +1,1571 @@
 /* ==========================================================================
-   COMEBACK OS v4.5 — CORE ENGINE, MISSION, LAUNCHER & EXPLORE (APP.JS)
+   COMEBACK OS v5.0 GLOBAL TITANIUM — app.js
+   Master Reactive Controller, Real-Time Clock & Active Slot Engine, Swipe
+   Gestures, Domino Shift, Custom Mode & Slot Architect, Background Classical
+   Alarm Daemon, Command Palette 2.0 (Cmd+K), Weekly Review & Undo Toasts
    ========================================================================== */
+(function (global) {
+  "use strict";
 
-let activeTab = "launcher";
-let activeCat = "All";
-let activePlaylistTopic = "All";
-let activeExploreSub = "resources";
-let calYear = getISTParts().y;
-let calMonth = getISTParts().m - 1;
-let submitForYesterday = false;
-let selectedSubmitTags = [];
-let activePowSlotId = null;
-let toastTimer = null;
-let urgeInt = null;
-let quoteDeck = [];
+  const S = global.ComebackStorage;
+  const D = global.ComebackData;
+  const Studio = global.ComebackStudio;
+  const Pro = global.ComebackPro;
 
-/* ==========================================================================
-   GLOBAL UI HELPERS (TOAST, MODALS, TABS, THEME, CONTRAST, TOPBAR)
-   ========================================================================== */
-function showToast(msg) {
-  const el = document.getElementById("toast");
-  if (!el) return;
-  el.textContent = msg;
-  el.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
-}
+  let activeTab = "home";
+  let lateTargetSlotId = null;
+  let lastAlarmTriggerKey = "";
+  let activeCartridgeFilter = "all";
+  let selectedOnboardingArch = "builder";
 
-function openModal(id) {
-  const el = document.getElementById(id);
-  if (el) el.classList.remove("hidden");
-}
-
-function closeModal(id) {
-  const el = document.getElementById(id);
-  if (el) el.classList.add("hidden");
-}
-
-function escapeHtml(str) {
-  return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
-function switchTab(tab) {
-  if (typeof playTap === "function") playTap();
-  window.ComebackBridge.haptic(8);
-  activeTab = tab;
-
-  document.querySelectorAll(".tab-view").forEach(v => v.classList.add("hidden"));
-  const target = document.getElementById("tab-" + tab);
-  if (target) target.classList.remove("hidden");
-
-  document.querySelectorAll(".nav-item, .bnav-item").forEach(b => {
-    b.classList.toggle("active", b.dataset.tab === tab);
-  });
-
-  const fabNow = document.getElementById("btnJumpNow");
-  if (fabNow) fabNow.classList.toggle("hidden", tab !== "mission");
-
-  if (tab === "launcher") renderLauncher();
-  if (tab === "mission") renderMission();
-  if (tab === "telemetry" && typeof renderTelemetry === "function") renderTelemetry();
-  if (tab === "explore") renderExplore();
-  if (tab === "vault") renderVault();
-}
-
-function setTheme(themeName) {
-  state.theme = themeName || "aurora";
-  document.documentElement.setAttribute("data-theme", state.theme);
-  const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme) metaTheme.setAttribute("content", state.theme === "oled" ? "#000000" : "#07080A");
-  document.querySelectorAll("[data-theme-pick]").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.themePick === state.theme);
-  });
-  saveState();
-  if (typeof playTap === "function") playTap();
-}
-
-function setContrast(val) {
-  const num = Math.min(100, Math.max(30, Number(val) || 65));
-  state.contrast = num;
-  document.documentElement.style.setProperty("--contrast-mult", (num / 100).toFixed(2));
-  const range = document.getElementById("contrastRange");
-  const lbl = document.getElementById("contrastVal");
-  if (range) range.value = num;
-  if (lbl) lbl.textContent = num + "%";
-  saveState();
-}
-
-function toggleSfx() {
-  state.sfx = !state.sfx;
-  const btn = document.getElementById("btnSound");
-  if (btn) btn.classList.toggle("on", state.sfx);
-  saveState();
-  if (state.sfx && typeof playTap === "function") playTap();
-  showToast(state.sfx ? "Sound & Haptics ON" : "Sound & Haptics OFF");
-}
-
-function toggleMasterAlarms() {
-  state.alarmsOn = !state.alarmsOn;
-  const btn = document.getElementById("btnAlarms");
-  if (btn) btn.classList.toggle("on", state.alarmsOn);
-  saveState();
-  if (typeof playTap === "function") playTap();
-  showToast(state.alarmsOn ? "Master Session Alarms ON" : "Master Session Alarms OFF");
-}
-
-async function toggleWakeLock() {
-  const btn = document.getElementById("btnWake");
-  if (window.ComebackBridge.isWakeActive()) {
-    await window.ComebackBridge.releaseWakeLock();
-    if (btn) btn.classList.remove("on");
-    showToast("Screen Wake Lock OFF");
-  } else {
-    const ok = await window.ComebackBridge.requestWakeLock();
-    if (btn) btn.classList.toggle("on", ok);
-    showToast(ok ? "Screen Wake Lock ON" : "Wake Lock unsupported on this browser");
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
-}
 
-/* ==========================================================================
-   IST CLOCK & PURPOSE BANNER
-   ========================================================================== */
-function updateISTClock() {
-  const ist = getISTParts();
-  const el = document.getElementById("istClock");
-  if (el) {
-    el.textContent = `${String(ist.h).padStart(2, "0")}:${String(ist.min).padStart(2, "0")}:${String(ist.sec).padStart(2, "0")} IST`;
+  function vibrate(pattern) {
+    try {
+      if (navigator.vibrate) navigator.vibrate(pattern || 12);
+    } catch (_) {}
   }
-  if (typeof checkScheduledAlarms === "function") checkScheduledAlarms(ist);
-}
 
-function shufflePurposeBanner() {
-  const track = document.getElementById("purposeTrack");
-  if (!track) return;
-  const pool = [...QUOTES].sort(() => Math.random() - 0.5).slice(0, 6);
-  track.innerHTML = pool.map(q =>
-    `<div class="p-slide"><span class="p-tag">Pillar</span><span class="p-text">${escapeHtml(q)}</span></div>`
-  ).join("");
-}
+  /* ========================================================================
+     NON-BLOCKING UNDO TOAST ENGINE
+     ======================================================================== */
+  function showToast(message, undoCallback) {
+    const rack = document.getElementById("toast-rack");
+    if (!rack) return;
 
-/* ==========================================================================
-   SCORING ENGINE (FROZEN BREAKS, +0.5/30m PRODUCTIVE, PROPORTIONAL LATE)
-   ========================================================================== */
-function calcProductive(mode, slot) {
-  const pd = state.productiveData[mode][slot.id] || {};
-  const endStr = pd.actualEnd || minsToHHMM(slot.e + 30);
-  let actEnd = hhmmToMins(endStr);
-  if (actEnd < slot.e && slot.e >= 1200 && actEnd <= 360) actEnd += 1440;
-  const extraMins = Math.min(slot.beforeBreakMins || 0, Math.max(0, actEnd - slot.e));
-  const bonusPoints = Number(((extraMins / 30) * 0.5).toFixed(2));
-  const slotPoints = Number((4 + bonusPoints).toFixed(2));
-  const res = { actualEnd: endStr, extraMins, bonusPoints, slotPoints };
-  state.productiveData[mode][slot.id] = res;
-  return res;
-}
+    const pill = document.createElement("div");
+    pill.className = "toast-pill";
+    pill.innerHTML = `<span>${escapeHtml(message)}</span>`;
 
-function getDefaultLateTimes(slot) {
-  const defaultStart = minsToHHMM(slot.s + 15);
-  const defaultEnd = slot.single ? defaultStart : minsToHHMM(slot.e);
-  return { start: defaultStart, end: defaultEnd };
-}
-
-function calcSlotScore(mode, slot) {
-  if (slot.frozenBreak) return 4;
-  const st = state.drafts[mode][slot.id];
-  if (!st) return 0;
-  if (st === "Productive") return calcProductive(mode, slot).slotPoints;
-  if (st === "On time") return 4;
-  if (st === "Partial") return 2;
-  if (st === "Tried & failed") return 1;
-  if (st === "Skipped") return 0;
-  if (st === "Late") {
-    const def = getDefaultLateTimes(slot);
-    const lt = state.lateTimes[mode][slot.id] || def;
-    if (slot.single) {
-      let act = hhmmToMins(lt.start || def.start);
-      const sched = slot.s;
-      if (sched >= 1200 && act <= 360) act += 1440;
-      const lateMins = Math.max(0, act - sched);
-      return Number(Math.max(0, 3 - Math.floor(lateMins / 15) * 0.5).toFixed(2));
-    } else {
-      const schedDur = Math.max(1, slot.e - slot.s);
-      const actS = hhmmToMins(lt.start || def.start);
-      let actE = hhmmToMins(lt.end || def.end);
-      if (actE < actS) actE += 1440;
-      const actualDur = Math.max(0, actE - actS);
-      const overrunMins = Math.max(0, actE - slot.e);
-      const coverage = Math.min(1, actualDur / schedDur);
-      const overrunPenalty = (overrunMins / schedDur) * 0.5;
-      return Number(Math.max(0, 3 * (coverage - overrunPenalty)).toFixed(2));
+    if (typeof undoCallback === "function") {
+      const undoBtn = document.createElement("button");
+      undoBtn.type = "button";
+      undoBtn.className = "btn btn-primary btn-xs";
+      undoBtn.textContent = "Undo";
+      undoBtn.addEventListener("click", () => {
+        undoCallback();
+        pill.remove();
+      });
+      pill.appendChild(undoBtn);
     }
-  }
-  return 0;
-}
 
-function getModeTotals(mode) {
-  const list = SCHEDULES[mode];
-  const max = list.length * 4;
-  let score = 0;
-  let logged = 0;
-  let hasSlip = false;
-  list.forEach(s => {
-    if (s.frozenBreak) {
-      logged++;
-      score += 4;
+    rack.appendChild(pill);
+    setTimeout(() => {
+      if (pill.parentNode) pill.remove();
+    }, undoCallback ? 5500 : 3400);
+  }
+
+  /* ========================================================================
+     THEME, GLOW & CONTRAST CALIBRATION
+     ======================================================================== */
+  function applyVisualCalibration() {
+    const st = S.getState();
+    const theme = st.settings.theme || "obsidian";
+    document.documentElement.setAttribute("data-theme", theme);
+
+    const glow = Math.max(20, Math.min(150, Number(st.settings.glowIntensity || 100))) / 100;
+    const contrast = Math.max(70, Math.min(130, Number(st.settings.surfaceContrast || 100))) / 100;
+    document.documentElement.style.setProperty("--glow-mult", String(glow));
+    document.documentElement.style.setProperty("--contrast-mult", String(contrast));
+
+    const themeColors = {
+      obsidian: "#050608",
+      aurora: "#060916",
+      cyber: "#040d0e",
+      crimson: "#0d0507",
+      gold: "#090806",
+      eink: "#0b0b0b"
+    };
+    const metaTheme = document.getElementById("meta-theme-color");
+    if (metaTheme) metaTheme.setAttribute("content", themeColors[theme] || "#050608");
+
+    document.querySelectorAll("#theme-selector-grid .theme-swatch").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.themeId === theme);
+    });
+  }
+
+  /* ========================================================================
+     TIME PARSING, DOMINO SHIFT & LIVE SLOT DETECTION
+     ======================================================================== */
+  function parseTimeMins(hhmm) {
+    const [h, m] = String(hhmm || "00:00").split(":").map(Number);
+    return (h || 0) * 60 + (m || 0);
+  }
+
+  function formatMinsToHhmm(totalMins) {
+    const wrapped = ((Math.round(totalMins) % 1440) + 1440) % 1440;
+    const h = Math.floor(wrapped / 60);
+    const m = wrapped % 60;
+    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+  }
+
+  function getShiftedSlots(mode) {
+    const st = S.getState();
+    const shift = Number(st.dominoShiftMins || 0);
+    const nowMins = S.getCurrentTimeMinutes(st);
+    const slots = mode?.slots || [];
+
+    return slots.map((slot) => {
+      const origStart = parseTimeMins(slot.start);
+      const origEnd = parseTimeMins(slot.end);
+      // Only shift slots that haven't ended yet when dominoShift > 0
+      const shouldShift = shift > 0 && (origEnd >= nowMins || origEnd < origStart);
+      const startMins = shouldShift ? origStart + shift : origStart;
+      const endMins = shouldShift ? origEnd + shift : origEnd;
+
+      return {
+        ...slot,
+        displayStart: formatMinsToHhmm(startMins),
+        displayEnd: formatMinsToHhmm(endMins),
+        startMins: startMins % 1440,
+        endMins: endMins % 1440
+      };
+    });
+  }
+
+  function findActiveSlot(shiftedSlots) {
+    const nowMins = S.getCurrentTimeMinutes();
+    for (const s of shiftedSlots) {
+      if (s.endMins >= s.startMins) {
+        if (nowMins >= s.startMins && nowMins < s.endMins) return s;
+      } else {
+        // Overnight wrap slot (e.g. 22:15 -> 05:30)
+        if (nowMins >= s.startMins || nowMins < s.endMins) return s;
+      }
+    }
+    return shiftedSlots[0] || null;
+  }
+
+  function computeSlotProgressPct(slot) {
+    if (!slot) return 0;
+    const nowMins = S.getCurrentTimeMinutes();
+    const dur = slot.endMins >= slot.startMins
+      ? (slot.endMins - slot.startMins)
+      : (1440 - slot.startMins + slot.endMins);
+    if (dur <= 0) return 0;
+    const elapsed = nowMins >= slot.startMins
+      ? (nowMins - slot.startMins)
+      : (1440 - slot.startMins + nowMins);
+    return Math.max(0, Math.min(100, Math.round((elapsed / dur) * 100)));
+  }
+
+  /* ========================================================================
+     LIVE CLOCK & BACKGROUND CLASSICAL ALARM DAEMON
+     ======================================================================== */
+  function startClockAndAlarmDaemon() {
+    const tick = () => {
+      const st = S.getState();
+      const tz = S.getResolvedTimezone(st);
+      const clockEl = document.getElementById("header-live-clock");
+      const tzEl = document.getElementById("header-tz-badge");
+
+      try {
+        const timeStr = new Intl.DateTimeFormat("en-GB", {
+          timeZone: tz,
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hourCycle: "h23"
+        }).format(new Date());
+        if (clockEl) clockEl.textContent = timeStr;
+
+        // Check exact HH:MM:00 slot boundary for Alarm Daemon
+        if (st.settings.alarmDaemonEnabled && timeStr.endsWith(":00")) {
+          const hhmm = timeStr.slice(0, 5);
+          const todayKey = S.getLogicalDateKey();
+          const triggerSig = `${todayKey}_${hhmm}`;
+          if (triggerSig !== lastAlarmTriggerKey) {
+            const mode = st.modes[st.activeModeId];
+            const shifted = getShiftedSlots(mode);
+            const matched = shifted.find((sl) => sl.displayStart === hhmm);
+            if (matched) {
+              lastAlarmTriggerKey = triggerSig;
+              Studio.playMotifAlarm(st.settings.alarmMotif, st.settings.alarmBoost, false);
+              showToast(`SLOT IGNITION (${hhmm}): ${matched.title}`);
+            }
+          }
+        }
+      } catch (_) {}
+
+      if (tzEl) {
+        tzEl.textContent = tz.split("/").pop().replace(/_/g, " ").toUpperCase();
+      }
+    };
+
+    tick();
+    setInterval(tick, 1000);
+  }
+
+  /* ========================================================================
+     RENDER TAB 1: HOME HUD, REACTOR CORE, NOW PLAYING & D-DAYS
+     ======================================================================== */
+  function renderHomeHud() {
+    const st = S.getState();
+    const todayKey = S.getLogicalDateKey();
+    const telem = S.computeDayTelemetry(todayKey);
+    const cons = S.computeConsistencyMetrics();
+    const rank = S.getRankInfo();
+    const mode = st.modes[st.activeModeId] || Object.values(st.modes)[0];
+
+    // Header badges
+    const rankBadge = document.getElementById("header-rank-badge");
+    const modeNameEl = document.getElementById("header-active-mode-name");
+    if (rankBadge) rankBadge.textContent = `LVL ${rank.current.level} · ${rank.current.name.toUpperCase()}`;
+    if (modeNameEl) modeNameEl.textContent = mode ? mode.name.replace(/\s*\(.*?\)/, "").toUpperCase() : "MODE";
+
+    // Reactor Core SVG State
+    const wrap = document.getElementById("reactor-visual-wrap");
+    const stateLbl = document.getElementById("reactor-state-label");
+    const pctEl = document.getElementById("reactor-score-pct");
+    const ptsEl = document.getElementById("reactor-pts-label");
+    const arcEl = document.getElementById("reactor-score-arc");
+    const segGroup = document.getElementById("reactor-slot-segments");
+
+    let reactorState = "cold";
+    let stateText = "COLD BOOT";
+    if (telem.scorePct >= 90) {
+      reactorState = "overclocked";
+      stateText = "OVERCLOCKED";
+    } else if (telem.scorePct >= 75) {
+      reactorState = "locked";
+      stateText = "LOCKED IN";
+    } else if (telem.scorePct >= 40) {
+      reactorState = "nominal";
+      stateText = "NOMINAL";
+    }
+
+    if (wrap) wrap.setAttribute("data-state", reactorState);
+    if (stateLbl) stateLbl.textContent = stateText;
+    if (pctEl) pctEl.textContent = `${telem.scorePct}%`;
+    if (ptsEl) ptsEl.textContent = `${telem.earnedPts} / ${telem.maxPts} PTS`;
+
+    if (arcEl) {
+      const circ = 414.69;
+      arcEl.style.strokeDashoffset = String(circ - (circ * telem.scorePct) / 100);
+    }
+
+    // Orbital segment nodes per completed slot
+    if (segGroup && mode) {
+      const dayLogs = st.days[todayKey]?.slotLogs || {};
+      const total = Math.max(1, mode.slots.length);
+      segGroup.innerHTML = mode.slots.map((sl, i) => {
+        const done = dayLogs[sl.id] && dayLogs[sl.id].credit > 0;
+        const angle = (Math.PI * 2 * i) / total - Math.PI / 2;
+        const cx = 110 + 98 * Math.cos(angle);
+        const cy = 110 + 98 * Math.sin(angle);
+        return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${done ? 3.2 : 1.6}" fill="${done ? "var(--accent-1)" : "rgba(255,255,255,0.22)"}" />`;
+      }).join("");
+    }
+
+    // Greeting & Directive
+    const dateLbl = document.getElementById("hud-logical-date");
+    const greetEl = document.getElementById("hud-greeting-text");
+    const dirEl = document.getElementById("hud-directive-text");
+    if (dateLbl) dateLbl.textContent = `LOGICAL DAY · ${todayKey} · ${telem.thermalState}`;
+    if (greetEl) greetEl.textContent = `${st.settings.operatorName || "Operator"} Online.`;
+    if (dirEl) {
+      dirEl.textContent = telem.scorePct >= 75
+        ? `Good Day secured (${telem.scorePct}%). Push into Overclock ≥90% for peak velocity.`
+        : `Complete ${Math.max(1, Math.ceil((0.75 * telem.maxPts - telem.earnedPts) / 25))} more high-value slots to lock today's streak.`;
+    }
+
+    // Now Playing Slot
+    const shifted = getShiftedSlots(mode);
+    const activeSlot = findActiveSlot(shifted);
+    const npWin = document.getElementById("np-slot-window");
+    const npTitle = document.getElementById("np-slot-title");
+    const npProg = document.getElementById("np-slot-progress");
+    if (activeSlot) {
+      if (npWin) npWin.textContent = `${activeSlot.displayStart} – ${activeSlot.displayEnd}`;
+      if (npTitle) npTitle.textContent = activeSlot.title;
+      if (npProg) npProg.style.width = `${computeSlotProgressPct(activeSlot)}%`;
+      document.getElementById("np-quick-ontime-btn")?.setAttribute("data-slot-id", activeSlot.id);
+      document.getElementById("np-quick-late-btn")?.setAttribute("data-slot-id", activeSlot.id);
+      document.getElementById("np-launch-focus-btn")?.setAttribute("data-slot-id", activeSlot.id);
+    }
+
+    // 5-Metric Hardware Strip
+    document.getElementById("hud-streak-val").textContent = `${cons.currentStreak}d`;
+    document.getElementById("hud-integrity-val").textContent = `${cons.integrity30d}%`;
+    document.getElementById("hud-shields-val").textContent = `${cons.cryoShields}/4`;
+    document.getElementById("hud-focus-mins").textContent = `${telem.focusMins}m`;
+    const fdr = telem.phoneMins > 0 ? (telem.focusMins / telem.phoneMins).toFixed(1) : `${telem.focusMins}.0`;
+    document.getElementById("hud-fdr-val").textContent = `${fdr}x`;
+
+    renderDdayStrip();
+    syncStudioSlotSelector(shifted);
+    renderParkedThoughts();
+  }
+
+  function renderDdayStrip() {
+    const row = document.getElementById("dday-cards-row");
+    if (!row) return;
+    const st = S.getState();
+    const todayMs = new Date(S.getLogicalDateKey() + "T12:00:00Z").getTime();
+
+    if (!st.ddays || st.ddays.length === 0) {
+      row.innerHTML = `<p class="block-sub">No D-Day targets set. Add your next exam, hackathon, or launch deadline.</p>`;
       return;
     }
-    const st = state.drafts[mode][s.id];
-    if (st) {
-      logged++;
-      score += calcSlotScore(mode, s);
-      if (st === "Skipped" || st === "Tried & failed") hasSlip = true;
-    }
-  });
-  score = Number(score.toFixed(2));
-  const pct = Math.round((score / max) * 100);
-  return { score, max, pct, logged, total: list.length, target: max * 0.75, hasSlip };
-}
 
-/* ==========================================================================
-   ANIMATED COUNTERS, STATS & STREAK SHIELDS
-   ========================================================================== */
-function animateNum(id, target) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  const start = parseInt(el.textContent, 10) || 0;
-  if (start === target) { el.textContent = target; return; }
-  const t0 = performance.now();
-  const dur = 360;
-  function step(now) {
-    const p = Math.min(1, (now - t0) / dur);
-    const ease = 1 - Math.pow(1 - p, 3);
-    el.textContent = Math.round(start + (target - start) * ease);
-    if (p < 1) requestAnimationFrame(step);
+    row.innerHTML = st.ddays.map((dd) => {
+      const targetMs = new Date(dd.date + "T12:00:00Z").getTime();
+      const diffDays = Math.ceil((targetMs - todayMs) / 86400000);
+      const label = diffDays > 0 ? `D-${diffDays}` : (diffDays === 0 ? "D-DAY" : `D+${Math.abs(diffDays)}`);
+      return `
+        <div class="dday-pill-card">
+          <div class="block-head" style="margin-bottom:0">
+            <span class="dday-days mono-num">${label}</span>
+            <button type="button" class="btn btn-ghost btn-xs" data-del-dday="${escapeHtml(dd.id)}" aria-label="Remove target">&times;</button>
+          </div>
+          <span class="dday-name">${escapeHtml(dd.title)}</span>
+          <span class="slot-sub-meta mono-num">${escapeHtml(dd.date)}</span>
+        </div>
+      `;
+    }).join("");
+
+    row.querySelectorAll("[data-del-dday]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        st.ddays = st.ddays.filter((x) => x.id !== btn.dataset.delDday);
+        S.saveState();
+        renderDdayStrip();
+      });
+    });
   }
-  requestAnimationFrame(step);
-}
 
-function computeStatsSummary() {
-  const keys = Object.keys(state.history).sort();
-  let good = 0, bad = 0, cur = 0, best = 0, focusMins = 0;
-  keys.forEach(k => {
-    const h = state.history[k];
-    focusMins += Number(h.focusMins || 0);
-    if ((h.pct || 0) >= 75) {
-      good++;
-      cur++;
-      if (cur > best) best = cur;
+  function syncStudioSlotSelector(shiftedSlots) {
+    const sel = document.getElementById("studio-slot-selector");
+    if (!sel) return;
+    const curVal = sel.value;
+    sel.innerHTML = `<option value="">Free Deep Work Block (Unbound)</option>` +
+      shiftedSlots.map((s) => `<option value="${escapeHtml(s.id)}">${s.displayStart} · ${escapeHtml(s.title)}</option>`).join("");
+    if (curVal) sel.value = curVal;
+  }
+
+  function renderParkedThoughts() {
+    const list = document.getElementById("parked-thoughts-list");
+    if (!list) return;
+    const st = S.getState();
+    const thoughts = st.parkedThoughts || [];
+    if (thoughts.length === 0) {
+      list.innerHTML = `<li class="block-sub">Inbox empty. Keep working memory clear during deep work.</li>`;
+      return;
+    }
+    list.innerHTML = thoughts.map((th, idx) => `
+      <li class="parked-item">
+        <span>${escapeHtml(th.text)}</span>
+        <button type="button" class="btn btn-ghost btn-xs" data-del-thought="${idx}">Done</button>
+      </li>
+    `).join("");
+
+    list.querySelectorAll("[data-del-thought]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        st.parkedThoughts.splice(Number(btn.dataset.delThought), 1);
+        S.saveState();
+        renderParkedThoughts();
+      });
+    });
+  }
+
+  /* ========================================================================
+     RENDER TAB 2: MISSION SCHEDULE, SWIPE GESTURES & PROOF-OF-WORK
+     ======================================================================== */
+  function logSlotStatus(slotId, status, credit) {
+    const st = S.getState();
+    const todayKey = S.getLogicalDateKey();
+    const day = S.ensureDayRecord(todayKey);
+    const prevLog = day.slotLogs[slotId] ? { ...day.slotLogs[slotId] } : null;
+
+    if (status === "clear") {
+      delete day.slotLogs[slotId];
     } else {
-      bad++;
-      if (!h.shieldUsed) cur = 0;
-    }
-  });
-  return { good, bad, total: keys.length, cur, best, focusMins: focusMins + (state.focusMinsToday || 0) };
-}
-
-function recalculateStats() {
-  const s = computeStatsSummary();
-  animateNum("stGood", s.good);
-  animateNum("stBad", s.bad);
-  animateNum("stTotal", s.total);
-  animateNum("stStreak", s.cur);
-  animateNum("stBest", s.best);
-  const shEl = document.getElementById("shieldCount");
-  if (shEl) shEl.textContent = state.streakShields || 0;
-}
-
-/* ==========================================================================
-   TAB 1: LAUNCHER, GRACE WINDOW, COUNTDOWNS & CALENDAR
-   ========================================================================== */
-function checkGraceWindowUI() {
-  const banner = document.getElementById("graceBanner");
-  if (!banner) return;
-  banner.classList.toggle("hidden", !graceWindowActive);
-  if (graceWindowActive) {
-    const txt = document.getElementById("graceText");
-    if (txt) txt.textContent = `Draft from ${state.draftDate} is still open before 2:00 AM IST. Submit it or roll over cleanly to today.`;
-  }
-}
-
-function dismissGraceWindow() {
-  rolloverDraftToToday();
-  checkGraceWindowUI();
-  refreshEntireApp();
-  showToast("Fresh draft started for today");
-}
-
-function renderCountdowns() {
-  const wrap = document.getElementById("countdownPills");
-  if (!wrap) return;
-  const todayMs = new Date(getISTParts().date + "T00:00:00").getTime();
-  if (!state.countdowns.length) {
-    wrap.innerHTML = `<span class="muted">No targets yet. Tap Manage to add Exam or Placement dates.</span>`;
-    return;
-  }
-  wrap.innerHTML = state.countdowns.slice(0, 3).map(cd => {
-    const targetMs = new Date(cd.date + "T00:00:00").getTime();
-    const diff = Math.ceil((targetMs - todayMs) / 86400000);
-    const label = diff > 0 ? `D-${diff}` : diff === 0 ? "TODAY" : `D+${Math.abs(diff)}`;
-    return `<div class="cd-pill"><span>${escapeHtml(cd.title)}</span><span class="cd-days tnum">${label}</span></div>`;
-  }).join("");
-}
-
-function openCountdownModal() {
-  renderCountdownManageList();
-  openModal("countdownModal");
-}
-
-function renderCountdownManageList() {
-  const list = document.getElementById("cdManageList");
-  if (!list) return;
-  if (!state.countdowns.length) {
-    list.innerHTML = `<div class="muted">No countdowns configured.</div>`;
-    return;
-  }
-  list.innerHTML = state.countdowns.map(cd => `
-    <div class="music-item">
-      <div><strong>${escapeHtml(cd.title)}</strong> <span class="muted tnum">(${cd.date})</span></div>
-      <button class="btn btn-xs btn-danger-soft" onclick="deleteCountdown('${cd.id}')">Remove</button>
-    </div>
-  `).join("");
-}
-
-function addCountdown() {
-  const tEl = document.getElementById("cdTitleInput");
-  const dEl = document.getElementById("cdDateInput");
-  const title = (tEl ? tEl.value : "").trim();
-  const date = dEl ? dEl.value : "";
-  if (!title || !date) { showToast("Enter both title and target date"); return; }
-  state.countdowns.push({ id: "cd_" + Date.now(), title, date });
-  saveState();
-  if (tEl) tEl.value = "";
-  if (dEl) dEl.value = "";
-  renderCountdowns();
-  renderCountdownManageList();
-  showToast("Countdown added");
-}
-
-function deleteCountdown(id) {
-  state.countdowns = state.countdowns.filter(c => c.id !== id);
-  saveState();
-  renderCountdowns();
-  renderCountdownManageList();
-}
-
-function renderLauncher() {
-  checkGraceWindowUI();
-  renderCountdowns();
-  const hT = getModeTotals("holiday");
-  const cT = getModeTotals("college");
-  const hPill = document.getElementById("draftPillHoliday");
-  const cPill = document.getElementById("draftPillCollege");
-  if (hPill) hPill.textContent = `${hT.logged}/${hT.total} logged`;
-  if (cPill) cPill.textContent = `${cT.logged}/${cT.total} logged`;
-  renderCalendar();
-}
-
-function shiftCal(d) {
-  calMonth += d;
-  if (calMonth < 0) { calMonth = 11; calYear--; }
-  if (calMonth > 11) { calMonth = 0; calYear++; }
-  renderCalendar();
-}
-
-function renderCalendar() {
-  const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  const titleEl = document.getElementById("calTitle");
-  if (titleEl) titleEl.textContent = `${months[calMonth]} ${calYear}`;
-  const grid = document.getElementById("calGrid");
-  if (!grid) return;
-
-  const dows = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join("");
-  const first = new Date(calYear, calMonth, 1).getDay();
-  const days = new Date(calYear, calMonth + 1, 0).getDate();
-  const today = getISTParts().date;
-
-  for (let i = 0; i < first; i++) html += `<div></div>`;
-  for (let d = 1; d <= days; d++) {
-    const key = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-    const rec = state.history[key];
-    let cls = "cal-cell", badge = "";
-    if (key === today) cls += " today";
-    if (rec) {
-      cls += rec.pct >= 75 ? " good" : " bad";
-      badge = `<span class="cal-badge">${rec.mode === "college" ? "C" : "H"}</span><span style="font-size:10px" class="tnum">${rec.pct}%</span>`;
-    } else if (key < today) {
-      cls += " na";
-      badge = `<span style="font-size:9px">N/A</span>`;
-    }
-    html += `<button class="${cls}" onclick="inspectDate('${key}')"><span>${d}</span>${badge}</button>`;
-  }
-  grid.innerHTML = html;
-}
-
-function inspectDate(key) {
-  const title = document.getElementById("dateModalTitle");
-  const body = document.getElementById("dateModalBody");
-  if (!title || !body) return;
-  title.textContent = `Day Log — ${key}`;
-  const rec = state.history[key];
-  if (!rec) {
-    body.innerHTML = `<p class="muted">No submission recorded for ${key}. Unlogged days preserve your streak as N/A.</p>`;
-  } else {
-    const statusBadge = rec.pct >= 75
-      ? `<span class="pill c-em">Good Day (≥75%)</span>`
-      : rec.shieldUsed
-        ? `<span class="pill c-amb">Shielded (&lt;75% Streak Frozen)</span>`
-        : `<span class="pill c-red">Bad Day (&lt;75%)</span>`;
-    const tagsHtml = (rec.tags && rec.tags.length)
-      ? `<div class="chip-row mt-8">${rec.tags.map(t => `<span class="pill">${escapeHtml(t)}</span>`).join("")}</div>`
-      : "";
-    const powEntries = Object.values(rec.proofOfWork || {}).filter(Boolean);
-    const powHtml = powEntries.length
-      ? `<div class="mt-8"><strong>Proof of Work:</strong>${powEntries.map(p => `<div class="pow-tag mt-4">${escapeHtml(p)}</div>`).join("")}</div>`
-      : "";
-    body.innerHTML = `
-      <div class="btn-row">${statusBadge}<span class="pill">${rec.mode === "college" ? "College Mode" : "Holiday Mode"}</span><span class="pill tnum">${rec.score} / ${rec.max} pts (${rec.pct}%)</span></div>
-      <div class="muted tnum">Focus Studio: ${rec.focusMins || 0} mins • Urges Resisted: ${rec.urgesResisted || 0}</div>
-      ${rec.note ? `<div class="quote-item">"${escapeHtml(rec.note)}"</div>` : `<div class="muted">No reflection note logged.</div>`}
-      ${tagsHtml}
-      ${powHtml}
-    `;
-  }
-  openModal("dateModal");
-}
-
-/* ==========================================================================
-   TAB 2: MISSION ENGINE (20 SLOTS, SWIPE-TO-LOG, PROOF OF WORK, SUBMIT)
-   ========================================================================== */
-function openMode(mode) {
-  if (typeof playTap === "function") playTap();
-  state.activeMode = mode;
-  activeCat = "All";
-  saveState();
-  switchTab("mission");
-}
-
-function switchMode() {
-  if (typeof playTap === "function") playTap();
-  state.activeMode = state.activeMode === "holiday" ? "college" : "holiday";
-  activeCat = "All";
-  saveState();
-  renderMission();
-}
-
-function getNowSlotId(mode) {
-  const ist = getISTParts();
-  const nowM = ist.h * 60 + ist.min;
-  if (nowM >= 320 && nowM <= 332) return 1; // Wake up (5:20–5:32 AM)
-  if (nowM >= 1410) return 20;              // Sleep (11:30–11:59 PM)
-  const list = SCHEDULES[mode];
-  for (const s of list) {
-    if (!s.single && nowM >= s.s && nowM < s.e) return s.id;
-  }
-  return null;
-}
-
-function updateAdaptiveAura(totals) {
-  document.body.classList.remove("aura-good", "aura-warn", "aura-risk");
-  const pill = document.getElementById("hudReadinessPill");
-  const remainingSlots = totals.total - totals.logged;
-  const maxPossible = totals.score + remainingSlots * 4;
-  if (totals.pct >= 75) {
-    document.body.classList.add("aura-good");
-    if (pill) { pill.textContent = "Target Locked"; pill.className = "pill tnum c-em"; }
-  } else if (maxPossible < totals.target) {
-    document.body.classList.add("aura-risk");
-    if (pill) { pill.textContent = "Recovery Mode"; pill.className = "pill tnum c-red"; }
-  } else if (maxPossible - totals.target < 6) {
-    document.body.classList.add("aura-warn");
-    if (pill) { pill.textContent = "Tight Buffer"; pill.className = "pill tnum c-amb"; }
-  } else {
-    if (pill) { pill.textContent = "On Track"; pill.className = "pill tnum c-sky"; }
-  }
-}
-
-function renderMission() {
-  const mode = state.activeMode;
-  const list = SCHEDULES[mode];
-  const totals = getModeTotals(mode);
-  const nowId = getNowSlotId(mode);
-
-  const hudMode = document.getElementById("hudModeLbl");
-  const hudPct = document.getElementById("hudPct");
-  const hudScore = document.getElementById("hudScore");
-  const hudLogged = document.getElementById("hudLogged");
-  const hudTarget = document.getElementById("hudTargetNote");
-  const ring = document.getElementById("hudRingProgress");
-  const slipBanner = document.getElementById("slipBanner");
-  const quickBtn = document.getElementById("btnQuickPills");
-  const urgeCount = document.getElementById("urgesCount");
-
-  if (hudMode) hudMode.textContent = mode === "college" ? "College Mode" : "Holiday Mode";
-  if (hudPct) hudPct.textContent = `${totals.pct}%`;
-  if (hudScore) hudScore.textContent = `${totals.score} / ${totals.max} pts`;
-  if (hudLogged) hudLogged.textContent = `${totals.logged}/${totals.total} slots`;
-  if (hudTarget) {
-    const need = Math.max(0, Number((totals.target - totals.score).toFixed(2)));
-    hudTarget.textContent = need === 0 ? "✓ 75% Cleared" : `Need ${need} pts`;
-    hudTarget.className = need === 0 ? "c-em" : "c-amb";
-  }
-  if (ring) {
-    const circ = 169.65;
-    const clamped = Math.min(100, Math.max(0, totals.pct));
-    ring.style.strokeDashoffset = (circ - (clamped / 100) * circ).toFixed(2);
-    ring.style.stroke = totals.pct >= 75 ? "var(--em)" : "var(--accent)";
-  }
-  if (slipBanner) slipBanner.classList.toggle("hidden", !totals.hasSlip);
-  if (quickBtn) quickBtn.classList.toggle("btn-accent", !!state.quickPills);
-  if (urgeCount) urgeCount.textContent = state.urgesResisted || 0;
-
-  updateAdaptiveAura(totals);
-
-  // Category Chips
-    const cats = ["All", "Academics / DSA", "Career Skills", "Health & Routine", "Break"];
-  const chipWrap = document.getElementById("catChips");
-  if (chipWrap) {
-    chipWrap.innerHTML = cats.map(c =>
-      `<button class="chip ${activeCat === c ? "active" : ""}" onclick="setMissionCat('${c}')">${c}</button>`
-    ).join("");
-  }
-
-  // Render 20-Slot Cards
-  const slotWrap = document.getElementById("slotList");
-  if (!slotWrap) return;
-  const filtered = activeCat === "All" ? list : list.filter(s => s.c === activeCat);
-
-  slotWrap.innerHTML = filtered.map(slot => {
-    const isLive = slot.id === nowId;
-    const st = state.drafts[mode][slot.id] || "";
-    const pts = calcSlotScore(mode, slot);
-    const bellOn = state.slotBells[mode][slot.id] !== false;
-    const powTxt = (state.proofOfWork[mode] && state.proofOfWork[mode][slot.id]) || "";
-
-    let controlsHtml = "";
-    if (slot.frozenBreak) {
-      controlsHtml = `<span class="frozen-pill">Auto-Credited • 4 pts (Frozen)</span>`;
-    } else {
-      const opts = slot.twoOpt
-        ? ["On time", "Late"]
-        : slot.beforeBreakMins
-          ? ["Productive", "On time", "Late", "Partial", "Tried & failed", "Skipped"]
-          : ["On time", "Late", "Partial", "Tried & failed", "Skipped"];
-
-      if (state.quickPills) {
-        controlsHtml = `<div class="quick-pills">${opts.map(o => {
-          const activeCls = st === o ? getPillActiveClass(o) : "";
-          const lbl = o === "Productive" ? "Productive (+Bonus)" : o;
-          return `<button class="q-pill ${activeCls}" onclick="setSlotStatus(${slot.id}, '${o}')">${lbl}</button>`;
-        }).join("")}</div>`;
-        
-      } else {
-        controlsHtml = `
-          <select class="input slot-select" onchange="setSlotStatus(${slot.id}, this.value)" oninput="setSlotStatus(${slot.id}, this.value)">
-            <option value="">-- Mark Status --</option>
-            ${opts.map(o => `<option value="${o}" ${st === o ? "selected" : ""}>${o === "Productive" ? "Productive (+Bonus)" : o}</option>`).join("")}
-          </select>
-        `;
+      day.slotLogs[slotId] = { status, credit: Number(credit) };
+      if (credit > 0) {
+        S.addXp(Math.round(15 * credit));
+        Studio.playCompletionChime();
       }
     }
 
-    // Late Time Drawer
-    let drawerHtml = "";
-    if (!slot.frozenBreak && st === "Late") {
-      const def = getDefaultLateTimes(slot);
-      const lt = state.lateTimes[mode][slot.id] || def;
-      drawerHtml = `
-        <div class="slot-drawer drawer-amb">
-          <div class="drawer-row">
-            <div class="drawer-field">
-              <label>Actual Start</label>
-              <input type="time" class="input tnum" value="${lt.start || def.start}" onchange="updateLateTime(${slot.id}, 'start', this.value)" />
-            </div>
-            ${!slot.single ? `
-            <div class="drawer-field">
-              <label>Actual End</label>
-              <input type="time" class="input tnum" value="${lt.end || def.end}" onchange="updateLateTime(${slot.id}, 'end', this.value)" />
-            </div>` : ""}
-          </div>
-          <div class="btn-row">
-            <span class="muted tnum">Calculated: <b>${pts} / 3.00 pts</b></span>
-            ${slot.id > 1 ? `<button class="btn btn-xs" onclick="applyPrevSlotRipple(${slot.id})">Start from prev slot end</button>` : ""}
-          </div>
-        </div>
-      `;
-    }
+    const telem = S.computeDayTelemetry(todayKey);
+    st.stats.salvageWins = Math.max(st.stats.salvageWins || 0, telem.salvageWins);
+    S.saveState();
+    vibrate(15);
+    refreshAll();
 
-    // Productive Bonus Drawer
-    if (!slot.frozenBreak && st === "Productive" && slot.beforeBreakMins) {
-      const pd = calcProductive(mode, slot);
-      drawerHtml = `
-        <div class="slot-drawer drawer-prod">
-          <div class="drawer-row">
-            <div class="drawer-field">
-              <label>Extended End Time (max +${slot.beforeBreakMins}m into Break)</label>
-              <input type="time" class="input tnum" value="${pd.actualEnd}" onchange="updateProductiveEnd(${slot.id}, this.value)" />
-            </div>
-          </div>
-          <div class="tnum c-sky" style="font-size:12px;">
-            Productive (+${pd.extraMins}m • +${pd.bonusPoints} bonus = <b>${pd.slotPoints} pts</b>)
-          </div>
-        </div>
-      `;
-    }
-
-    return `
-      <article class="glass slot-card ${isLive ? "slot-live" : ""} ${slot.frozenBreak ? "slot-frozen" : ""}" id="slot-card-${slot.id}" data-slot-id="${slot.id}" data-frozen="${slot.frozenBreak ? "1" : "0"}">
-        <div class="slot-top">
-          <div class="slot-info">
-            <div class="slot-time-row">
-              <span class="slot-time tnum">${slot.t}</span>
-              ${isLive ? `<span class="live-tag">LIVE</span>` : ""}
-              <span class="slot-cat">${slot.c}</span>
-            </div>
-            <div class="slot-name">${slot.n}</div>
-          </div>
-          <div class="slot-tools">
-            <span class="slot-pts tnum ${pts >= 4 ? "c-em" : pts > 0 ? "c-amb" : ""}">${pts} pts</span>
-            ${slot.focus ? `
-              <button class="icon-btn" onclick="openPowModal(${slot.id})" title="Log Proof of Work">
-                <svg class="ic-xs" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-              </button>
-              <button class="btn btn-xs btn-accent" onclick="openFocusStudio(${slot.id})">Focus</button>
-            ` : ""}
-            <button class="icon-btn ${bellOn ? "on" : ""}" onclick="toggleSlotBell(${slot.id})" title="Toggle Slot Alarm">
-              <svg class="ic-xs" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            </button>
-          </div>
-        </div>
-        <div class="slot-controls">${controlsHtml}</div>
-        ${drawerHtml}
-        ${powTxt ? `<div class="pow-tag">Proof: ${escapeHtml(powTxt)}</div>` : ""}
-      </article>
-    `;
-  }).join("");
-
-  attachSwipeHandlers();
-}
-
-function getPillActiveClass(opt) {
-  if (opt === "On time") return "active-ontime";
-  if (opt === "Productive") return "active-prod";
-  if (opt === "Late") return "active-late";
-  if (opt === "Partial") return "active-partial";
-  if (opt === "Tried & failed") return "active-failed";
-  if (opt === "Skipped") return "active-skipped";
-  return "";
-}
-
-function setMissionCat(cat) {
-  activeCat = cat;
-  renderMission();
-}
-
-function setSlotStatus(id, status) {
-  const mode = state.activeMode;
-  const slot = SCHEDULES[mode].find(s => s.id === Number(id));
-  if (!slot || slot.frozenBreak) return;
-
-  if (!status) {
-    delete state.drafts[mode][slot.id];
-  } else {
-    state.drafts[mode][slot.id] = status;
-    if (status === "Late" && !state.lateTimes[mode][slot.id]) {
-      state.lateTimes[mode][slot.id] = getDefaultLateTimes(slot);
-    }
-    if (status === "Productive") {
-      calcProductive(mode, slot);
-    }
-  }
-  saveState();
-  if (typeof playTap === "function") playTap();
-  window.ComebackBridge.haptic(10);
-  renderMission();
-  renderLauncher();
-}
-
-function updateLateTime(id, field, val) {
-  const mode = state.activeMode;
-  const slot = SCHEDULES[mode].find(s => s.id === id);
-  if (!slot) return;
-  if (!state.lateTimes[mode][id]) state.lateTimes[mode][id] = getDefaultLateTimes(slot);
-  state.lateTimes[mode][id][field] = val;
-  saveState();
-  renderMission();
-}
-
-function applyPrevSlotRipple(id) {
-  const mode = state.activeMode;
-  const prev = SCHEDULES[mode].find(s => s.id === id - 1);
-  if (!prev) return;
-  const prevLate = state.lateTimes[mode][prev.id];
-  const startStr = (prevLate && prevLate.end) ? prevLate.end : minsToHHMM(prev.e);
-  updateLateTime(id, "start", startStr);
-  showToast(`Start synced to ${startStr}`);
-}
-
-function updateProductiveEnd(id, val) {
-  const mode = state.activeMode;
-  const slot = SCHEDULES[mode].find(s => s.id === id);
-  if (!slot) return;
-  state.productiveData[mode][id] = Object.assign({}, state.productiveData[mode][id] || {}, { actualEnd: val });
-  calcProductive(mode, slot);
-  saveState();
-  renderMission();
-}
-
-function toggleSlotBell(id) {
-  const mode = state.activeMode;
-  const cur = state.slotBells[mode][id] !== false;
-  state.slotBells[mode][id] = !cur;
-  saveState();
-  if (typeof playTap === "function") playTap();
-  renderMission();
-}
-
-function toggleQuickPills() {
-  state.quickPills = !state.quickPills;
-  saveState();
-  renderMission();
-}
-
-function fillRemainingOnTime() {
-  const mode = state.activeMode;
-  SCHEDULES[mode].forEach(s => {
-    if (!s.frozenBreak && !state.drafts[mode][s.id]) {
-      state.drafts[mode][s.id] = "On time";
-    }
-  });
-  saveState();
-  if (typeof playMilestoneChime === "function") playMilestoneChime();
-  renderMission();
-  showToast("Filled remaining slots On Time");
-}
-
-function resetCurrentDraft() {
-  const mode = state.activeMode;
-  if (!confirm(`Reset all logged slots for ${mode} mode today?`)) return;
-  state.drafts[mode] = {};
-  state.lateTimes[mode] = {};
-  state.productiveData[mode] = {};
-  state.proofOfWork[mode] = {};
-  saveState();
-  renderMission();
-  showToast("Draft cleared");
-}
-
-function jumpToNowSlot() {
-  const id = getNowSlotId(state.activeMode);
-  if (!id) { showToast("No active slot right now"); return; }
-  activeCat = "All";
-  renderMission();
-  const el = document.getElementById("slot-card-" + id);
-  if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-}
-
-function attachSwipeHandlers() {
-  document.querySelectorAll(".slot-card[data-frozen='0']").forEach(card => {
-    let startX = 0, startY = 0;
-    card.addEventListener("touchstart", e => {
-      if (e.touches.length !== 1) return;
-      startX = e.touches[0].clientX;
-      startY = e.touches[0].clientY;
-    }, { passive: true });
-
-    card.addEventListener("touchend", e => {
-      if (!e.changedTouches.length) return;
-      const dx = e.changedTouches[0].clientX - startX;
-      const dy = e.changedTouches[0].clientY - startY;
-      if (Math.abs(dx) > 68 && Math.abs(dy) < 42) {
-        const slotId = Number(card.dataset.slotId);
-        if (dx > 0) {
-          setSlotStatus(slotId, "On time");
-          showToast("Swiped → On time");
-        } else {
-          setSlotStatus(slotId, "Late");
-          showToast("Swiped ← Late (set time)");
-        }
-      }
-    }, { passive: true });
-  });
-}
-
-/* ==========================================================================
-   PROOF-OF-WORK MICRO-LOGGER & 10-SECOND URGE BREAKER
-   ========================================================================== */
-function openPowModal(slotId) {
-  const mode = state.activeMode;
-  const slot = SCHEDULES[mode].find(s => s.id === slotId);
-  if (!slot) return;
-  activePowSlotId = slotId;
-  const lbl = document.getElementById("powSlotLabel");
-  const inp = document.getElementById("powInput");
-  const chk = document.getElementById("powAddSm2");
-  if (lbl) lbl.textContent = `${slot.n} (${slot.t}) — Attach a concrete study artifact:`;
-  if (inp) inp.value = (state.proofOfWork[mode] && state.proofOfWork[mode][slotId]) || "";
-  if (chk) chk.checked = false;
-  openModal("powModal");
-}
-
-function saveProofOfWork() {
-  if (!activePowSlotId) return;
-  const mode = state.activeMode;
-  const inp = document.getElementById("powInput");
-  const chk = document.getElementById("powAddSm2");
-  const val = (inp ? inp.value : "").trim();
-  if (!state.proofOfWork[mode]) state.proofOfWork[mode] = {};
-  if (val) {
-    state.proofOfWork[mode][activePowSlotId] = val;
-    if (chk && chk.checked && typeof addSm2CardDirect === "function") {
-      addSm2CardDirect(val, "DSA");
-    }
-  } else {
-    delete state.proofOfWork[mode][activePowSlotId];
-  }
-  saveState();
-  closeModal("powModal");
-  renderMission();
-  showToast(val ? "Proof of Work saved" : "Proof cleared");
-}
-
-function openUrgeBreaker() {
-  if (typeof playTap === "function") playTap();
-  let sec = 10;
-  document.getElementById("urgeTimer").textContent = sec;
-  document.getElementById("urgeMsg").textContent = "Take one slow breath. Reels give 15 seconds of dopamine and steal hours of self-respect.";
-  openModal("urgeModal");
-  clearInterval(urgeInt);
-  urgeInt = setInterval(() => {
-    sec--;
-    document.getElementById("urgeTimer").textContent = Math.max(0, sec);
-    if (sec <= 0) {
-      clearInterval(urgeInt);
-      state.urgesResisted = (state.urgesResisted || 0) + 1;
-      saveState();
-      const el = document.getElementById("urgesCount");
-      if (el) el.textContent = state.urgesResisted;
-      document.getElementById("urgeMsg").textContent = "✓ Urge broken. You stayed in control. Return to your current slot.";
-      if (typeof playMilestoneChime === "function") playMilestoneChime();
-    }
-  }, 1000);
-}
-
-function closeUrgeBreaker() {
-  clearInterval(urgeInt);
-  closeModal("urgeModal");
-}
-
-/* ==========================================================================
-   SUBMIT DAY MODAL (STREAK SHIELDS & LIFESTYLE CORRELATION TAGS)
-   ========================================================================== */
-function openSubmitModal(forYesterday = false) {
-  submitForYesterday = Boolean(forYesterday);
-  const targetDate = submitForYesterday ? state.draftDate : getISTParts().date;
-  const mode = state.activeMode;
-  const totals = getModeTotals(mode);
-
-  const title = document.getElementById("submitModalTitle");
-  const sum = document.getElementById("submitSummary");
-  const shieldBox = document.getElementById("shieldOfferBox");
-  const shieldChk = document.getElementById("useShieldCheck");
-  const noteEl = document.getElementById("submitNote");
-
-  if (title) title.textContent = `Submit Day — ${targetDate}`;
-  if (sum) {
-    sum.innerHTML = `
-      <div>Mode: <b>${mode === "college" ? "College" : "Holiday"}</b> • Logged: <b>${totals.logged}/${totals.total}</b></div>
-      <div>Score: <b class="${totals.pct >= 75 ? "c-em" : "c-red"}">${totals.score} / ${totals.max} pts (${totals.pct}%)</b></div>
-      <div>Focus Today: <b>${state.focusMinsToday || 0} mins</b> • Urges Resisted: <b>${state.urgesResisted || 0}</b></div>
-    `;
+    showToast(`Slot updated (${status.toUpperCase()}).`, () => {
+      if (prevLog) day.slotLogs[slotId] = prevLog;
+      else delete day.slotLogs[slotId];
+      S.saveState();
+      refreshAll();
+    });
   }
 
-  const canShield = totals.pct < 75 && (state.streakShields || 0) > 0;
-  if (shieldBox) shieldBox.classList.toggle("hidden", !canShield);
-  if (shieldChk) shieldChk.checked = false;
+  function renderMissionTab() {
+    const st = S.getState();
+    const todayKey = S.getLogicalDateKey();
+    const day = S.ensureDayRecord(todayKey);
+    const mode = st.modes[st.activeModeId] || Object.values(st.modes)[0];
+    const shifted = getShiftedSlots(mode);
+    const activeSlot = findActiveSlot(shifted);
+    const telem = S.computeDayTelemetry(todayKey);
 
-  const existing = state.history[targetDate];
-  selectedSubmitTags = existing && Array.isArray(existing.tags) ? [...existing.tags] : [];
-  if (noteEl) noteEl.value = existing ? (existing.note || "") : "";
+    document.getElementById("mission-mode-heading").textContent = mode.name;
+    document.getElementById("mission-mode-meta").textContent = `${shifted.length} Slots · Swipe right = On Time, left = Late${st.dominoShiftMins ? ` · Domino +${st.dominoShiftMins}m` : ""}`;
+    document.getElementById("mission-completion-summary").textContent = `${telem.completedCount} of ${telem.totalSlots} slots executed · ${telem.earnedPts}/${telem.maxPts} pts`;
 
-  renderSubmitTags();
-  openModal("submitModal");
-}
-
-function renderSubmitTags() {
-  const wrap = document.getElementById("submitTags");
-  if (!wrap) return;
-  wrap.innerHTML = LIFESTYLE_TAGS.map(t => {
-    const active = selectedSubmitTags.includes(t);
-    return `<button type="button" class="chip ${active ? "active" : ""}" onclick="toggleSubmitTag('${t}')">${t}</button>`;
-  }).join("");
-}
-
-function toggleSubmitTag(tag) {
-  if (selectedSubmitTags.includes(tag)) {
-    selectedSubmitTags = selectedSubmitTags.filter(t => t !== tag);
-  } else {
-    selectedSubmitTags.push(tag);
-  }
-  renderSubmitTags();
-}
-
-function confirmSubmitDay() {
-  const mode = state.activeMode;
-  const totals = getModeTotals(mode);
-  const targetDate = submitForYesterday ? state.draftDate : getISTParts().date;
-  const shieldChk = document.getElementById("useShieldCheck");
-  const useShield = Boolean(shieldChk && shieldChk.checked && totals.pct < 75 && state.streakShields > 0);
-  const note = (document.getElementById("submitNote")?.value || "").trim();
-
-  if (useShield) state.streakShields = Math.max(0, state.streakShields - 1);
-
-  const wasNewGood = (!state.history[targetDate] || state.history[targetDate].pct < 75) && totals.pct >= 75;
-
-  state.history[targetDate] = {
-    date: targetDate,
-    mode,
-    score: totals.score,
-    max: totals.max,
-    pct: totals.pct,
-    passed: totals.pct >= 75,
-    shieldUsed: useShield,
-    note,
-    tags: [...selectedSubmitTags],
-    focusMins: state.focusMinsToday || 0,
-    urgesResisted: state.urgesResisted || 0,
-    entries: JSON.parse(JSON.stringify(state.drafts[mode] || {})),
-    lateTimes: JSON.parse(JSON.stringify(state.lateTimes[mode] || {})),
-    productiveData: JSON.parse(JSON.stringify(state.productiveData[mode] || {})),
-    proofOfWork: JSON.parse(JSON.stringify(state.proofOfWork[mode] || {}))
-  };
-
-  if (wasNewGood) {
-    const stats = computeStatsSummary();
-    if (stats.cur > 0 && stats.cur % 7 === 0 && (state.streakShields || 0) < 2) {
-      state.streakShields = (state.streakShields || 0) + 1;
-      showToast("7-Day Streak! +1 Streak Shield Earned");
+    // Mode Selector Pills
+    const pillsEl = document.getElementById("mission-mode-pills");
+    if (pillsEl) {
+      pillsEl.innerHTML = Object.values(st.modes).map((m) =>
+        `<button type="button" class="pill-btn ${m.id === st.activeModeId ? "active" : ""}" data-switch-mode="${escapeHtml(m.id)}">${escapeHtml(m.name)}</button>`
+      ).join("");
+      pillsEl.querySelectorAll("[data-switch-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          st.activeModeId = btn.dataset.switchMode;
+          day.modeId = st.activeModeId;
+          S.saveState();
+          refreshAll();
+          showToast(`Switched to ${st.modes[st.activeModeId].name}`);
+        });
+      });
     }
-  }
 
-  if (submitForYesterday) {
-    rolloverDraftToToday();
-  } else {
-    saveState();
-  }
-
-  closeModal("submitModal");
-  if (typeof playMilestoneChime === "function") playMilestoneChime();
-  refreshEntireApp();
-  showToast(`Saved ${targetDate} (${totals.pct}%)`);
-}
-
-/* ==========================================================================
-   TAB 4: EXPLORE (SMART PLAYLISTS, DEV.TO NEWS, INDIA OPPS, FREE BOOKS)
-   ========================================================================== */
-function switchExploreSub(sub) {
-  activeExploreSub = sub;
-  document.querySelectorAll("#tab-explore .subtab-btn").forEach(b => {
-    b.classList.toggle("active", b.dataset.sub === sub);
-  });
-  document.querySelectorAll(".exp-view").forEach(v => v.classList.add("hidden"));
-  const target = document.getElementById("exp-" + sub);
-  if (target) target.classList.remove("hidden");
-
-  if (sub === "resources") { renderPlaylists(); loadTechNews(false); }
-  if (sub === "sm2" && typeof renderSm2Queue === "function") renderSm2Queue();
-  if (sub === "opps") renderIndiaOpps();
-  if (sub === "books") renderBookPlatformButtons("");
-}
-
-function renderExplore() {
-  switchExploreSub(activeExploreSub);
-}
-
-function renderPlaylists() {
-  const q = (document.getElementById("plSearchInput")?.value || "").trim().toLowerCase();
-  const chipsWrap = document.getElementById("plChips");
-  if (chipsWrap) {
-    chipsWrap.innerHTML = PLAYLIST_TOPICS.map(t =>
-      `<button class="chip ${activePlaylistTopic === t ? "active" : ""}" onclick="setPlaylistTopic('${t}')">${t}</button>`
-    ).join("");
-  }
-
-  const saved = state.settings.savedPlaylists || [];
-  let list = CURATED_PLAYLISTS.filter(p => {
-    if (activePlaylistTopic === "★ Saved Playlists" && !saved.includes(p.id)) return false;
-    if (activePlaylistTopic !== "All" && activePlaylistTopic !== "★ Saved Playlists" && p.cat !== activePlaylistTopic) return false;
-    if (q) {
-      const hay = `${p.title} ${p.creator} ${p.cat} ${p.tags} ${p.best}`.toLowerCase();
-      return hay.includes(q);
+    // Phone Cap Bar
+    const phoneInput = document.getElementById("daily-phone-mins-input");
+    const phoneStatus = document.getElementById("phone-cap-status-text");
+    const phoneFill = document.getElementById("phone-cap-bar-fill");
+    const cap = Number(st.settings.phoneCapMins || 180);
+    if (phoneInput) phoneInput.value = String(day.phoneMins || 0);
+    if (phoneStatus) phoneStatus.textContent = `${day.phoneMins || 0}m / ${cap}m cap · ${telem.thermalState}`;
+    if (phoneFill) {
+      const pct = Math.min(100, Math.round(((day.phoneMins || 0) / cap) * 100));
+      phoneFill.style.width = `${pct}%`;
+      phoneFill.style.background = pct > 100 ? "var(--danger)" : (pct <= 50 ? "var(--accent-1)" : "var(--warning)");
     }
-    return true;
-  });
 
-  const plWrap = document.getElementById("plList");
-  if (plWrap) {
-    if (!list.length) {
-      plWrap.innerHTML = `<div class="muted">No curated match — use the Universal Live YouTube Playlist Search cards below.</div>`;
-    } else {
-      plWrap.innerHTML = list.map(p => {
-        const isSaved = saved.includes(p.id);
+    // Context Tags
+    document.querySelectorAll("#daily-context-tags .ctx-tag").forEach((btn) => {
+      btn.classList.toggle("active", (day.tags || []).includes(btn.dataset.tag));
+    });
+
+    // Slot Timeline List
+    const listEl = document.getElementById("mission-slot-list");
+    if (listEl) {
+      const isRecoveryMode = st.activeModeId === "recovery_reset";
+      listEl.innerHTML = shifted.map((slot, idx) => {
+        const log = day.slotLogs[slot.id];
+        const prevSlot = idx > 0 ? shifted[idx - 1] : null;
+        const prevLog = prevSlot ? day.slotLogs[prevSlot.id] : null;
+        const isCalibration = prevLog && prevLog.status !== "exempt" && Number(prevLog.credit || 0) < 0.5 && (!log || log.credit === 0);
+        const isNow = activeSlot && activeSlot.id === slot.id;
+
+        const statusClass = log ? `status-${log.status}` : "";
+        const badgeTxt = isCalibration
+          ? "CALIBRATION WINDOW (+35% SALVAGE)"
+          : (log ? `${log.status.toUpperCase()} (${Math.round(log.credit * 100)}%)` : `${slot.points} PTS`);
+
         return `
-          <div class="res-card">
-            <div class="res-top">
+          <li class="slot-card ${isNow ? "active-now" : ""} ${isCalibration ? "calibration-window" : ""} ${statusClass}" data-slot-card="${escapeHtml(slot.id)}">
+            <div class="slot-main-row">
               <div>
-                <div class="res-title">${escapeHtml(p.title)}</div>
-                <div class="muted">${escapeHtml(p.creator)} • ${escapeHtml(p.cat)}</div>
+                <span class="slot-time-pill mono-num">${slot.displayStart} – ${slot.displayEnd} · ${escapeHtml(slot.category)}</span>
+                <div class="slot-title-txt">${escapeHtml(slot.title)}</div>
+                <div class="slot-sub-meta">${isRecoveryMode && slot.minViable ? `Reset Target: ${escapeHtml(slot.minViable)}` : (slot.minViable ? `Min-Viable: ${escapeHtml(slot.minViable)}` : "")}</div>
               </div>
-              <button class="star-btn ${isSaved ? "saved" : ""}" onclick="toggleSavePlaylist('${p.id}')" title="Save Playlist">★</button>
+              <span class="eyebrow-tag mono-num">${badgeTxt}</span>
             </div>
-            <p class="muted">${escapeHtml(p.best)}</p>
-            <a class="btn btn-xs btn-accent" href="${p.url}" target="_blank" rel="noopener">Open Playlist ↗</a>
+            <div class="slot-actions-bar">
+              <div class="btn-cluster">
+                <button type="button" class="btn btn-primary btn-xs" data-act-ontime="${escapeHtml(slot.id)}">On Time</button>
+                <button type="button" class="btn btn-ghost btn-xs" data-act-late="${escapeHtml(slot.id)}">Late %</button>
+                <button type="button" class="btn btn-ghost btn-xs" data-act-exempt="${escapeHtml(slot.id)}">Exempt</button>
+                ${log ? `<button type="button" class="btn btn-ghost btn-xs" data-act-clear="${escapeHtml(slot.id)}">Reset</button>` : ""}
+              </div>
+              <div class="btn-cluster">
+                <button type="button" class="btn btn-ghost btn-xs" data-act-focus="${escapeHtml(slot.id)}">Focus</button>
+                <button type="button" class="btn btn-ghost btn-xs" data-act-editslot="${escapeHtml(slot.id)}">Edit</button>
+              </div>
+            </div>
+          </li>
+        `;
+      }).join("");
+
+      bindSlotCardEvents(listEl);
+    }
+
+    // Proof-of-Work Feed
+    const powList = document.getElementById("today-pow-list");
+    if (powList) {
+      const items = day.powArtifacts || [];
+      powList.innerHTML = items.length === 0
+        ? `<p class="block-sub">No artifacts logged today. Ship code, solve problems, or commit notes.</p>`
+        : items.map((p) => `
+          <div class="pow-card">
+            <div>
+              <strong>${escapeHtml(p.title)}</strong>
+              ${p.link ? `<div class="slot-sub-meta">${escapeHtml(p.link)}</div>` : ""}
+            </div>
+            <span class="eyebrow-tag">VERIFIED</span>
+          </div>
+        `).join("");
+    }
+  }
+
+  function bindSlotCardEvents(container) {
+    container.querySelectorAll("[data-act-ontime]").forEach((b) => {
+      b.addEventListener("click", () => logSlotStatus(b.dataset.actOntime, "ontime", 1));
+    });
+    container.querySelectorAll("[data-act-late]").forEach((b) => {
+      b.addEventListener("click", () => openLateModal(b.dataset.actLate));
+    });
+    container.querySelectorAll("[data-act-exempt]").forEach((b) => {
+      b.addEventListener("click", () => logSlotStatus(b.dataset.actExempt, "exempt", 0));
+    });
+    container.querySelectorAll("[data-act-clear]").forEach((b) => {
+      b.addEventListener("click", () => logSlotStatus(b.dataset.actClear, "clear", 0));
+    });
+    container.querySelectorAll("[data-act-focus]").forEach((b) => {
+      b.addEventListener("click", () => jumpToFocusForSlot(b.dataset.actFocus));
+    });
+    container.querySelectorAll("[data-act-editslot]").forEach((b) => {
+      b.addEventListener("click", () => openSlotForEditing(b.dataset.actEditslot));
+    });
+
+    // Touch Swipe Gestures (Right = On Time, Left = Late Calibration)
+    container.querySelectorAll("[data-slot-card]").forEach((card) => {
+      let startX = 0;
+      let startY = 0;
+      card.addEventListener("touchstart", (e) => {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+
+      card.addEventListener("touchend", (e) => {
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 78 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+          const sid = card.dataset.slotCard;
+          if (dx > 0) logSlotStatus(sid, "ontime", 1);
+          else openLateModal(sid);
+        }
+      }, { passive: true });
+    });
+  }
+
+  function openLateModal(slotId) {
+    lateTargetSlotId = slotId;
+    document.getElementById("late-score-modal")?.classList.remove("hidden");
+  }
+
+  function jumpToFocusForSlot(slotId) {
+    Studio.getTimerState().boundSlotId = slotId;
+    const sel = document.getElementById("studio-slot-selector");
+    if (sel) sel.value = slotId;
+    const lbl = document.getElementById("studio-active-slot-bind");
+    if (lbl) lbl.textContent = `Bound: ${slotId}`;
+    switchTab("home");
+    document.getElementById("zen-focus-studio")?.scrollIntoView({ behavior: "smooth" });
+  }
+
+  /* ========================================================================
+     RENDER TAB 3: TELEMETRY KPIs & BADGES
+     ======================================================================== */
+  function renderTelemetryTab() {
+    const st = S.getState();
+    const rank = S.getRankInfo();
+    const cons = S.computeConsistencyMetrics();
+    const todayKey = S.getLogicalDateKey();
+
+    document.getElementById("tele-rank-title").textContent = `Crystalline Rank: ${rank.current.name}`;
+    document.getElementById("tele-xp-sub").textContent = rank.next
+      ? `${rank.xp} XP · Next rank (${rank.next.name}) at ${rank.next.minXp} XP`
+      : `${rank.xp} XP · Maximum Sovereign Rank Achieved`;
+    document.getElementById("tele-xp-fill").style.width = `${rank.progressPct}%`;
+
+    // 7d avg vs prior 7d avg velocity
+    let sum7 = 0;
+    let prev7 = 0;
+    for (let i = 0; i < 14; i++) {
+      const d = new Date(todayKey + "T12:00:00Z");
+      d.setUTCDate(d.getUTCDate() - i);
+      const sc = S.computeDayTelemetry(d.toISOString().slice(0, 10)).scorePct;
+      if (i < 7) sum7 += sc;
+      else prev7 += sc;
+    }
+    const avg7 = Math.round(sum7 / 7);
+    const avgPrev = Math.round(prev7 / 7);
+    const vel = avg7 - avgPrev;
+    const grade = avg7 >= 92 ? "S" : avg7 >= 82 ? "A" : avg7 >= 70 ? "B" : avg7 >= 55 ? "C" : "D";
+
+    document.getElementById("tele-7d-grade").textContent = `7D GRADE: ${grade} (${avg7}%)`;
+    document.getElementById("tele-kpi-velocity").textContent = `${vel >= 0 ? "+" : ""}${vel}%`;
+    document.getElementById("tele-kpi-recovery").textContent = `${Math.min(100, (st.stats.salvageWins || 0) * 20)}%`;
+    document.getElementById("tele-kpi-focus-hrs").textContent = `${((st.stats.totalFocusMins || 0) / 60).toFixed(1)}h`;
+    document.getElementById("tele-kpi-best-streak").textContent = `${cons.bestStreak}d`;
+
+    // 16 Badges Matrix
+    const unlockedSet = new Set(st.stats.unlockedBadges || []);
+    document.getElementById("tele-badges-summary").textContent = `${unlockedSet.size} / ${D.BADGES.length} Unlocked`;
+    const grid = document.getElementById("telemetry-badges-grid");
+    if (grid) {
+      grid.innerHTML = D.BADGES.map((b) => {
+        const isUnlocked = unlockedSet.has(b.id);
+        return `
+          <div class="badge-tile ${isUnlocked ? "unlocked" : ""}">
+            <span class="eyebrow-tag">${b.icon} ${isUnlocked ? "UNLOCKED" : "LOCKED"}</span>
+            <div class="slot-title-txt">${escapeHtml(b.name)}</div>
+            <div class="slot-sub-meta">${escapeHtml(b.desc)}</div>
           </div>
         `;
       }).join("");
     }
+
+    Pro.renderAllPro();
   }
 
-  // Universal Playlist-Only Search Cards (&sp=EgIQAw%3D%3D)
-  const uniWrap = document.getElementById("plUniversal");
-  if (uniWrap) {
-    const queryTerm = q || (activePlaylistTopic !== "All" && activePlaylistTopic !== "★ Saved Playlists" ? activePlaylistTopic : "DSA Java");
-    const cards = [
-      { t: "Best Complete Playlists", sub: `${queryTerm} full course`, q: `${queryTerm} complete full course` },
-      { t: "Placement / Interview Playlists", sub: `${queryTerm} interview prep`, q: `${queryTerm} placement interview preparation` },
-      { t: "One-Shot & Revision Playlists", sub: `${queryTerm} exam revision`, q: `${queryTerm} university exam revision` }
-    ];
-    uniWrap.innerHTML = cards.map(c => `
-            <a class="res-card" href="https://www.youtube.com/results?search_query=${encodeURIComponent(c.q)}&sp=EgIQAw%3D%3D" target="_blank" rel="noopener">
-        <div class="res-title">${c.t}</div>
-        <div class="muted">${escapeHtml(c.sub)}</div>
-        <span class="pill c-sky">YouTube Playlists Only ↗</span>
-      </a>
-    `).join("");
-  }
-}
+  /* ========================================================================
+     RENDER TAB 4: EXPLORE CARTRIDGES & OPPORTUNITIES
+     ======================================================================== */
+  function renderExploreCatalogs() {
+    const cGrid = document.getElementById("cartridges-grid");
+    if (cGrid) {
+      const items = activeCartridgeFilter === "all"
+        ? D.KNOWLEDGE_CARTRIDGES
+        : D.KNOWLEDGE_CARTRIDGES.filter((k) => k.cat === activeCartridgeFilter);
 
-function setPlaylistTopic(t) {
-  activePlaylistTopic = t;
-  renderPlaylists();
-}
-
-function clearPlaylistSearch() {
-  const inp = document.getElementById("plSearchInput");
-  if (inp) inp.value = "";
-  activePlaylistTopic = "All";
-  renderPlaylists();
-}
-
-function toggleSavePlaylist(id) {
-  const arr = state.settings.savedPlaylists || [];
-  if (arr.includes(id)) {
-    state.settings.savedPlaylists = arr.filter(x => x !== id);
-  } else {
-    state.settings.savedPlaylists = [...arr, id];
-  }
-  saveState();
-  renderPlaylists();
-}
-
-let techNewsLoaded = false;
-async function loadTechNews(force = false) {
-  const wrap = document.getElementById("techNewsList");
-  if (!wrap || (techNewsLoaded && !force)) return;
-  wrap.innerHTML = `<div class="muted">Fetching live engineering stories...</div>`;
-  try {
-    const res = await fetch("https://dev.to/api/articles?top=1&per_page=6");
-    if (!res.ok) throw new Error("API error");
-    const items = await res.json();
-    techNewsLoaded = true;
-    wrap.innerHTML = items.map(a => `
-      <a class="res-card" href="${a.url}" target="_blank" rel="noopener">
-        <div class="res-title">${escapeHtml(a.title)}</div>
-        <div class="muted">${escapeHtml(a.user?.name || "Dev.to")} • ${a.reading_time_minutes || 3} min read</div>
-      </a>
-    `).join("");
-  } catch (e) {
-    wrap.innerHTML = `<div class="muted">Offline or API blocked. Reconnect and tap Refresh to load today's engineering feed.</div>`;
-  }
-}
-
-function renderIndiaOpps() {
-  const dEl = document.getElementById("oppsDate");
-  if (dEl) dEl.textContent = `${getISTParts().date} IST`;
-  const wrap = document.getElementById("oppsList");
-  if (!wrap) return;
-  wrap.innerHTML = INDIA_OPPORTUNITIES.map(sec => `
-    <div>
-      <div class="opps-sec-title">${escapeHtml(sec.sec)}</div>
-      <div class="card-grid">
-        ${sec.items.map(it => `
-          <a class="res-card" href="${it.url}" target="_blank" rel="noopener">
-            <div class="res-title">${escapeHtml(it.n)}</div>
-            <div class="muted">${escapeHtml(it.d)}</div>
-            <span class="pill c-em">Open Portal ↗</span>
-          </a>
-        `).join("")}
-      </div>
-    </div>
-  `).join("");
-}
-
-function renderBookPlatformButtons(q) {
-  const wrap = document.getElementById("booksPlatformList");
-  if (!wrap) return;
-  const term = q || "Data Structures Algorithms";
-  const platforms = [
-    { n: "Google Play Books (Free)", url: `https://play.google.com/store/search?q=${encodeURIComponent(term + " free")}&c=books` },
-    { n: "Amazon Kindle (Free)", url: `https://www.amazon.in/s?k=${encodeURIComponent(term)}&i=digital-text&s=price-asc-rank` },
-    { n: "Libby / OverDrive", url: `https://libbyapp.com/search/query-${encodeURIComponent(term)}/page-1` },
-    { n: "Project Gutenberg", url: `https://www.gutenberg.org/ebooks/search/?query=${encodeURIComponent(term)}` },
-    { n: "Internet Archive", url: `https://archive.org/search?query=${encodeURIComponent(term)}&and[]=mediatype:texts` }
-  ];
-  wrap.innerHTML = platforms.map(p =>
-    `<a class="chip" href="${p.url}" target="_blank" rel="noopener">${p.n} ↗</a>`
-  ).join("");
-}
-
-async function searchFreeBooks() {
-  const q = (document.getElementById("bookSearchInput")?.value || "").trim();
-  renderBookPlatformButtons(q);
-  const wrap = document.getElementById("booksApiList");
-  if (!wrap) return;
-  if (!q) { wrap.innerHTML = `<div class="muted">Type a book title, CS subject, or author above.</div>`; return; }
-  wrap.innerHTML = `<div class="muted">Searching Open Library...</div>`;
-  try {
-    const res = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=8`);
-    const data = await res.json();
-    const docs = data.docs || [];
-    if (!docs.length) {
-      wrap.innerHTML = `<div class="muted">No Open Library matches. Try the free platform buttons above.</div>`;
-      return;
+      cGrid.innerHTML = items.map((k) => `
+        <article class="res-tile">
+          <span class="eyebrow-tag">${escapeHtml(k.source)}</span>
+          <h3 class="slot-title-txt">${escapeHtml(k.title)}</h3>
+          <p class="block-sub">${escapeHtml(k.desc)}</p>
+          ${k.offlineBody ? `<pre class="sm2-code-block">${escapeHtml(k.offlineBody)}</pre>` : ""}
+          ${k.url ? `<a href="${escapeHtml(k.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-xs">Launch Resource</a>` : ""}
+        </article>
+      `).join("");
     }
-    wrap.innerHTML = docs.map(b => {
-      const author = (b.author_name && b.author_name[0]) || "Unknown Author";
-      const link = b.key ? `https://openlibrary.org${b.key}` : "https://openlibrary.org";
-      return `
-        <a class="res-card" href="${link}" target="_blank" rel="noopener">
-          <div class="res-title">${escapeHtml(b.title)}</div>
-          <div class="muted">${escapeHtml(author)} ${b.first_publish_year ? `• ${b.first_publish_year}` : ""}</div>
-          <span class="pill c-sky">Open Library ↗</span>
-        </a>
-      `;
-    }).join("");
-  } catch (e) {
-    wrap.innerHTML = `<div class="muted">Offline — use the platform search buttons above when connected.</div>`;
+
+    const opGrid = document.getElementById("opportunities-grid");
+    if (opGrid) {
+      opGrid.innerHTML = D.OPPORTUNITIES_RADAR.map((op) => `
+        <article class="res-tile">
+          <span class="eyebrow-tag">${escapeHtml(op.region)} · ${escapeHtml(op.org)}</span>
+          <h3 class="slot-title-txt">${escapeHtml(op.title)}</h3>
+          <p class="block-sub">${escapeHtml(op.desc)}</p>
+          <a href="${escapeHtml(op.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-xs">Open Portal</a>
+        </article>
+      `).join("");
+    }
   }
-}
 
-/* ==========================================================================
-   TAB 5: VAULT & MOTIVATION QUOTE GENERATOR
-   ========================================================================== */
-function renderVault() {
-  checkBackupNudge();
-  updateStorageQuotaUI();
-  if (typeof renderFocusGems === "function") renderFocusGems();
-  if (typeof refreshMyMusicUI === "function") refreshMyMusicUI();
-  if (!document.getElementById("quotesBox")?.innerHTML.trim()) generateQuotes();
-}
+  /* ========================================================================
+     RENDER TAB 5: VAULT, ALARMS & INDEXEDDB TRACK LIST
+     ======================================================================== */
+  async function renderVaultTab() {
+    const st = S.getState();
+    const motifSel = document.getElementById("alarm-motif-select");
+    if (motifSel && motifSel.options.length === 0) {
+      motifSel.innerHTML = D.ALARM_MOTIFS.map((m) =>
+        `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`
+      ).join("");
+    }
+    if (motifSel) motifSel.value = st.settings.alarmMotif || "bach_prelude";
 
-function generateQuotes() {
-  const count = Number(document.getElementById("quoteCountSel")?.value || 3);
-  const box = document.getElementById("quotesBox");
-  if (!box) return;
-  const picked = [];
-  for (let i = 0; i < count; i++) {
-    if (!quoteDeck.length) quoteDeck = [...QUOTES].sort(() => Math.random() - 0.5);
-    picked.push(quoteDeck.pop());
-  }
-  box.innerHTML = picked.map(q => `<div class="quote-item">${escapeHtml(q)}</div>`).join("");
-  if (typeof playTap === "function") playTap();
-}
+    const boostSlider = document.getElementById("alarm-boost-slider");
+    const boostLbl = document.getElementById("alarm-boost-label");
+    if (boostSlider) boostSlider.value = String(st.settings.alarmBoost || 180);
+    if (boostLbl) boostLbl.textContent = `${st.settings.alarmBoost || 180}%`;
 
-/* ==========================================================================
-   MASTER REFRESH & APP BOOTSTRAP
-   ========================================================================== */
-function refreshEntireApp() {
-  setTheme(state.theme);
-  setContrast(state.contrast);
-  document.getElementById("btnSound")?.classList.toggle("on", !!state.sfx);
-  document.getElementById("btnAlarms")?.classList.toggle("on", !!state.alarmsOn);
-  recalculateStats();
-  if (typeof updateSm2Badge === "function") updateSm2Badge();
-  if (activeTab === "launcher") renderLauncher();
-  if (activeTab === "mission") renderMission();
-  if (activeTab === "telemetry" && typeof renderTelemetry === "function") renderTelemetry();
-  if (activeTab === "explore") renderExplore();
-  if (activeTab === "vault") renderVault();
-}
+    const daemonChk = document.getElementById("alarm-daemon-enabled-chk");
+    if (daemonChk) daemonChk.checked = Boolean(st.settings.alarmDaemonEnabled);
 
-document.addEventListener("DOMContentLoaded", () => {
-  loadState();
-  initPersistentStorage();
-  shufflePurposeBanner();
-  refreshEntireApp();
-  if (typeof initAudioStudioUI === "function") initAudioStudioUI();
+    const hideNotesChk = document.getElementById("png-privacy-shield-chk");
+    if (hideNotesChk) hideNotesChk.checked = Boolean(st.settings.hideNotesOnPng);
 
-  updateISTClock();
-  setInterval(updateISTClock, 1000);
+    // System calibration inputs
+    document.getElementById("set-operator-name").value = st.settings.operatorName || "Operator";
+    document.getElementById("set-timezone-select").value = st.settings.timezone || "auto";
+    document.getElementById("set-rollover-hour").value = String(st.settings.rolloverHour ?? 3);
+    document.getElementById("set-phone-cap").value = String(st.settings.phoneCapMins || 180);
+    document.getElementById("set-glow-intensity").value = String(st.settings.glowIntensity || 100);
+    document.getElementById("set-surface-contrast").value = String(st.settings.surfaceContrast || 100);
 
-  // Global Command Palette Shortcut (Ctrl+K / Cmd+K & Escape)
-  document.addEventListener("keydown", e => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-      e.preventDefault();
-      if (typeof openCommandPalette === "function") openCommandPalette();
-    } else if (e.key === "Escape") {
-      document.querySelectorAll(".modal:not(.hidden)").forEach(m => {
-        if (m.id === "focusModal") {
-          if (typeof closeFocusStudio === "function") closeFocusStudio();
-        } else {
-          m.classList.add("hidden");
-        }
+    // IndexedDB Music Vault tracks
+    const tracks = await S.listAudioTracksFromDB();
+    const vaultList = document.getElementById("audio-vault-tracks-list");
+    const dspSelect = document.getElementById("dsp-vault-track-select");
+    const quotaLbl = document.getElementById("idb-storage-quota-label");
+
+    const totalMb = (tracks.reduce((acc, t) => acc + (t.size || 0), 0) / (1024 * 1024)).toFixed(1);
+    if (quotaLbl) quotaLbl.textContent = `${tracks.length} tracks stored offline (${totalMb} MB in IndexedDB)`;
+
+    if (dspSelect) {
+      const prev = dspSelect.value;
+      dspSelect.innerHTML = tracks.length === 0
+        ? `<option value="">No Track Uploaded</option>`
+        : tracks.map((t) => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`).join("");
+      if (prev) dspSelect.value = prev;
+    }
+
+    if (vaultList) {
+      vaultList.innerHTML = tracks.length === 0
+        ? `<li class="block-sub">No custom audio uploaded yet. Upload .mp3/.m4a/.wav focus music above.</li>`
+        : tracks.map((t) => `
+          <li class="vault-track-row">
+            <span>${escapeHtml(t.name)} <small class="slot-sub-meta">(${(t.size / (1024 * 1024)).toFixed(1)} MB)</small></span>
+            <button type="button" class="btn btn-danger btn-xs" data-del-track="${escapeHtml(t.id)}">Delete</button>
+          </li>
+        `).join("");
+
+      vaultList.querySelectorAll("[data-del-track]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          await S.deleteAudioTrackFromDB(btn.dataset.delTrack);
+          renderVaultTab();
+          showToast("Track removed from IndexedDB Vault.");
+        });
       });
     }
-  });
 
-  // Register Offline Service Worker
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    Pro.renderPngCard();
   }
-});
+
+  /* ========================================================================
+     CUSTOM MODE & SLOT CRUD ARCHITECT
+     ======================================================================== */
+  function openSlotForEditing(slotId) {
+    const st = S.getState();
+    const mode = st.modes[st.activeModeId];
+    const slot = mode?.slots?.find((x) => x.id === slotId);
+    if (!slot) return;
+
+    document.getElementById("edit-slot-id").value = slot.id;
+    document.getElementById("slot-form-heading").textContent = `Edit Slot: ${slot.title}`;
+    document.getElementById("slot-start-input").value = slot.start;
+    document.getElementById("slot-end-input").value = slot.end;
+    document.getElementById("slot-title-input").value = slot.title;
+    document.getElementById("slot-cat-select").value = slot.category;
+    document.getElementById("slot-pts-input").value = String(slot.points || 20);
+    document.getElementById("slot-minviable-input").value = slot.minViable || "";
+    document.getElementById("mode-editor-modal")?.classList.remove("hidden");
+  }
+
+  /* ========================================================================
+     COMMAND PALETTE 2.0 (Cmd+K)
+     ======================================================================== */
+  function openCommandPalette() {
+    const modal = document.getElementById("cmd-palette-modal");
+    const input = document.getElementById("cmd-palette-input");
+    if (!modal || !input) return;
+    modal.classList.remove("hidden");
+    input.value = "";
+    renderCommandResults("");
+    setTimeout(() => input.focus(), 30);
+  }
+
+  function renderCommandResults(query) {
+    const list = document.getElementById("cmd-palette-results");
+    if (!list) return;
+    const st = S.getState();
+    const q = String(query || "").toLowerCase().trim();
+
+    const commands = [
+      { label: "Start 25m Focus Sprint", key: "FOCUS", run: () => { switchTab("home"); Studio.setEngine("countdown", 25); Studio.startTimer(); } },
+      { label: "Start 50m Deep Work Block", key: "FOCUS", run: () => { switchTab("home"); Studio.setEngine("countdown", 50); Studio.startTimer(); } },
+      { label: "Launch 10-Second Urge Breaker", key: "SHIELD", run: () => Studio.launchUrgeBreaker() },
+      { label: "Log Proof-of-Work Artifact (+30 XP)", key: "POW", run: () => document.getElementById("pow-modal")?.classList.remove("hidden") },
+      { label: "Open SM-2 Flashcard Recall Arena", key: "RECALL", run: () => { switchTab("explore"); switchExplorePane("sm2"); } },
+      { label: "Open Distraction-Free YouTube Study Theatre", key: "VIDEO", run: () => { switchTab("explore"); switchExplorePane("theatre"); } },
+      { label: "Jump to 365-Day Telemetry & Radar", key: "STATS", run: () => switchTab("telemetry") },
+      { label: "Export Schema v5 JSON Backup", key: "BACKUP", run: () => S.exportJsonBackup() },
+      ...Object.values(st.modes).map((m) => ({
+        label: `Switch Mode → ${m.name}`,
+        key: "MODE",
+        run: () => { st.activeModeId = m.id; S.saveState(); refreshAll(); showToast(`Activated ${m.name}`); }
+      }))
+    ];
+
+    const filtered = commands.filter((c) => !q || c.label.toLowerCase().includes(q) || c.key.toLowerCase().includes(q));
+    list.innerHTML = filtered.map((c, idx) => `
+      <li>
+        <button type="button" class="cmd-item-btn" data-cmd-idx="${idx}">
+          <span>${escapeHtml(c.label)}</span>
+          <span class="eyebrow-tag">${escapeHtml(c.key)}</span>
+        </button>
+      </li>
+    `).join("");
+
+    list.querySelectorAll("[data-cmd-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const chosen = filtered[Number(btn.dataset.cmdIdx)];
+        document.getElementById("cmd-palette-modal")?.classList.add("hidden");
+        if (chosen) chosen.run();
+      });
+    });
+  }
+
+  /* ========================================================================
+     WEEKLY 5-MINUTE EXECUTIVE REVIEW
+     ======================================================================== */
+  function openWeeklyReview() {
+    const modal = document.getElementById("weekly-review-modal");
+    const body = document.getElementById("weekly-review-body");
+    if (!modal || !body) return;
+
+    const todayKey = S.getLogicalDateKey();
+    let totalScore = 0;
+    let totalFocus = 0;
+    let totalUrges = 0;
+    let bestDay = { dk: todayKey, sc: -1 };
+
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(todayKey + "T12:00:00Z");
+      d.setUTCDate(d.getUTCDate() - i);
+      const dk = d.toISOString().slice(0, 10);
+      const t = S.computeDayTelemetry(dk);
+      totalScore += t.scorePct;
+      totalFocus += t.focusMins;
+      totalUrges += t.urgesResisted;
+      if (t.scorePct > bestDay.sc) bestDay = { dk, sc: t.scorePct };
+    }
+
+    body.innerHTML = `
+      <div class="telemetry-kpis">
+        <div class="kpi-box"><span class="kpi-num mono-num">${Math.round(totalScore / 7)}%</span><span class="kpi-lbl">7d Avg Score</span></div>
+        <div class="kpi-box"><span class="kpi-num mono-num">${(totalFocus / 60).toFixed(1)}h</span><span class="kpi-lbl">7d Focus</span></div>
+        <div class="kpi-box"><span class="kpi-num mono-num">${totalUrges}</span><span class="kpi-lbl">Urges Broken</span></div>
+        <div class="kpi-box"><span class="kpi-num mono-num">${bestDay.sc}%</span><span class="kpi-lbl">${bestDay.dk.slice(5)} Peak</span></div>
+      </div>
+      <p class="block-sub">Audit your lowest-scoring slot category in Telemetry, prune friction, and lock next week's Target D-Day.</p>
+      <button type="button" class="btn btn-primary btn-block" id="export-weekly-dossier-btn">Download Weekly Markdown Dossier</button>
+    `;
+
+    document.getElementById("export-weekly-dossier-btn")?.addEventListener("click", () => S.exportMarkdownDossier());
+    modal.classList.remove("hidden");
+  }
+
+  /* ========================================================================
+     TAB & PANE NAVIGATION
+     ======================================================================== */
+  function switchTab(tabName) {
+    activeTab = tabName;
+    document.querySelectorAll(".os-tab").forEach((sec) => {
+      sec.classList.toggle("active", sec.id === `view-${tabName}`);
+    });
+    document.querySelectorAll(".os-bottom-nav .nav-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.tab === tabName);
+    });
+    Studio.syncStudioUi();
+    if (tabName === "telemetry") renderTelemetryTab();
+    if (tabName === "vault") renderVaultTab();
+  }
+
+  function switchExplorePane(paneName) {
+    document.querySelectorAll("#explore-subtabs .pill-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.exview === paneName);
+    });
+    document.querySelectorAll(".explore-pane").forEach((p) => {
+      p.classList.toggle("hidden", p.id !== `explore-pane-${paneName}`);
+      p.classList.toggle("active", p.id === `explore-pane-${paneName}`);
+    });
+    if (paneName === "live") {
+      const q = document.getElementById("live-resource-query")?.value || "algorithms systems";
+      const src = document.getElementById("live-api-source-select")?.value || "both";
+      Pro.fetchLiveResources(q, src);
+    }
+  }
+
+  function refreshAll() {
+    applyVisualCalibration();
+    renderHomeHud();
+    renderMissionTab();
+    if (activeTab === "telemetry") renderTelemetryTab();
+    if (activeTab === "vault") renderVaultTab();
+    Pro.renderSm2Arena();
+  }
+
+  /* ========================================================================
+     GLOBAL EVENT WIRING (SINGLE INITIALIZATION)
+     ======================================================================== */
+  function bindGlobalEvents() {
+    // Spotlight radial border tracking
+    document.addEventListener("pointermove", (e) => {
+      const card = e.target.closest(".spotlight-card");
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+      card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+    }, { passive: true });
+
+    // Bottom Navigation
+    document.querySelectorAll(".os-bottom-nav .nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // Header Controls
+    document.getElementById("brand-home-btn")?.addEventListener("click", () => switchTab("home"));
+    document.getElementById("open-cmd-palette-btn")?.addEventListener("click", openCommandPalette);
+    document.getElementById("header-urge-btn")?.addEventListener("click", () => Studio.launchUrgeBreaker());
+
+    document.getElementById("quick-mode-cycle-btn")?.addEventListener("click", () => {
+      const st = S.getState();
+      const ids = Object.keys(st.modes);
+      const nextIdx = (ids.indexOf(st.activeModeId) + 1) % ids.length;
+      st.activeModeId = ids[nextIdx];
+      S.ensureDayRecord(S.getLogicalDateKey()).modeId = st.activeModeId;
+      S.saveState();
+      refreshAll();
+      showToast(`Mode: ${st.modes[st.activeModeId].name}`);
+    });
+
+    // Keyboard shortcuts (Cmd+K, Escape, SM-2 Space/1-4)
+    document.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openCommandPalette();
+        return;
+      }
+      if (e.key === "Escape") {
+        document.querySelectorAll(".modal-overlay").forEach((m) => m.classList.add("hidden"));
+        return;
+      }
+      Pro.handleSm2Keydown(e);
+    });
+
+    document.getElementById("cmd-palette-input")?.addEventListener("input", (e) => {
+      renderCommandResults(e.target.value);
+    });
+
+    // Modal Close Buttons & Backdrop Clicks
+    document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById(btn.dataset.closeModal)?.classList.add("hidden");
+      });
+    });
+    document.querySelectorAll(".modal-overlay").forEach((overlay) => {
+      overlay.addEventListener("click", (e) => {
+        if (e.target === overlay) overlay.classList.add("hidden");
+      });
+    });
+
+    // Now Playing Slot Quick Actions
+    document.getElementById("np-quick-ontime-btn")?.addEventListener("click", (e) => {
+      const sid = e.currentTarget.dataset.slotId;
+      if (sid) logSlotStatus(sid, "ontime", 1);
+    });
+    document.getElementById("np-quick-late-btn")?.addEventListener("click", (e) => {
+      const sid = e.currentTarget.dataset.slotId;
+      if (sid) openLateModal(sid);
+    });
+    document.getElementById("np-launch-focus-btn")?.addEventListener("click", (e) => {
+      const sid = e.currentTarget.dataset.slotId;
+      if (sid) jumpToFocusForSlot(sid);
+    });
+
+    // Add Target D-Day
+    document.getElementById("add-dday-btn")?.addEventListener("click", () => {
+      const title = prompt("Target Milestone Name (e.g. GATE Exam / Product Launch):");
+      if (!title || !title.trim()) return;
+      const date = prompt("Target Date (YYYY-MM-DD):", S.getLogicalDateKey());
+      if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date.trim())) {
+        showToast("Use YYYY-MM-DD format.");
+        return;
+      }
+      const st = S.getState();
+      st.ddays.push({ id: `dd_${Date.now()}`, title: title.trim(), date: date.trim() });
+      S.saveState();
+      renderDdayStrip();
+    });
+
+    // Zen Focus Studio Controls
+    document.querySelectorAll("#focus-engine-tabs .pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#focus-engine-tabs .pill-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const eng = btn.dataset.engine;
+        document.getElementById("countdown-presets")?.classList.toggle("hidden", eng === "breathing" || eng === "flowtime");
+        document.getElementById("breathing-presets")?.classList.toggle("hidden", eng !== "breathing");
+        Studio.setEngine(eng);
+      });
+    });
+
+    document.querySelectorAll("#countdown-presets .mini-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#countdown-presets .mini-chip").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const mins = Number(btn.dataset.mins || 25);
+        document.getElementById("studio-custom-mins").value = String(mins);
+        Studio.setDurationMinutes(mins);
+      });
+    });
+
+    document.getElementById("studio-custom-mins")?.addEventListener("change", (e) => {
+      Studio.setDurationMinutes(Number(e.target.value || 25));
+    });
+
+    document.querySelectorAll("#breathing-presets .mini-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#breathing-presets .mini-chip").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        Studio.getTimerState().breathPattern = btn.dataset.breath;
+      });
+    });
+
+    document.getElementById("studio-slot-selector")?.addEventListener("change", (e) => {
+      Studio.getTimerState().boundSlotId = e.target.value;
+      const lbl = document.getElementById("studio-active-slot-bind");
+      if (lbl) lbl.textContent = e.target.value ? `Bound: ${e.target.selectedOptions[0].textContent}` : "Unbound Deep Work Session";
+    });
+
+    document.getElementById("studio-start-btn")?.addEventListener("click", () => {
+      if (Studio.getTimerState().running) Studio.pauseTimer();
+      else Studio.startTimer();
+    });
+    document.getElementById("studio-lap-btn")?.addEventListener("click", () => Studio.recordLapSplit());
+    document.getElementById("studio-reset-btn")?.addEventListener("click", () => Studio.resetTimer());
+    document.getElementById("studio-finish-btn")?.addEventListener("click", () => Studio.completeAndLogSession());
+    document.getElementById("studio-distraction-btn")?.addEventListener("click", () => Studio.logDistractionPenalty());
+    document.getElementById("studio-urge-btn")?.addEventListener("click", () => Studio.launchUrgeBreaker());
+    document.getElementById("claim-urge-victory-btn")?.addEventListener("click", () => Studio.claimUrgeVictory());
+
+    document.getElementById("launch-pip-btn")?.addEventListener("click", async () => {
+      try {
+        const active = await Studio.togglePictureInPicture();
+        showToast(active ? "Floating PiP Timer active." : "PiP Timer closed.");
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    // Mini Zen Dock
+    document.getElementById("mzd-toggle-btn")?.addEventListener("click", () => {
+      if (Studio.getTimerState().running) Studio.pauseTimer();
+      else Studio.startTimer();
+    });
+    document.getElementById("mzd-jump-btn")?.addEventListener("click", () => switchTab("home"));
+
+    // 3-Layer DSP Mixer
+    document.getElementById("dsp-binaural-select")?.addEventListener("change", (e) => {
+      Studio.setBinauralLayer(e.target.value, document.getElementById("dsp-binaural-vol")?.value);
+    });
+    document.getElementById("dsp-binaural-vol")?.addEventListener("input", (e) => {
+      Studio.updateBinauralVolume(e.target.value);
+    });
+
+    document.getElementById("dsp-noise-select")?.addEventListener("change", (e) => {
+      Studio.setAcousticNoiseLayer(e.target.value, document.getElementById("dsp-noise-vol")?.value);
+    });
+    document.getElementById("dsp-noise-vol")?.addEventListener("input", (e) => {
+      Studio.updateNoiseVolume(e.target.value);
+    });
+
+    document.getElementById("dsp-vault-play-btn")?.addEventListener("click", async (e) => {
+      const trackId = document.getElementById("dsp-vault-track-select")?.value;
+      const vol = document.getElementById("dsp-vault-vol")?.value;
+      if (!trackId) {
+        showToast("Upload an audio file in the Vault tab first.");
+        return;
+      }
+      const playing = await Studio.toggleVaultTrackPlayback(trackId, vol);
+      e.currentTarget.textContent = playing ? "Pause" : "Play";
+    });
+    document.getElementById("dsp-vault-vol")?.addEventListener("input", (e) => {
+      Studio.setVaultTrackVolume(e.target.value);
+    });
+
+    document.getElementById("dsp-master-kill-btn")?.addEventListener("click", () => {
+      Studio.killAllDsp();
+      document.getElementById("dsp-binaural-select").value = "none";
+      document.getElementById("dsp-noise-select").value = "none";
+      document.getElementById("dsp-vault-play-btn").textContent = "Play";
+      showToast("All DSP audio layers stopped.");
+    });
+
+    // Distraction Park Inbox
+    document.getElementById("park-thought-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("park-thought-input");
+      if (!input || !input.value.trim()) return;
+      const st = S.getState();
+      st.parkedThoughts.unshift({ text: input.value.trim(), ts: Date.now() });
+      input.value = "";
+      S.saveState();
+      renderParkedThoughts();
+    });
+    document.getElementById("clear-parked-thoughts-btn")?.addEventListener("click", () => {
+      S.getState().parkedThoughts = [];
+      S.saveState();
+      renderParkedThoughts();
+    });
+
+    // Mission Tab Controls
+    document.querySelectorAll("[data-domino]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mins = Number(btn.dataset.domino || 0);
+        const st = S.getState();
+        st.dominoShiftMins = mins === 0 ? 0 : (st.dominoShiftMins || 0) + mins;
+        S.saveState();
+        refreshAll();
+        showToast(mins === 0 ? "Domino shift reset." : `Remaining slots shifted +${mins}m.`);
+      });
+    });
+
+    document.getElementById("daily-phone-mins-input")?.addEventListener("change", (e) => {
+      const todayKey = S.getLogicalDateKey();
+      const day = S.ensureDayRecord(todayKey);
+      day.phoneMins = Math.max(0, Number(e.target.value || 0));
+      S.saveState();
+      refreshAll();
+    });
+
+    document.querySelectorAll("#daily-context-tags .ctx-tag").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const day = S.ensureDayRecord(S.getLogicalDateKey());
+        const tag = btn.dataset.tag;
+        const idx = day.tags.indexOf(tag);
+        if (idx >= 0) day.tags.splice(idx, 1);
+        else day.tags.push(tag);
+        S.saveState();
+        renderMissionTab();
+      });
+    });
+
+    document.getElementById("daily-note-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("daily-note-input");
+      if (!input) return;
+      const day = S.ensureDayRecord(S.getLogicalDateKey());
+      day.note = input.value.trim();
+      S.saveState();
+      showToast("Daily debrief saved.");
+    });
+
+    // Late Score Modal
+    document.querySelectorAll("[data-late-pct]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!lateTargetSlotId) return;
+        const pct = Number(btn.dataset.latePct);
+        logSlotStatus(lateTargetSlotId, pct > 0 ? "late" : "missed", pct / 100);
+        document.getElementById("late-score-modal")?.classList.add("hidden");
+      });
+    });
+
+    document.getElementById("late-custom-slider")?.addEventListener("input", (e) => {
+      document.getElementById("late-custom-pct-lbl").textContent = `${e.target.value}%`;
+    });
+
+    document.getElementById("apply-custom-late-btn")?.addEventListener("click", () => {
+      if (!lateTargetSlotId) return;
+      const pct = Number(document.getElementById("late-custom-slider")?.value || 50);
+      logSlotStatus(lateTargetSlotId, pct > 0 ? "late" : "missed", pct / 100);
+      document.getElementById("late-score-modal")?.classList.add("hidden");
+    });
+
+    // Proof-of-Work Modal
+    const openPow = () => document.getElementById("pow-modal")?.classList.remove("hidden");
+    document.getElementById("studio-pow-btn")?.addEventListener("click", openPow);
+    document.getElementById("mission-log-pow-btn")?.addEventListener("click", openPow);
+
+    document.getElementById("pow-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const titleIn = document.getElementById("pow-title-input");
+      const linkIn = document.getElementById("pow-link-input");
+      const autoSm2 = document.getElementById("pow-auto-sm2-chk")?.checked;
+      if (!titleIn || !titleIn.value.trim()) return;
+
+      const st = S.getState();
+      const todayKey = S.getLogicalDateKey();
+      const day = S.ensureDayRecord(todayKey);
+      day.powArtifacts.unshift({
+        id: `pow_${Date.now()}`,
+        title: titleIn.value.trim(),
+        link: linkIn?.value.trim() || "",
+        ts: todayKey
+      });
+      st.stats.powCount = Number(st.stats.powCount || 0) + 1;
+      S.addXp(30);
+
+      if (autoSm2) {
+        st.flashcards.unshift({
+          id: `fc_${Date.now()}`,
+          subject: "Proof-of-Work",
+          isCode: false,
+          front: `Recall key architecture / lesson from: ${titleIn.value.trim()}`,
+          back: linkIn?.value.trim() || "Review your shipped deliverable and verify edge cases.",
+          interval: 1,
+          repetition: 0,
+          easeFactor: 2.5,
+          dueDate: todayKey
+        });
+      }
+
+      titleIn.value = "";
+      if (linkIn) linkIn.value = "";
+      S.saveState();
+      document.getElementById("pow-modal")?.classList.add("hidden");
+      refreshAll();
+      showToast("Proof-of-Work committed (+30 XP)!");
+    });
+
+    // Mode & Slot Architect Modal
+    const openModeEditor = () => {
+      document.getElementById("edit-slot-id").value = "";
+      document.getElementById("slot-form-heading").textContent = "Add New Schedule Slot";
+      document.getElementById("mode-editor-modal")?.classList.remove("hidden");
+    };
+    document.getElementById("open-mode-editor-btn")?.addEventListener("click", openModeEditor);
+    document.getElementById("quick-add-slot-btn")?.addEventListener("click", openModeEditor);
+    document.getElementById("open-weekly-review-btn")?.addEventListener("click", openWeeklyReview);
+
+    document.getElementById("create-custom-mode-btn")?.addEventListener("click", () => {
+      const nameIn = document.getElementById("new-mode-name-input");
+      if (!nameIn || !nameIn.value.trim()) return;
+      const st = S.getState();
+      const id = `custom_${Date.now()}`;
+      st.modes[id] = { id, name: nameIn.value.trim(), builtIn: false, description: "Custom user schedule mode", slots: [] };
+      st.activeModeId = id;
+      nameIn.value = "";
+      S.saveState();
+      refreshAll();
+      showToast("Created custom mode.");
+    });
+
+    document.getElementById("clone-current-mode-btn")?.addEventListener("click", () => {
+      const st = S.getState();
+      const src = st.modes[st.activeModeId];
+      if (!src) return;
+      const id = `clone_${Date.now()}`;
+      st.modes[id] = {
+        id,
+        name: `${src.name} (Copy)`,
+        builtIn: false,
+        description: src.description,
+        slots: JSON.parse(JSON.stringify(src.slots))
+      };
+      st.activeModeId = id;
+      S.saveState();
+      refreshAll();
+      showToast("Cloned active mode.");
+    });
+
+    document.getElementById("delete-custom-mode-btn")?.addEventListener("click", () => {
+      const st = S.getState();
+      const cur = st.modes[st.activeModeId];
+      if (!cur || cur.builtIn) {
+        showToast("Built-in modes cannot be deleted.");
+        return;
+      }
+      delete st.modes[cur.id];
+      st.activeModeId = Object.keys(st.modes)[0];
+      S.saveState();
+      refreshAll();
+      showToast("Deleted custom mode.");
+    });
+
+    document.getElementById("slot-editor-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const st = S.getState();
+      const mode = st.modes[st.activeModeId];
+      if (!mode) return;
+
+      const editId = document.getElementById("edit-slot-id").value;
+      const slotData = {
+        id: editId || `sl_${Date.now()}`,
+        start: document.getElementById("slot-start-input").value,
+        end: document.getElementById("slot-end-input").value,
+        title: document.getElementById("slot-title-input").value.trim(),
+        category: document.getElementById("slot-cat-select").value,
+        points: Number(document.getElementById("slot-pts-input").value || 20),
+        minViable: document.getElementById("slot-minviable-input").value.trim()
+      };
+
+      if (editId) {
+        const idx = mode.slots.findIndex((s) => s.id === editId);
+        if (idx >= 0) mode.slots[idx] = slotData;
+      } else {
+        mode.slots.push(slotData);
+      }
+
+      mode.slots.sort((a, b) => parseTimeMins(a.start) - parseTimeMins(b.start));
+      S.saveState();
+      document.getElementById("mode-editor-modal")?.classList.add("hidden");
+      refreshAll();
+      showToast("Schedule slot saved.");
+    });
+
+    // Telemetry Heatmap Selector
+    document.getElementById("heatmap-metric-select")?.addEventListener("change", (e) => {
+      Pro.renderHeatmapSvg(e.target.value);
+    });
+
+    // Explore Sub-Tabs & Forms
+    document.querySelectorAll("#explore-subtabs .pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchExplorePane(btn.dataset.exview));
+    });
+
+    document.getElementById("toggle-add-card-btn")?.addEventListener("click", () => {
+      document.getElementById("sm2-add-form")?.classList.toggle("hidden");
+    });
+
+    document.getElementById("sm2-add-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const st = S.getState();
+      st.flashcards.unshift({
+        id: `fc_${Date.now()}`,
+        subject: document.getElementById("sm2-subject-input").value.trim() || "General",
+        isCode: document.getElementById("sm2-is-code-select").value === "code",
+        front: document.getElementById("sm2-front-input").value.trim(),
+        back: document.getElementById("sm2-back-input").value.trim(),
+        interval: 1,
+        repetition: 0,
+        easeFactor: 2.5,
+        dueDate: S.getLogicalDateKey()
+      });
+      document.getElementById("sm2-front-input").value = "";
+      document.getElementById("sm2-back-input").value = "";
+      S.saveState();
+      Pro.renderSm2Arena();
+      showToast("Flashcard added to SM-2 deck.");
+    });
+
+    document.getElementById("yt-theatre-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      Pro.loadYouTubeTheatre(document.getElementById("yt-url-input")?.value);
+    });
+
+    const notesArea = document.getElementById("theatre-notes-textarea");
+    if (notesArea) {
+      notesArea.value = S.getState().theatreNotes || "";
+      notesArea.addEventListener("input", () => {
+        S.getState().theatreNotes = notesArea.value;
+        S.saveState();
+      });
+    }
+
+    document.getElementById("export-theatre-notes-btn")?.addEventListener("click", () => {
+      navigator.clipboard?.writeText(S.getState().theatreNotes || "");
+      showToast("Study notes copied to clipboard.");
+    });
+
+    document.querySelectorAll("#cartridge-category-pills .pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#cartridge-category-pills .pill-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCartridgeFilter = btn.dataset.ccat;
+        renderExploreCatalogs();
+      });
+    });
+
+    document.getElementById("live-resource-search-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      Pro.fetchLiveResources(
+        document.getElementById("live-resource-query")?.value,
+        document.getElementById("live-api-source-select")?.value
+      );
+    });
+
+    // Vault Tab Controls
+    document.getElementById("preview-alarm-btn")?.addEventListener("click", () => {
+      const motif = document.getElementById("alarm-motif-select")?.value;
+      const boost = document.getElementById("alarm-boost-slider")?.value;
+      Studio.playMotifAlarm(motif, boost, true);
+      showToast("Auditioning classical alarm motif...");
+    });
+    document.getElementById("stop-alarm-btn")?.addEventListener("click", () => {
+      Studio.stopAlarm();
+      showToast("Alarm stopped.");
+    });
+    document.getElementById("export-ics-btn")?.addEventListener("click", () => S.exportScheduleIcs());
+
+    document.getElementById("alarm-boost-slider")?.addEventListener("input", (e) => {
+      document.getElementById("alarm-boost-label").textContent = `${e.target.value}%`;
+    });
+
+    document.getElementById("upload-audio-vault-input")?.addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      for (const f of files) {
+        await S.saveAudioTrackToDB(f);
+      }
+      e.target.value = "";
+      renderVaultTab();
+      showToast(`Uploaded ${files.length} track(s) to IndexedDB Vault.`);
+    });
+
+    document.querySelectorAll("#png-template-selector .pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#png-template-selector .pill-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        Pro.renderPngCard(btn.dataset.tpl);
+      });
+    });
+
+    document.getElementById("png-privacy-shield-chk")?.addEventListener("change", (e) => {
+      S.getState().settings.hideNotesOnPng = e.target.checked;
+      S.saveState();
+      Pro.renderPngCard();
+    });
+
+    document.getElementById("download-png-card-btn")?.addEventListener("click", () => Pro.downloadPngCard());
+    document.getElementById("share-png-card-btn")?.addEventListener("click", () => Pro.sharePngCard());
+
+    document.querySelectorAll("#theme-selector-grid .theme-swatch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        S.getState().settings.theme = btn.dataset.themeId;
+        S.saveState();
+        applyVisualCalibration();
+      });
+    });
+
+    document.getElementById("save-system-settings-btn")?.addEventListener("click", () => {
+      const st = S.getState();
+      st.settings.operatorName = document.getElementById("set-operator-name").value.trim() || "Operator";
+      st.settings.timezone = document.getElementById("set-timezone-select").value;
+      st.settings.rolloverHour = Number(document.getElementById("set-rollover-hour").value);
+      st.settings.phoneCapMins = Math.max(15, Number(document.getElementById("set-phone-cap").value || 180));
+      st.settings.glowIntensity = Number(document.getElementById("set-glow-intensity").value || 100);
+      st.settings.surfaceContrast = Number(document.getElementById("set-surface-contrast").value || 100);
+      st.settings.alarmMotif = document.getElementById("alarm-motif-select").value;
+      st.settings.alarmBoost = Number(document.getElementById("alarm-boost-slider").value || 180);
+      st.settings.alarmDaemonEnabled = document.getElementById("alarm-daemon-enabled-chk").checked;
+      S.saveState();
+      refreshAll();
+      showToast("System calibration saved.");
+    });
+
+    // Data Portability & Demo Data
+    document.getElementById("btn-export-json")?.addEventListener("click", () => S.exportJsonBackup());
+    document.getElementById("btn-export-csv")?.addEventListener("click", () => S.exportCsvTelemetry());
+    document.getElementById("btn-export-md")?.addEventListener("click", () => S.exportMarkdownDossier());
+
+    document.getElementById("input-import-json")?.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          S.importJsonBackup(String(reader.result));
+          refreshAll();
+          showToast("Backup restored & migrated to Schema v5!");
+        } catch (err) {
+          showToast(`Import failed: ${err.message}`);
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("btn-load-demo")?.addEventListener("click", () => {
+      S.loadDemoData();
+      refreshAll();
+      showToast("30-Day Demo Telemetry loaded.");
+    });
+
+    document.getElementById("btn-clear-demo")?.addEventListener("click", () => {
+      S.clearDemoData();
+      refreshAll();
+      showToast("Demo data cleared.");
+    });
+
+    let resetArmed = false;
+    document.getElementById("btn-factory-reset")?.addEventListener("click", (e) => {
+      if (!resetArmed) {
+        resetArmed = true;
+        e.currentTarget.textContent = "Confirm Erase All?";
+        setTimeout(() => {
+          resetArmed = false;
+          if (e.currentTarget) e.currentTarget.textContent = "Factory Reset";
+        }, 4000);
+        return;
+      }
+      resetArmed = false;
+      e.currentTarget.textContent = "Factory Reset";
+      S.factoryReset();
+      refreshAll();
+      showToast("Comeback OS reset to factory defaults.");
+    });
+
+    // Onboarding Wizard
+    document.getElementById("reopen-onboarding-btn")?.addEventListener("click", () => {
+      document.getElementById("onboarding-modal")?.classList.remove("hidden");
+    });
+
+    document.querySelectorAll("#ob-archetype-grid .arch-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        document.querySelectorAll("#ob-archetype-grid .arch-card").forEach((c) => c.classList.remove("active"));
+        card.classList.add("active");
+        selectedOnboardingArch = card.dataset.arch;
+      });
+    });
+
+    document.getElementById("ob-skip-btn")?.addEventListener("click", () => {
+      S.getState().onboardingComplete = true;
+      S.saveState();
+      document.getElementById("onboarding-modal")?.classList.add("hidden");
+    });
+
+    document.getElementById("onboarding-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const st = S.getState();
+      st.onboardingComplete = true;
+      st.settings.operatorName = document.getElementById("ob-name-input").value.trim() || "Operator";
+      st.settings.archetype = selectedOnboardingArch;
+      st.settings.phoneCapMins = Math.max(30, Number(document.getElementById("ob-phone-cap-input").value || 180));
+      if (selectedOnboardingArch === "exam") st.activeModeId = "exam_sprint";
+      S.saveState();
+      document.getElementById("onboarding-modal")?.classList.add("hidden");
+      refreshAll();
+      showToast("Comeback OS v5.0 calibrated and ready.");
+    });
+  }
+
+  /* ========================================================================
+     BOOT SEQUENCE & SERVICE WORKER REGISTRATION
+     ======================================================================== */
+  function boot() {
+    bindGlobalEvents();
+    renderExploreCatalogs();
+    refreshAll();
+    Studio.syncStudioUi();
+    startClockAndAlarmDaemon();
+
+    // Handle URL shortcut query actions (from manifest.json shortcuts)
+    const params = new URLSearchParams(window.location.search);
+    const shortcut = params.get("action");
+    if (shortcut === "focus") {
+      switchTab("home");
+      Studio.setEngine("countdown", 25);
+    } else if (shortcut === "mission") {
+      switchTab("mission");
+    } else if (shortcut === "urge") {
+      Studio.launchUrgeBreaker();
+    } else if (shortcut === "sm2") {
+      switchTab("explore");
+      switchExplorePane("sm2");
+    }
+
+    if (!S.getState().onboardingComplete) {
+      document.getElementById("onboarding-modal")?.classList.remove("hidden");
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+  }
+
+  global.ComebackApp = {
+    switchTab,
+    switchExplorePane,
+    refreshAll,
+    showToast
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})(window);
