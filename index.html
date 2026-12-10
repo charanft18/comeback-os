@@ -1,649 +1,1155 @@
 <!DOCTYPE html>
-<html lang="en" data-mode="grind">
+<html lang="en" data-theme="obsidian" data-mode="grind">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#070913" id="meta-theme-color" />
+  <meta name="theme-color" content="#050608" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="Comeback OS — Dual-Mode Personal Discipline, Deep Focus & Momentum Operating System." />
-  <title>Comeback OS</title>
+  <meta name="description" content="Comeback OS v5.0 Global Titanium — Luxury Personal Execution, Telemetry & Deep Focus Operating System." />
+  <title>Comeback OS v5.0 — Global Titanium</title>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2300f5d4'/%3E%3Cstop offset='100%25' stop-color='%237b2cbf'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23070913'/%3E%3Cpath d='M36 10L16 36h14l-2 18 20-26H34l2-18z' fill='url(%23g)'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2300f5d4'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23050608'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Cpolygon points='35 12 18 35 31 35 29 52 46 29 33 29 35 12' fill='url(%23g)'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <!-- Dynamic Aurora Ambient Background -->
-  <div class="aurora-bg" aria-hidden="true">
-    <div class="aurora-orb orb-1"></div>
-    <div class="aurora-orb orb-2"></div>
-    <div class="aurora-orb orb-3"></div>
+  <!-- GPU Ambient Titanium Glow Layer -->
+  <div class="titanium-ambient" aria-hidden="true">
+    <div class="ambient-mesh mesh-primary"></div>
+    <div class="ambient-mesh mesh-secondary"></div>
+    <div class="ambient-grid-overlay"></div>
   </div>
 
-  <!-- Top App Header -->
-  <header class="app-header glass-panel">
-    <div class="header-left">
-      <div class="brand-badge" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+  <!-- ================================================================== -->
+  <!-- TOP COMMAND HEADER                                                 -->
+  <!-- ================================================================== -->
+  <header class="os-header glass-surface">
+    <div class="header-brand">
+      <button type="button" id="brand-home-btn" class="reactor-emblem" aria-label="Comeback OS Home">
+        <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
+          <circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="2" stroke-dasharray="18 6" />
+          <polygon points="17.5 6 9 17.5 15.5 17.5 14.5 26 23 14.5 16.5 14.5 17.5 6" fill="currentColor" />
         </svg>
-      </div>
-      <div class="brand-meta">
-        <span class="brand-title">COMEBACK OS</span>
-        <span class="brand-rank" id="header-rank-pill">LVL 1 · INITIATE</span>
+      </button>
+      <div class="brand-identity">
+        <div class="brand-title-row">
+          <span class="brand-wordmark">COMEBACK OS</span>
+          <span class="version-pill">v5.0 TITANIUM</span>
+        </div>
+        <div class="brand-telemetry-row">
+          <span class="live-clock mono-num" id="header-live-clock">00:00:00</span>
+          <span class="sep-dot">•</span>
+          <span class="tz-badge" id="header-tz-badge">AUTO TZ</span>
+          <span class="sep-dot">•</span>
+          <span class="rank-badge" id="header-rank-badge">LVL 1 · INITIATE</span>
+        </div>
       </div>
     </div>
 
-    <div class="header-right">
-      <!-- 1-Tap Dual Mode Switcher -->
-      <button type="button" id="mode-toggle-btn" class="mode-switch" aria-label="Switch Operating Mode">
-        <span class="mode-indicator" id="mode-indicator-dot"></span>
-        <span class="mode-label" id="mode-toggle-label">GRIND MODE</span>
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2">
-          <polyline points="17 1 21 5 17 9"></polyline>
-          <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
-          <polyline points="7 23 3 19 7 15"></polyline>
-          <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
-        </svg>
+    <div class="header-controls">
+      <!-- Command Palette Trigger (Cmd+K) -->
+      <button type="button" id="open-cmd-palette-btn" class="cmd-trigger-btn" title="Command Palette (Ctrl/Cmd + K)" aria-label="Open Command Palette">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <span class="cmd-hint">Cmd+K</span>
       </button>
 
-      <!-- Settings & Data Vault Trigger -->
-      <button type="button" id="open-settings-btn" class="icon-btn" aria-label="Open Settings and Data Vault" title="Settings & Data Vault">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-        </svg>
+      <!-- Active Schedule Mode Switcher -->
+      <button type="button" id="quick-mode-cycle-btn" class="mode-pill-btn" aria-label="Switch Active Schedule Mode">
+        <span class="status-pulse" id="header-mode-pulse"></span>
+        <span id="header-active-mode-name">HOLIDAY GRIND</span>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </button>
+
+      <!-- Emergency 10s Urge Breaker Trigger -->
+      <button type="button" id="header-urge-btn" class="urge-trigger-btn" title="10-Second Urge Breaker" aria-label="Launch 10-Second Urge Breaker">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
       </button>
     </div>
   </header>
 
-  <!-- Main Scrollable Viewport -->
-  <main class="app-main" id="app-main">
+  <!-- ================================================================== -->
+  <!-- MAIN VIEWPORT                                                      -->
+  <!-- ================================================================== -->
+  <main class="os-viewport" id="os-viewport">
 
     <!-- ================================================================ -->
-    <!-- TAB 1: COMMAND CENTER DASHBOARD                                  -->
+    <!-- TAB 1: HOME (LAUNCHER HUD, REACTOR CORE & ZEN FOCUS STUDIO)      -->
     <!-- ================================================================ -->
-    <section id="view-command" class="tab-view active" aria-labelledby="nav-command">
-      <!-- Greeting & Comeback Score Hero -->
-      <div class="glass-card hero-card">
-        <div class="hero-top">
-          <div class="hero-copy">
-            <p class="eyebrow" id="dashboard-date-label">TODAY</p>
-            <h1 class="hero-greeting" id="dashboard-greeting">Ready to Execute.</h1>
-            <p class="momentum-cue" id="momentum-banner-text">Lock your Top 3 non-negotiables and build momentum.</p>
+    <section id="view-home" class="os-tab active" aria-labelledby="tab-btn-home">
+      <!-- Reactor Core & Live Telemetry HUD -->
+      <div class="titanium-card spotlight-card reactor-hud-card">
+        <div class="reactor-layout">
+          <!-- Animated Multi-Ring SVG Reactor Core -->
+          <div class="reactor-visual-wrap" id="reactor-visual-wrap" data-state="cold">
+            <svg id="reactor-core-svg" class="reactor-svg" viewBox="0 0 220 220" aria-label="System Integrity Reactor Core">
+              <defs>
+                <linearGradient id="reactorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="var(--accent-1)" />
+                  <stop offset="100%" stop-color="var(--accent-2)" />
+                </linearGradient>
+              </defs>
+              <!-- Outer Orbital Tick Ring -->
+              <circle class="reactor-orbit-outer" cx="110" cy="110" r="98" />
+              <g id="reactor-slot-segments"></g>
+              <!-- Middle Counter-Rotating Ring -->
+              <circle class="reactor-orbit-mid" cx="110" cy="110" r="80" />
+              <!-- Score Progress Arc -->
+              <circle class="reactor-track" cx="110" cy="110" r="66" />
+              <circle class="reactor-arc" id="reactor-score-arc" cx="110" cy="110" r="66" stroke-dasharray="414.69" stroke-dashoffset="414.69" />
+              <!-- Inner Core -->
+              <circle class="reactor-core-disc" cx="110" cy="110" r="48" />
+            </svg>
+            <div class="reactor-readout">
+              <span class="reactor-state-tag" id="reactor-state-label">COLD BOOT</span>
+              <span class="reactor-score mono-num" id="reactor-score-pct">0%</span>
+              <span class="reactor-pts mono-num" id="reactor-pts-label">0 / 0 PTS</span>
+            </div>
           </div>
 
-          <div class="score-ring-wrap" aria-label="Daily Comeback Score">
-            <svg class="score-ring" viewBox="0 0 120 120">
-              <circle class="ring-track" cx="60" cy="60" r="50"></circle>
-              <circle class="ring-progress" id="comeback-ring-circle" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
-            </svg>
-            <div class="score-ring-center">
-              <span class="score-value" id="comeback-score-value">0%</span>
-              <span class="score-sub">SCORE</span>
+          <!-- Operator Status & Live Slot Telemetry -->
+          <div class="hud-telemetry-col">
+            <div class="hud-greeting-block">
+              <span class="eyebrow-tag" id="hud-logical-date">LOGICAL DAY · ACTIVE</span>
+              <h1 class="hud-operator-title" id="hud-greeting-text">Operator Online.</h1>
+              <p class="hud-directive" id="hud-directive-text">Execute current slot on time to ignite Reactor Core.</p>
+            </div>
+
+            <!-- NOW PLAYING SLOT CARD -->
+            <div class="now-playing-slot" id="now-playing-slot-card">
+              <div class="np-top">
+                <span class="np-badge">NOW PLAYING SLOT</span>
+                <span class="np-window mono-num" id="np-slot-window">--:-- – --:--</span>
+              </div>
+              <div class="np-title" id="np-slot-title">No Active Time Window</div>
+              <div class="np-progress-track">
+                <div class="np-progress-fill" id="np-slot-progress" style="width: 0%"></div>
+              </div>
+              <div class="np-actions">
+                <button type="button" class="btn btn-primary btn-xs" id="np-quick-ontime-btn">On Time (100%)</button>
+                <button type="button" class="btn btn-ghost btn-xs" id="np-quick-late-btn">Late %</button>
+                <button type="button" class="btn btn-ghost btn-xs" id="np-launch-focus-btn">Focus Slot</button>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Telemetry Strip -->
-        <div class="telemetry-grid">
-          <div class="telemetry-item">
-            <span class="tele-label">STREAK</span>
-            <span class="tele-val" id="dash-streak-val">0d</span>
+        <!-- 5-Metric Hardware Telemetry Strip -->
+        <div class="hardware-strip">
+          <div class="hw-cell">
+            <span class="hw-lbl">STREAK</span>
+            <span class="hw-val mono-num" id="hud-streak-val">0d</span>
           </div>
-          <div class="telemetry-item">
-            <span class="tele-label">SHIELDS</span>
-            <span class="tele-val" id="dash-shields-val">0/3</span>
+          <div class="hw-cell">
+            <span class="hw-lbl">30D INTEGRITY</span>
+            <span class="hw-val mono-num" id="hud-integrity-val">0%</span>
           </div>
-          <div class="telemetry-item">
-            <span class="tele-label">FOCUS</span>
-            <span class="tele-val" id="dash-focus-val">0m</span>
+          <div class="hw-cell">
+            <span class="hw-lbl">CRYO-SHIELDS</span>
+            <span class="hw-val mono-num" id="hud-shields-val">0/4</span>
           </div>
-          <div class="telemetry-item">
-            <span class="tele-label">TOTAL XP</span>
-            <span class="tele-val" id="dash-xp-val">0</span>
+          <div class="hw-cell">
+            <span class="hw-lbl">FOCUS TODAY</span>
+            <span class="hw-val mono-num" id="hud-focus-mins">0m</span>
+          </div>
+          <div class="hw-cell">
+            <span class="hw-lbl">FDR RATIO</span>
+            <span class="hw-val mono-num" id="hud-fdr-val">0.0x</span>
           </div>
         </div>
       </div>
 
-      <!-- Quick-Action Launchpad -->
-      <div class="launchpad-grid" role="group" aria-label="Quick Actions">
-        <button type="button" class="launch-btn glass-card" data-action="quick-focus">
-          <span class="launch-icon">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-          </span>
-          <span class="launch-text">Start Focus</span>
-        </button>
-
-        <button type="button" class="launch-btn glass-card" data-action="quick-win">
-          <span class="launch-icon">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
-          </span>
-          <span class="launch-text">Log Win</span>
-        </button>
-
-        <button type="button" class="launch-btn glass-card" data-action="quick-checkin">
-          <span class="launch-icon">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
-          </span>
-          <span class="launch-text">Check-In</span>
-        </button>
-
-        <button type="button" class="launch-btn glass-card" data-action="quick-dump">
-          <span class="launch-icon">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
-          </span>
-          <span class="launch-text">Brain Dump</span>
-        </button>
-      </div>
-
-      <!-- Top 3 Non-Negotiables -->
-      <div class="glass-card section-card">
-        <div class="section-header">
+      <!-- Target D-Day Countdowns Strip -->
+      <div class="titanium-card spotlight-card section-block">
+        <div class="block-head">
           <div>
-            <h2 class="section-title">Top 3 Non-Negotiables</h2>
-            <p class="section-sub" id="top3-counter-label">0 of 3 locked in today</p>
+            <h2 class="block-title">Target D-Day Countdowns</h2>
+            <p class="block-sub">High-stakes exams, launches, and deadlines</p>
           </div>
-          <span class="xp-chip">+25 XP EACH</span>
+          <button type="button" class="btn btn-ghost btn-xs" id="add-dday-btn">+ Add Target</button>
+        </div>
+        <div id="dday-cards-row" class="dday-row"></div>
+      </div>
+
+      <!-- ============================================================== -->
+      <!-- ZEN FOCUS STUDIO 3.0 (5 ENGINES + 3-LAYER DSP + PiP)           -->
+      <!-- ============================================================== -->
+      <div class="titanium-card spotlight-card studio-master-card" id="zen-focus-studio">
+        <div class="block-head">
+          <div>
+            <h2 class="block-title">Zen Focus Studio 3.0</h2>
+            <p class="block-sub" id="studio-active-slot-bind">Unbound Deep Work Session</p>
+          </div>
+          <div class="studio-head-actions">
+            <span class="purity-badge mono-num" id="studio-purity-badge" title="Session Purity Score">PURITY 100%</span>
+            <button type="button" id="launch-pip-btn" class="btn btn-ghost btn-xs" title="Pop-out Floating Picture-in-Picture Timer">PiP Float</button>
+          </div>
         </div>
 
-        <form id="top3-form" class="inline-add-form" autocomplete="off">
-          <input type="text" id="top3-input" class="glass-input" maxlength="90" placeholder="Add a critical non-negotiable (max 3)..." aria-label="New non-negotiable task" />
-          <button type="submit" id="top3-add-btn" class="btn btn-primary">Lock</button>
+        <!-- 5 Precision Focus Engines -->
+        <div class="pill-scroller" id="focus-engine-tabs" role="tablist">
+          <button type="button" class="pill-btn active" data-engine="countdown">Countdown</button>
+          <button type="button" class="pill-btn" data-engine="pomodoro">Auto Pomodoro</button>
+          <button type="button" class="pill-btn" data-engine="flowtime">Flowtime Open</button>
+          <button type="button" class="pill-btn" data-engine="exam">Exam / OA Sim</button>
+          <button type="button" class="pill-btn" data-engine="breathing">Nervous Reset</button>
+        </div>
+
+        <!-- Duration Presets / Engine Config Bar -->
+        <div class="engine-config-bar" id="engine-config-bar">
+          <div class="preset-chips" id="countdown-presets">
+            <button type="button" class="mini-chip" data-mins="15">15m</button>
+            <button type="button" class="mini-chip active" data-mins="25">25m</button>
+            <button type="button" class="mini-chip" data-mins="45">45m</button>
+            <button type="button" class="mini-chip" data-mins="60">60m</button>
+            <button type="button" class="mini-chip" data-mins="90">90m</button>
+            <button type="button" class="mini-chip" data-mins="120">120m</button>
+            <input type="number" id="studio-custom-mins" class="ti-input micro-num-input" min="1" max="240" value="25" aria-label="Custom minutes" />
+          </div>
+
+          <div class="preset-chips hidden" id="breathing-presets">
+            <button type="button" class="mini-chip active" data-breath="box">Box 4-4-4-4</button>
+            <button type="button" class="mini-chip" data-breath="478">4-7-8 Reset</button>
+          </div>
+        </div>
+
+        <!-- Slot / Subject Link & Strict Guard Toggle -->
+        <div class="studio-bind-row">
+          <select id="studio-slot-selector" class="ti-select" aria-label="Bind session to schedule slot">
+            <option value="">Free Deep Work Block (Unbound)</option>
+          </select>
+          <label class="toggle-chip" title="Penalize purity if you switch browser tabs during active session">
+            <input type="checkbox" id="studio-tab-guard-chk" checked />
+            <span>Tab Guard</span>
+          </label>
+        </div>
+
+        <!-- Main Chronometer Stage -->
+        <div class="chronometer-stage">
+          <div id="chrono-dial-wrap" class="chrono-dial">
+            <svg class="chrono-svg" viewBox="0 0 240 240">
+              <circle class="chrono-track" cx="120" cy="120" r="106" />
+              <circle class="chrono-progress" id="chrono-progress-ring" cx="120" cy="120" r="106" stroke-dasharray="666.02" stroke-dashoffset="0" />
+            </svg>
+            <div class="chrono-center">
+              <span class="chrono-phase" id="chrono-phase-badge">READY</span>
+              <span class="chrono-time mono-num" id="chrono-time-display">25:00</span>
+              <span class="chrono-sub mono-num" id="chrono-sub-info">ROUND 1 · +25 XP</span>
+            </div>
+          </div>
+
+          <!-- Animated Breathing Mandala (Shown when Nervous Reset engine active) -->
+          <div id="breathing-mandala-wrap" class="mandala-stage hidden">
+            <div class="mandala-ring" id="mandala-ring">
+              <div class="mandala-core">
+                <span id="mandala-phase-lbl">INHALE</span>
+                <strong class="mono-num" id="mandala-sec-lbl">4s</strong>
+              </div>
+            </div>
+            <p class="mandala-hint" id="mandala-cycle-lbl">Cycle 1 · Parasympathetic Downregulation</p>
+          </div>
+        </div>
+
+        <!-- Primary Transport Controls -->
+        <div class="studio-transport">
+          <button type="button" id="studio-start-btn" class="btn btn-primary btn-lg">Engage Focus</button>
+          <button type="button" id="studio-lap-btn" class="btn btn-ghost hidden">Section Split</button>
+          <button type="button" id="studio-reset-btn" class="btn btn-ghost">Reset</button>
+          <button type="button" id="studio-finish-btn" class="btn btn-ghost">Log Session</button>
+        </div>
+
+        <!-- Honesty & Emergency Intervention Bar -->
+        <div class="honesty-bar">
+          <button type="button" id="studio-distraction-btn" class="btn btn-ghost btn-xs">
+            +1 Distraction (<span id="studio-distraction-count" class="mono-num">0</span>)
+          </button>
+          <button type="button" id="studio-urge-btn" class="btn btn-danger btn-xs">
+            10s Urge Breaker (<span id="studio-urge-count" class="mono-num">0</span>)
+          </button>
+          <button type="button" id="studio-pow-btn" class="btn btn-ghost btn-xs">
+            + Proof-of-Work
+          </button>
+        </div>
+
+        <!-- Exam Split Log (Visible in Exam / OA Mode) -->
+        <ul id="exam-splits-list" class="splits-list hidden"></ul>
+
+        <!-- 3-Layer Procedural Web Audio DSP Soundscape Mixer -->
+        <div class="dsp-mixer-panel">
+          <div class="dsp-head">
+            <span class="eyebrow-tag">3-LAYER PROCEDURAL DSP SOUND ENGINE</span>
+            <button type="button" id="dsp-master-kill-btn" class="btn btn-ghost btn-xs">Mute All DSP</button>
+          </div>
+
+          <!-- Layer 1: Brainwave Entrainment -->
+          <div class="dsp-layer">
+            <div class="dsp-layer-top">
+              <span class="dsp-name">Layer 1 · Brainwave Binaural</span>
+              <select id="dsp-binaural-select" class="ti-select compact-sel" aria-label="Brainwave frequency">
+                <option value="none">Off</option>
+                <option value="gamma">40Hz Gamma (Peak Focus)</option>
+                <option value="beta">14Hz Beta (Coding / Logic)</option>
+                <option value="alpha">10Hz Alpha (Deep Reading)</option>
+                <option value="theta">6Hz Theta (Calm Reset)</option>
+              </select>
+            </div>
+            <input type="range" id="dsp-binaural-vol" min="0" max="100" value="35" aria-label="Brainwave volume" />
+          </div>
+
+          <!-- Layer 2: Procedural Acoustic Noise -->
+          <div class="dsp-layer">
+            <div class="dsp-layer-top">
+              <span class="dsp-name">Layer 2 · Acoustic Synthesis</span>
+              <select id="dsp-noise-select" class="ti-select compact-sel" aria-label="Procedural noise type">
+                <option value="none">Off</option>
+                <option value="brown">Warm Brown Noise</option>
+                <option value="pink">Pink Rain + Thunder</option>
+                <option value="drone">Deep Space Drone</option>
+                <option value="mech">Tactile Keystrokes</option>
+              </select>
+            </div>
+            <input type="range" id="dsp-noise-vol" min="0" max="100" value="45" aria-label="Acoustic noise volume" />
+          </div>
+
+          <!-- Layer 3: IndexedDB My Music Vault -->
+          <div class="dsp-layer">
+            <div class="dsp-layer-top">
+              <span class="dsp-name">Layer 3 · IndexedDB Audio Vault</span>
+              <select id="dsp-vault-track-select" class="ti-select compact-sel" aria-label="Uploaded music track">
+                <option value="">No Track Loaded</option>
+              </select>
+            </div>
+            <div class="dsp-vault-controls">
+              <button type="button" id="dsp-vault-play-btn" class="btn btn-ghost btn-xs">Play</button>
+              <input type="range" id="dsp-vault-vol" min="0" max="100" value="60" aria-label="Vault track volume" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Distraction Park Inbox -->
+        <div class="distraction-park-box">
+          <div class="dsp-head">
+            <span class="eyebrow-tag">DISTRACTION PARK INBOX</span>
+            <button type="button" id="clear-parked-thoughts-btn" class="btn btn-ghost btn-xs">Clear</button>
+          </div>
+          <form id="park-thought-form" class="inline-form" autocomplete="off">
+            <input type="text" id="park-thought-input" class="ti-input" maxlength="140" placeholder="Park intrusive thought in 2s without leaving focus..." />
+            <button type="submit" class="btn btn-primary btn-sm">Park</button>
+          </form>
+          <ul id="parked-thoughts-list" class="parked-list"></ul>
+        </div>
+      </div>
+
+      <!-- Hidden Offscreen Canvas & Video for True Floating PiP -->
+      <canvas id="pip-render-canvas" width="420" height="220" class="hidden"></canvas>
+      <video id="pip-stream-video" muted playsinline class="hidden"></video>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: MISSION (20-SLOT SCHEDULE, HABITS & DAILY TELEMETRY)      -->
+    <!-- ================================================================ -->
+    <section id="view-mission" class="os-tab" aria-labelledby="tab-btn-mission">
+      <!-- Mode Control & Domino Shift Header -->
+      <div class="titanium-card spotlight-card section-block">
+        <div class="block-head">
+          <div>
+            <h2 class="block-title" id="mission-mode-heading">Holiday Deep Grind</h2>
+            <p class="block-sub" id="mission-mode-meta">20 Slots · Swipe right = On Time, left = Late</p>
+          </div>
+          <div class="btn-cluster">
+            <button type="button" id="open-mode-editor-btn" class="btn btn-ghost btn-xs">Modes & Slots</button>
+            <button type="button" id="open-weekly-review-btn" class="btn btn-primary btn-xs">Weekly Review</button>
+          </div>
+        </div>
+
+        <!-- Mode Selector Strip -->
+        <div class="pill-scroller" id="mission-mode-pills"></div>
+
+        <!-- Domino Shift & Recovery Controls -->
+        <div class="domino-bar">
+          <span class="domino-lbl">Running behind? Domino Shift remaining slots:</span>
+          <div class="btn-cluster">
+            <button type="button" class="btn btn-ghost btn-xs" data-domino="15">+15m</button>
+            <button type="button" class="btn btn-ghost btn-xs" data-domino="30">+30m</button>
+            <button type="button" class="btn btn-ghost btn-xs" data-domino="0">Reset Shift</button>
+          </div>
+        </div>
+
+        <!-- Daily Smartphone Cap & Thermal Throttling Tracker -->
+        <div class="phone-cap-card">
+          <div class="pc-top">
+            <div>
+              <span class="eyebrow-tag">DAILY PHONE CAP & THERMAL GUARD</span>
+              <p class="pc-status" id="phone-cap-status-text">0m / 180m cap · Overclock Eligible (1.05x)</p>
+            </div>
+            <div class="pc-input-wrap">
+              <input type="number" id="daily-phone-mins-input" class="ti-input micro-num-input mono-num" min="0" max="1440" value="0" aria-label="Recreational phone minutes today" />
+              <span class="pc-unit">min</span>
+            </div>
+          </div>
+          <div class="pc-bar-track">
+            <div class="pc-bar-fill" id="phone-cap-bar-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Lifestyle Context Tags -->
+        <div class="tag-selector-row" id="daily-context-tags">
+          <button type="button" class="ctx-tag" data-tag="#EarlyWake">#EarlyWake</button>
+          <button type="button" class="ctx-tag" data-tag="#DeepFlow">#DeepFlow</button>
+          <button type="button" class="ctx-tag" data-tag="#Gym/Yoga">#Gym/Yoga</button>
+          <button type="button" class="ctx-tag" data-tag="#HostelNoise">#HostelNoise</button>
+          <button type="button" class="ctx-tag" data-tag="#LateScroll">#LateScroll</button>
+          <button type="button" class="ctx-tag" data-tag="#ExamWeek">#ExamWeek</button>
+        </div>
+      </div>
+
+      <!-- Master Schedule Slots List -->
+      <div class="titanium-card spotlight-card section-block">
+        <div class="block-head">
+          <div>
+            <h2 class="block-title">Execution Timeline</h2>
+            <p class="block-sub" id="mission-completion-summary">0 of 20 slots logged today</p>
+          </div>
+          <button type="button" id="quick-add-slot-btn" class="btn btn-ghost btn-xs">+ Add Slot</button>
+        </div>
+
+        <ul id="mission-slot-list" class="slot-timeline-list"></ul>
+      </div>
+
+      <!-- Daily Reflection & Proof-of-Work Feed -->
+      <div class="titanium-card spotlight-card section-block">
+        <div class="block-head">
+          <div>
+            <h2 class="block-title">Daily Debrief & Proof-of-Work</h2>
+            <p class="block-sub">Log tangible artifacts shipped or key lessons learned</p>
+          </div>
+          <button type="button" id="mission-log-pow-btn" class="btn btn-primary btn-xs">+ Log Artifact</button>
+        </div>
+
+        <form id="daily-note-form" class="inline-form" autocomplete="off">
+          <input type="text" id="daily-note-input" class="ti-input" maxlength="220" placeholder="Today's decisive win, bottleneck, or debrief note..." />
+          <button type="submit" class="btn btn-primary btn-sm">Save</button>
         </form>
 
-        <ul id="top3-list" class="task-list" aria-live="polite"></ul>
-        <div id="top3-empty" class="empty-state hidden">
-          <p>No non-negotiables locked for today.</p>
-          <button type="button" class="btn btn-ghost btn-sm" id="top3-empty-cta">Focus Input Above</button>
-        </div>
-      </div>
-
-      <!-- Today's Mode-Adaptive Habits Preview -->
-      <div class="glass-card section-card">
-        <div class="section-header">
-          <div>
-            <h2 class="section-title">Today's Protocol</h2>
-            <p class="section-sub" id="dash-protocol-mode-hint">Showing Grind Mode targets</p>
-          </div>
-          <button type="button" class="btn btn-ghost btn-sm" data-nav-jump="habits">Manage All</button>
-        </div>
-        <ul id="dash-habits-list" class="habit-list"></ul>
-        <div id="dash-habits-empty" class="empty-state hidden">
-          <p>No habits configured yet. Build your daily protocol.</p>
-          <button type="button" class="btn btn-primary btn-sm" data-action="open-habit-modal">+ Create First Habit</button>
-        </div>
+        <div id="today-pow-list" class="pow-feed"></div>
       </div>
     </section>
 
     <!-- ================================================================ -->
-    <!-- TAB 2: HABIT, STREAK & CONSISTENCY ENGINE                        -->
+    <!-- TAB 3: TELEMETRY (365D HEATMAP, 5-AXIS RADAR, SPARKLINE, TAGS)   -->
     <!-- ================================================================ -->
-    <section id="view-habits" class="tab-view" aria-labelledby="nav-habits">
-      <div class="glass-card section-card">
-        <div class="section-header">
+    <section id="view-telemetry" class="os-tab" aria-labelledby="tab-btn-telemetry">
+      <!-- Rank, XP & Rolling Grade Header -->
+      <div class="titanium-card spotlight-card section-block">
+        <div class="block-head">
           <div>
-            <h2 class="section-title">Consistency Protocol</h2>
-            <p class="section-sub">Dual targets adapt automatically to your active mode.</p>
+            <h2 class="block-title" id="tele-rank-title">Crystalline Rank: Initiate</h2>
+            <p class="block-sub" id="tele-xp-sub">0 XP · Next rank at 300 XP</p>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" data-action="open-habit-modal">+ New Habit</button>
+          <span class="grade-badge mono-num" id="tele-7d-grade">7D GRADE: B</span>
         </div>
 
-        <!-- Streak & Shield Status Banner -->
-        <div class="shield-banner">
-          <div class="shield-info">
-            <span class="shield-badge">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-              <strong id="habit-shield-count">0 / 3</strong> Shields
-            </span>
-            <span class="shield-desc" id="habit-shield-progress">7-day streak earns +1 Comeback Shield</span>
+        <div class="xp-progress-track">
+          <div class="xp-progress-fill" id="tele-xp-fill" style="width: 0%"></div>
+        </div>
+
+        <div class="telemetry-kpis">
+          <div class="kpi-box">
+            <span class="kpi-num mono-num" id="tele-kpi-velocity">+0%</span>
+            <span class="kpi-lbl">7D Velocity</span>
           </div>
-          <button type="button" class="btn btn-ghost btn-xs" id="toggle-archived-btn">Show Archived</button>
-        </div>
-
-        <!-- Category Filter Chips -->
-        <div class="chip-row" id="habit-category-filters" role="tablist">
-          <button type="button" class="chip active" data-cat="all">All</button>
-          <button type="button" class="chip" data-cat="Study/Skill">Study / Skill</button>
-          <button type="button" class="chip" data-cat="Health/Body">Health / Body</button>
-          <button type="button" class="chip" data-cat="Mindset">Mindset</button>
-          <button type="button" class="chip" data-cat="Project/Work">Project / Work</button>
-        </div>
-
-        <ul id="habits-full-list" class="habit-list"></ul>
-
-        <div id="habits-empty-state" class="empty-state hidden">
-          <p>Your habit engine is empty. Add habits with both Grind and Reset targets so you never break the chain.</p>
-          <button type="button" class="btn btn-primary" data-action="open-habit-modal">+ Create Your First Habit</button>
+          <div class="kpi-box">
+            <span class="kpi-num mono-num" id="tele-kpi-recovery">0%</span>
+            <span class="kpi-lbl">Slip Recovery</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-num mono-num" id="tele-kpi-focus-hrs">0.0h</span>
+            <span class="kpi-lbl">Total Focus</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-num mono-num" id="tele-kpi-best-streak">0d</span>
+            <span class="kpi-lbl">Best Streak</span>
+          </div>
         </div>
       </div>
 
-      <!-- 70-Day Consistency Heatmap -->
-      <div class="glass-card section-card">
-        <div class="section-header">
+      <!-- 365-Day Multi-Mode Consistency Heatmap -->
+      <div class="titanium-card spotlight-card section-block">
+        <div class="block-head">
           <div>
-            <h2 class="section-title">70-Day Consistency Matrix</h2>
-            <p class="section-sub">Daily intensity calculated from Comeback Score</p>
+            <h2 class="block-title">365-Day Consistency Matrix</h2>
+            <p class="block-sub">Tap any day cell to inspect full logs & telemetry</p>
           </div>
-          <div class="heatmap-legend" aria-hidden="true">
-            <span>Less</span>
-            <i class="hm-cell lv-0"></i>
-            <i class="hm-cell lv-1"></i>
-            <i class="hm-cell lv-2"></i>
-            <i class="hm-cell lv-3"></i>
-            <i class="hm-cell lv-4"></i>
-            <span>More</span>
-          </div>
-        </div>
-        <div class="heatmap-scroll">
-          <div id="consistency-heatmap" class="heatmap-grid" role="img" aria-label="70-day consistency heatmap"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================================================================ -->
-    <!-- TAB 3: DEEP FOCUS & EXECUTION STUDIO                             -->
-    <!-- ================================================================ -->
-    <section id="view-focus" class="tab-view" aria-labelledby="nav-focus">
-      <div class="glass-card studio-card">
-        <div class="section-header">
-          <div>
-            <h2 class="section-title" id="studio-title">Deep Focus Lab</h2>
-            <p class="section-sub" id="studio-subtitle">1 XP earned per completed focus minute</p>
-          </div>
-          <span class="xp-chip" id="studio-session-xp">+25 XP READY</span>
-        </div>
-
-        <!-- Timer Presets -->
-        <div class="chip-row" id="timer-preset-row">
-          <button type="button" class="chip active" data-preset="pomodoro" data-mins="25">Pomodoro 25m</button>
-          <button type="button" class="chip" data-preset="deep" data-mins="50">Deep Work 50m</button>
-          <button type="button" class="chip" data-preset="sprint" data-mins="15">Sprint 15m</button>
-          <button type="button" class="chip" data-preset="breathe" data-mins="4">Box Breathe 4m</button>
-          <button type="button" class="chip" data-preset="custom" data-mins="30">Custom</button>
-        </div>
-
-        <!-- Custom Minutes Bar (Hidden unless Custom selected) -->
-        <div id="custom-timer-bar" class="custom-timer-bar hidden">
-          <label for="custom-mins-input">Minutes (1–180):</label>
-          <input type="number" id="custom-mins-input" class="glass-input compact-input" min="1" max="180" value="30" />
-          <button type="button" id="apply-custom-mins-btn" class="btn btn-ghost btn-sm">Set</button>
-        </div>
-
-        <!-- Task Link Selector -->
-        <div class="field-group">
-          <label for="focus-task-select" class="field-label">Linked Objective</label>
-          <select id="focus-task-select" class="glass-select">
-            <option value="">General Deep Focus Block</option>
+          <select id="heatmap-metric-select" class="ti-select compact-sel" aria-label="Heatmap metric">
+            <option value="score">Overall Score %</option>
+            <option value="focus">Focus Minutes</option>
+            <option value="phone">Phone Cap Discipline</option>
+            <option value="urges">Urges Resisted</option>
           </select>
         </div>
 
-        <!-- Timer Display OR Box-Breathing Visual Pacer -->
-        <div class="timer-stage">
-          <div id="standard-timer-visual" class="timer-dial">
-            <svg class="timer-svg" viewBox="0 0 220 220">
-              <circle class="timer-track" cx="110" cy="110" r="96"></circle>
-              <circle class="timer-progress" id="focus-ring-circle" cx="110" cy="110" r="96" stroke-dasharray="603.19" stroke-dashoffset="0"></circle>
-            </svg>
-            <div class="timer-readout">
-              <span class="timer-clock" id="focus-clock-display">25:00</span>
-              <span class="timer-state" id="focus-state-label">READY TO LOCK IN</span>
+        <div class="svg-scroll-container">
+          <svg id="telemetry-heatmap-svg" class="heatmap-svg" viewBox="0 0 742 112" role="img" aria-label="365-day consistency heatmap"></svg>
+        </div>
+      </div>
+
+      <!-- 5-Axis Performance Radar & Momentum Sparkline -->
+      <div class="dual-chart-grid">
+        <div class="titanium-card spotlight-card section-block">
+          <div class="block-head">
+            <div>
+              <h2 class="block-title">5-Axis Performance Radar</h2>
+              <p class="block-sub">Consistency · Punctuality · Focus · Recovery · Recall</p>
             </div>
           </div>
-
-          <div id="breathing-pacer-visual" class="breathing-stage hidden">
-            <div class="breath-circle" id="breath-circle">
-              <span id="breath-phase-text">INHALE</span>
-              <small id="breath-countdown-text">4s</small>
-            </div>
-            <p class="breath-sub" id="breath-total-remaining">Session remaining: 04:00</p>
+          <div class="radar-wrap">
+            <svg id="telemetry-radar-svg" viewBox="0 0 280 260" class="radar-svg" aria-label="5-Axis Performance Radar"></svg>
           </div>
         </div>
 
-        <!-- Primary Timer Controls -->
-        <div class="timer-controls">
-          <button type="button" id="timer-start-pause-btn" class="btn btn-primary btn-lg">Start Session</button>
-          <button type="button" id="timer-reset-btn" class="btn btn-ghost">Reset</button>
-          <button type="button" id="timer-complete-now-btn" class="btn btn-ghost" title="Log elapsed minutes now">Finish Early</button>
-        </div>
-
-        <!-- Web Audio API Soundscape Engine (Zero External Dependencies) -->
-        <div class="soundscape-panel">
-          <div class="soundscape-head">
-            <span class="field-label">Offline Web Audio Soundscape</span>
-            <button type="button" id="audio-mute-toggle" class="btn btn-ghost btn-xs">Audio: OFF</button>
+        <div class="titanium-card spotlight-card section-block">
+          <div class="block-head">
+            <div>
+              <h2 class="block-title">30-Day Momentum Curve</h2>
+              <p class="block-sub">Daily execution score trajectory</p>
+            </div>
           </div>
-          <div class="sound-grid" id="soundscape-selector">
-            <button type="button" class="sound-pill active" data-sound="none">Silent</button>
-            <button type="button" class="sound-pill" data-sound="brown">Brown Noise</button>
-            <button type="button" class="sound-pill" data-sound="pink">Pink Rain</button>
-            <button type="button" class="sound-pill" data-sound="binaural">40Hz Focus</button>
-            <button type="button" class="sound-pill" data-sound="drone">Calm Drone</button>
-          </div>
-          <div class="volume-row">
-            <span class="vol-label">Gain</span>
-            <input type="range" id="soundscape-volume" min="0" max="100" value="45" aria-label="Soundscape Volume" />
-            <button type="button" id="test-chime-btn" class="btn btn-ghost btn-xs">Test Chime</button>
+          <div class="sparkline-wrap">
+            <svg id="telemetry-sparkline-svg" viewBox="0 0 360 180" class="sparkline-svg" aria-label="30-day momentum area sparkline"></svg>
           </div>
         </div>
       </div>
 
-      <!-- Distraction Blocker Scratchpad -->
-      <div class="glass-card section-card">
-        <div class="section-header">
-          <div>
-            <h2 class="section-title">Distraction Park</h2>
-            <p class="section-sub">Dump random thoughts in 2 seconds without breaking focus.</p>
+      <!-- Slot Category Execution & Lifestyle Tag Correlations -->
+      <div class="dual-chart-grid">
+        <div class="titanium-card spotlight-card section-block">
+          <div class="block-head">
+            <div>
+              <h2 class="block-title">Category Execution</h2>
+              <p class="block-sub">Completion rate by domain</p>
+            </div>
           </div>
-          <button type="button" id="clear-parked-btn" class="btn btn-ghost btn-xs">Clear All</button>
+          <div id="telemetry-category-bars" class="category-bars-list"></div>
         </div>
 
-        <form id="distraction-form" class="inline-add-form" autocomplete="off">
-          <input type="text" id="distraction-input" class="glass-input" maxlength="140" placeholder="Park a distracting thought or idea..." aria-label="Park a distracting thought" />
-          <button type="submit" class="btn btn-primary">Park</button>
-        </form>
+        <div class="titanium-card spotlight-card section-block">
+          <div class="block-head">
+            <div>
+              <h2 class="block-title">Tag Impact Telemetry</h2>
+              <p class="block-sub">Mathematical +/- score delta per lifestyle tag</p>
+            </div>
+          </div>
+          <div id="telemetry-tag-correlations" class="tag-corr-list"></div>
+        </div>
+      </div>
 
-        <ul id="distraction-list" class="scratchpad-list"></ul>
+      <!-- 16 Tiered Milestone Badges -->
+      <div class="titanium-card spotlight-card section-block">
+        <div class="block-head">
+          <div>
+            <h2 class="block-title">Achievement Matrix (16 Badges)</h2>
+            <p class="block-sub" id="tele-badges-summary">0 / 16 Unlocked</p>
+          </div>
+        </div>
+        <div id="telemetry-badges-grid" class="badges-matrix"></div>
       </div>
     </section>
 
     <!-- ================================================================ -->
-    <!-- TAB 4: EXPLORE & KNOWLEDGE AGGREGATOR                            -->
+    <!-- TAB 4: EXPLORE (SM-2 RECALL, YOUTUBE THEATRE, LIVE BOOKS/DEV.TO) -->
     <!-- ================================================================ -->
-    <section id="view-explore" class="tab-view" aria-labelledby="nav-explore">
-      <div class="glass-card section-card">
-        <div class="section-header">
-          <div>
-            <h2 class="section-title">Resource Intelligence Hub</h2>
-            <p class="section-sub">Live Open Library ebooks, study frameworks & curated playbooks.</p>
-          </div>
-          <span class="xp-chip" id="explore-source-badge">LIVE + OFFLINE</span>
-        </div>
-
-        <!-- Unified Search Bar -->
-        <form id="explore-search-form" class="inline-add-form" autocomplete="off">
-          <input type="search" id="explore-search-input" class="glass-input" placeholder="Search books, topics, mental models, coding..." aria-label="Search learning resources" />
-          <button type="submit" class="btn btn-primary">Search</button>
-        </form>
-
-        <!-- Resource Type Filter -->
-        <div class="chip-row" id="explore-type-filters">
-          <button type="button" class="chip active" data-etype="all">All Sources</button>
-          <button type="button" class="chip" data-etype="ebook">Live Ebooks</button>
-          <button type="button" class="chip" data-etype="playbook">Mental Models</button>
-          <button type="button" class="chip" data-etype="playlist">Focus Audio/Video</button>
-          <button type="button" class="chip" data-etype="saved">Saved Vault</button>
-        </div>
-
-        <div id="explore-status-bar" class="explore-status hidden"></div>
-        <div id="explore-results-grid" class="explore-grid"></div>
-      </div>
-    </section>
-
-    <!-- ================================================================ -->
-    <!-- TAB 5: ANALYTICS, GAMIFICATION & REFLECTION VAULT                -->
-    <!-- ================================================================ -->
-    <section id="view-vault" class="tab-view" aria-labelledby="nav-vault">
-      <!-- XP & Rank Progression Card -->
-      <div class="glass-card section-card">
-        <div class="section-header">
-          <div>
-            <h2 class="section-title" id="vault-rank-title">Rank: Initiate</h2>
-            <p class="section-sub" id="vault-xp-subtitle">0 XP · Next rank at 250 XP</p>
-          </div>
-          <span class="xp-chip" id="vault-level-badge">LEVEL 1</span>
-        </div>
-
-        <div class="xp-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="vault-xp-progressbar">
-          <div class="xp-bar-fill" id="vault-xp-fill" style="width: 0%"></div>
-        </div>
-
-        <!-- Weekly Auto-Review Summary -->
-        <div class="weekly-review-grid">
-          <div class="review-stat">
-            <span class="rev-num" id="rev-focus-hours">0.0h</span>
-            <span class="rev-lbl">7d Focus</span>
-          </div>
-          <div class="review-stat">
-            <span class="rev-num" id="rev-habit-rate">0%</span>
-            <span class="rev-lbl">Habit Rate</span>
-          </div>
-          <div class="review-stat">
-            <span class="rev-num" id="rev-best-day">—</span>
-            <span class="rev-lbl">Best Day</span>
-          </div>
-          <div class="review-stat">
-            <span class="rev-num" id="rev-current-streak">0d</span>
-            <span class="rev-lbl">Streak</span>
-          </div>
-        </div>
+    <section id="view-explore" class="os-tab" aria-labelledby="tab-btn-explore">
+      <!-- Sub-Navigation inside Explore -->
+      <div class="pill-scroller" id="explore-subtabs">
+        <button type="button" class="pill-btn active" data-exview="sm2">SM-2 Recall Arena</button>
+        <button type="button" class="pill-btn" data-exview="theatre">Study Theatre</button>
+        <button type="button" class="pill-btn" data-exview="cartridges">CS & STEM Cartridges</button>
+        <button type="button" class="pill-btn" data-exview="live">Live Books & Dev.to</button>
+        <button type="button" class="pill-btn" data-exview="opportunities">Opportunities Radar</button>
       </div>
 
-      <!-- Milestone Badges Grid -->
-      <div class="glass-card section-card">
-        <div class="section-header">
-          <div>
-            <h2 class="section-title">Milestone Badges</h2>
-            <p class="section-sub" id="badges-unlocked-count">0 of 8 unlocked</p>
-          </div>
-        </div>
-        <div id="badges-grid" class="badges-grid"></div>
-      </div>
-
-      <!-- Daily Energy/Mood Check-In -->
-      <div class="glass-card section-card">
-        <div class="section-header">
-          <div>
-            <h2 class="section-title">Daily Telemetry Check-In</h2>
-            <p class="section-sub">Calibrate energy & focus (+10 XP once daily)</p>
-          </div>
-          <span class="xp-chip" id="checkin-status-chip">PENDING</span>
-        </div>
-
-        <div class="checkin-sliders">
-          <div class="slider-block">
-            <div class="slider-top">
-              <label for="energy-range">Physical & Mental Energy</label>
-              <strong id="energy-val-label">3 / 5</strong>
+      <!-- SUBVIEW A: SM-2 / FSRS SPACED REPETITION ARENA -->
+      <div id="explore-pane-sm2" class="explore-pane active">
+        <div class="titanium-card spotlight-card section-block">
+          <div class="block-head">
+            <div>
+              <h2 class="block-title">SM-2 Spaced Repetition Arena</h2>
+              <p class="block-sub" id="sm2-queue-stats">0 cards due today · Space to flip, 1–4 to rate</p>
             </div>
-            <input type="range" id="energy-range" min="1" max="5" value="3" />
+            <button type="button" id="toggle-add-card-btn" class="btn btn-primary btn-xs">+ Add Flashcard</button>
           </div>
 
-          <div class="slider-block">
-            <div class="slider-top">
-              <label for="focus-quality-range">Clarity & Focus Readiness</label>
-              <strong id="focus-quality-label">3 / 5</strong>
+          <!-- Add Flashcard Drawer -->
+          <form id="sm2-add-form" class="sm2-create-box hidden" autocomplete="off">
+            <div class="inline-form">
+              <input type="text" id="sm2-subject-input" class="ti-input" placeholder="Subject tag (e.g. DSA, Java, OS, Anatomy)" required />
+              <select id="sm2-is-code-select" class="ti-select compact-sel">
+                <option value="text">Standard Text</option>
+                <option value="code">Code Snippet</option>
+              </select>
             </div>
-            <input type="range" id="focus-quality-range" min="1" max="5" value="3" />
-          </div>
-        </div>
+            <textarea id="sm2-front-input" class="ti-textarea" rows="2" placeholder="Front (Question / Concept / Problem prompt)..." required></textarea>
+            <textarea id="sm2-back-input" class="ti-textarea" rows="3" placeholder="Back (Answer / Complexity / Code solution)..." required></textarea>
+            <button type="submit" class="btn btn-primary btn-sm">Add to SM-2 Deck</button>
+          </form>
 
-        <button type="button" id="save-checkin-btn" class="btn btn-primary btn-block">Log Today's Check-In</button>
+          <!-- Subject Filter -->
+          <div class="pill-scroller" id="sm2-subject-filters"></div>
+
+          <!-- Interactive Flip Card Arena -->
+          <div id="sm2-arena-stage" class="sm2-arena"></div>
+        </div>
       </div>
 
-      <!-- Quick Win & Micro-Journal Feed -->
-      <div class="glass-card section-card">
-        <div class="section-header">
-          <div>
-            <h2 class="section-title">Quick Wins & Reflection Log</h2>
-            <p class="section-sub">Capture proof of progress and lessons learned</p>
+      <!-- SUBVIEW B: DISTRACTION-FREE YOUTUBE STUDY THEATRE -->
+      <div id="explore-pane-theatre" class="explore-pane hidden">
+        <div class="titanium-card spotlight-card section-block">
+          <div class="block-head">
+            <div>
+              <h2 class="block-title">Sanitized YouTube Study Theatre</h2>
+              <p class="block-sub">Zero Shorts, zero home-feed distractions · Built-in timestamped notes</p>
+            </div>
+          </div>
+
+          <form id="yt-theatre-form" class="inline-form" autocomplete="off">
+            <input type="text" id="yt-url-input" class="ti-input" placeholder="Paste any YouTube Video or Playlist URL / ID..." />
+            <button type="submit" class="btn btn-primary btn-sm">Load Video</button>
+          </form>
+
+          <div class="theatre-player-box">
+            <iframe id="youtube-theatre-frame" title="Distraction-Free Study Video Player" src="about:blank" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+
+          <!-- Timestamped Study Notes -->
+          <div class="theatre-notes-box">
+            <div class="block-head">
+              <span class="eyebrow-tag">STUDY SCRATCHPAD (AUTO-SAVED)</span>
+              <button type="button" id="export-theatre-notes-btn" class="btn btn-ghost btn-xs">Copy Notes</button>
+            </div>
+            <textarea id="theatre-notes-textarea" class="ti-textarea" rows="4" placeholder="Write Markdown notes, formulas, or timestamps while watching..."></textarea>
           </div>
         </div>
+      </div>
 
-        <form id="win-log-form" class="win-form" autocomplete="off">
-          <div class="win-form-row">
-            <select id="win-tag-select" class="glass-select compact-select" aria-label="Entry type">
-              <option value="WIN">Quick Win</option>
-              <option value="LESSON">Lesson</option>
-              <option value="GRATEFUL">Gratitude</option>
+      <!-- SUBVIEW C: GLOBAL & REGIONAL KNOWLEDGE CARTRIDGES -->
+      <div id="explore-pane-cartridges" class="explore-pane hidden">
+        <div class="titanium-card spotlight-card section-block">
+          <div class="block-head">
+            <div>
+              <h2 class="block-title">Knowledge & Execution Cartridges</h2>
+              <p class="block-sub">Global CS, STEM, Indian Engineering & Offline Mental Model Playbooks</p>
+            </div>
+          </div>
+
+          <div class="pill-scroller" id="cartridge-category-pills">
+            <button type="button" class="pill-btn active" data-ccat="all">All Cartridges</button>
+            <button type="button" class="pill-btn" data-ccat="cs">CS & DSA</button>
+            <button type="button" class="pill-btn" data-ccat="stem">STEM & AI</button>
+            <button type="button" class="pill-btn" data-ccat="playbooks">Offline Playbooks</button>
+          </div>
+
+          <div id="cartridges-grid" class="resource-cards-grid"></div>
+        </div>
+      </div>
+
+      <!-- SUBVIEW D: LIVE OPEN LIBRARY E-BOOKS & DEV.TO ENGINEERING FEED -->
+      <div id="explore-pane-live" class="explore-pane hidden">
+        <div class="titanium-card spotlight-card section-block">
+          <div class="block-head">
+            <div>
+              <h2 class="block-title">Live Open Library & Dev.to Feed</h2>
+              <p class="block-sub">Real-time public APIs with automatic offline cache fallback</p>
+            </div>
+          </div>
+
+          <form id="live-resource-search-form" class="inline-form" autocomplete="off">
+            <input type="search" id="live-resource-query" class="ti-input" value="systems programming algorithms" placeholder="Search books & engineering articles..." />
+            <select id="live-api-source-select" class="ti-select compact-sel">
+              <option value="both">Books + Dev.to</option>
+              <option value="books">Open Library</option>
+              <option value="devto">Dev.to Articles</option>
+              <option value="bookmarks">Saved Vault</option>
             </select>
-            <input type="text" id="win-text-input" class="glass-input" maxlength="180" placeholder="Write a 1-line win or reflection..." aria-label="Log entry" />
-            <button type="submit" class="btn btn-primary">Save</button>
-          </div>
-        </form>
+            <button type="submit" class="btn btn-primary btn-sm">Fetch</button>
+          </form>
 
-        <ul id="wins-feed-list" class="wins-list"></ul>
-        <div id="wins-empty-state" class="empty-state hidden">
-          <p>No wins logged yet. Record your first win to build undeniable evidence.</p>
+          <div id="live-feed-status" class="feed-status-line"></div>
+          <div id="live-resources-grid" class="resource-cards-grid"></div>
+        </div>
+      </div>
+
+      <!-- SUBVIEW E: OPPORTUNITIES RADAR -->
+      <div id="explore-pane-opportunities" class="explore-pane hidden">
+        <div class="titanium-card spotlight-card section-block">
+          <div class="block-head">
+            <div>
+              <h2 class="block-title">Global & India Opportunities Radar</h2>
+              <p class="block-sub">Hackathons, Open Source Fellowships, Internships & CRT Portals</p>
+            </div>
+          </div>
+          <div id="opportunities-grid" class="resource-cards-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 5: VAULT (24 CLASSICAL ALARMS, AUDIO VAULT, PNG STUDIO, SYS) -->
+    <!-- ================================================================ -->
+    <section id="view-vault" class="os-tab" aria-labelledby="tab-btn-vault">
+      <!-- 1. 24 Classical & Cinematic Alarm Synthesizer -->
+      <div class="titanium-card spotlight-card section-block">
+        <div class="block-head">
+          <div>
+            <h2 class="block-title">Classical & Cinematic Alarm Synth (24 Motifs)</h2>
+            <p class="block-sub">Zero-clipping Web Audio compressor + 250% loudness boost</p>
+          </div>
+          <label class="toggle-chip">
+            <input type="checkbox" id="alarm-daemon-enabled-chk" checked />
+            <span>Daemon ON</span>
+          </label>
+        </div>
+
+        <div class="alarm-controls-grid">
+          <select id="alarm-motif-select" class="ti-select" aria-label="Select alarm motif"></select>
+          <div class="btn-cluster">
+            <button type="button" id="preview-alarm-btn" class="btn btn-primary btn-sm">Audition</button>
+            <button type="button" id="stop-alarm-btn" class="btn btn-danger btn-sm">Stop</button>
+            <button type="button" id="export-ics-btn" class="btn btn-ghost btn-sm">Export .ICS</button>
+          </div>
+        </div>
+
+        <div class="slider-inline">
+          <span>Loudness Boost: <strong id="alarm-boost-label" class="mono-num">180%</strong></span>
+          <input type="range" id="alarm-boost-slider" min="100" max="250" value="180" />
+        </div>
+      </div>
+
+      <!-- 2. IndexedDB Custom Audio Vault -->
+      <div class="titanium-card spotlight-card section-block">
+        <div class="block-head">
+          <div>
+            <h2 class="block-title">IndexedDB Local Music Vault</h2>
+            <p class="block-sub" id="idb-storage-quota-label">Store offline .mp3/.m4a/.wav/.ogg focus tracks</p>
+          </div>
+          <label class="btn btn-primary btn-xs file-btn-label">
+            + Upload Audio
+            <input type="file" id="upload-audio-vault-input" accept="audio/*" multiple class="hidden" />
+          </label>
+        </div>
+
+        <ul id="audio-vault-tracks-list" class="vault-tracks-list"></ul>
+      </div>
+
+      <!-- 3. Luxury Canvas PNG Share Card Studio -->
+      <div class="titanium-card spotlight-card section-block">
+        <div class="block-head">
+          <div>
+            <h2 class="block-title">Luxury PNG Receipt & Share Studio</h2>
+            <p class="block-sub">High-res 1080×1350 proof cards with privacy shield</p>
+          </div>
+          <label class="toggle-chip">
+            <input type="checkbox" id="png-privacy-shield-chk" checked />
+            <span>Hide Notes</span>
+          </label>
+        </div>
+
+        <div class="pill-scroller" id="png-template-selector">
+          <button type="button" class="pill-btn active" data-tpl="receipt">Obsidian Receipt</button>
+          <button type="button" class="pill-btn" data-tpl="heatmap">365D Matrix Card</button>
+          <button type="button" class="pill-btn" data-tpl="radar">Rank & Radar Dossier</button>
+          <button type="button" class="pill-btn" data-tpl="sticker">Minimal Story Sticker</button>
+        </div>
+
+        <div class="png-preview-frame">
+          <canvas id="png-preview-canvas" width="1080" height="1350"></canvas>
+        </div>
+
+        <div class="btn-cluster">
+          <button type="button" id="download-png-card-btn" class="btn btn-primary">Download .PNG</button>
+          <button type="button" id="share-png-card-btn" class="btn btn-ghost">Native Share</button>
+        </div>
+      </div>
+
+      <!-- 4. Luxury Theme Engine & Operator Calibration -->
+      <div class="titanium-card spotlight-card section-block">
+        <div class="block-head">
+          <div>
+            <h2 class="block-title">Luxury Themes & Calibration</h2>
+            <p class="block-sub">6 calibrated palettes, timezone & logical rollover hour</p>
+          </div>
+          <button type="button" id="reopen-onboarding-btn" class="btn btn-ghost btn-xs">Setup Wizard</button>
+        </div>
+
+        <div class="theme-swatches-grid" id="theme-selector-grid">
+          <button type="button" class="theme-swatch active" data-theme-id="obsidian">Obsidian Titanium</button>
+          <button type="button" class="theme-swatch" data-theme-id="aurora">Aurora Midnight</button>
+          <button type="button" class="theme-swatch" data-theme-id="cyber">Cyber Teal</button>
+          <button type="button" class="theme-swatch" data-theme-id="crimson">Crimson Overclock</button>
+          <button type="button" class="theme-swatch" data-theme-id="gold">Champagne Gold</button>
+          <button type="button" class="theme-swatch" data-theme-id="eink">Monochrome E-Ink</button>
+        </div>
+
+        <div class="settings-form-grid">
+          <div class="field-cell">
+            <label class="field-lbl" for="set-operator-name">Operator Name</label>
+            <input type="text" id="set-operator-name" class="ti-input" maxlength="32" placeholder="Operator" />
+          </div>
+
+          <div class="field-cell">
+            <label class="field-lbl" for="set-timezone-select">Timezone (Auto / Manual)</label>
+            <select id="set-timezone-select" class="ti-select">
+              <option value="auto">Auto-Detect System Timezone</option>
+              <option value="Asia/Kolkata">Asia/Kolkata (IST +05:30)</option>
+              <option value="UTC">UTC</option>
+              <option value="America/New_York">America/New_York (EST/EDT)</option>
+              <option value="America/Los_Angeles">America/Los_Angeles (PST/PDT)</option>
+              <option value="Europe/London">Europe/London (GMT/BST)</option>
+              <option value="Europe/Berlin">Europe/Berlin (CET)</option>
+              <option value="Asia/Tokyo">Asia/Tokyo (JST)</option>
+              <option value="Australia/Sydney">Australia/Sydney (AEST)</option>
+            </select>
+          </div>
+
+          <div class="field-cell">
+            <label class="field-lbl" for="set-rollover-hour">Late-Night Rollover Hour</label>
+            <select id="set-rollover-hour" class="ti-select">
+              <option value="0">00:00 (Standard Midnight)</option>
+              <option value="2">02:00 AM (Night Owl Grace)</option>
+              <option value="3" selected>03:00 AM (Deep Night Grace)</option>
+              <option value="4">04:00 AM (Extreme Late Grace)</option>
+            </select>
+          </div>
+
+          <div class="field-cell">
+            <label class="field-lbl" for="set-phone-cap">Daily Phone Cap (Mins)</label>
+            <input type="number" id="set-phone-cap" class="ti-input mono-num" min="15" max="720" value="180" />
+          </div>
+
+          <div class="field-cell">
+            <label class="field-lbl" for="set-glow-intensity">Glass Glow Intensity</label>
+            <input type="range" id="set-glow-intensity" min="20" max="150" value="100" />
+          </div>
+
+          <div class="field-cell">
+            <label class="field-lbl" for="set-surface-contrast">Surface Contrast</label>
+            <input type="range" id="set-surface-contrast" min="70" max="130" value="100" />
+          </div>
+        </div>
+
+        <button type="button" id="save-system-settings-btn" class="btn btn-primary btn-sm">Apply Calibration</button>
+      </div>
+
+      <!-- 5. Data Portability, Backups & Demo Suite -->
+      <div class="titanium-card spotlight-card section-block">
+        <div class="block-head">
+          <div>
+            <h2 class="block-title">Data Vault & Schema v5 Backups</h2>
+            <p class="block-sub">Backward compatible with v3, v4 & v5 JSON backups</p>
+          </div>
+        </div>
+
+        <div class="btn-cluster">
+          <button type="button" id="btn-export-json" class="btn btn-primary btn-sm">Export JSON</button>
+          <button type="button" id="btn-export-csv" class="btn btn-ghost btn-sm">Export CSV</button>
+          <button type="button" id="btn-export-md" class="btn btn-ghost btn-sm">Export Markdown</button>
+          <label class="btn btn-ghost btn-sm file-btn-label">
+            Import JSON
+            <input type="file" id="input-import-json" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+
+        <div class="btn-cluster mt-10">
+          <button type="button" id="btn-load-demo" class="btn btn-ghost btn-xs">Load 30-Day Demo Data</button>
+          <button type="button" id="btn-clear-demo" class="btn btn-ghost btn-xs">Clear Demo Data</button>
+          <button type="button" id="btn-factory-reset" class="btn btn-danger btn-xs">Factory Reset</button>
         </div>
       </div>
     </section>
   </main>
 
   <!-- ================================================================== -->
-  <!-- FIXED BOTTOM NAVIGATION BAR (5 ERGONOMIC TABS)                     -->
+  <!-- PERSISTENT MINI ZEN FOCUS DOCK (VISIBLE WHEN TIMER ACTIVE ON TABS) -->
   <!-- ================================================================== -->
-  <nav class="bottom-nav glass-panel" aria-label="Primary Navigation">
-    <button type="button" class="nav-item active" id="nav-command" data-tab="command">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
-      <span>Command</span>
+  <div id="mini-zen-dock" class="mini-zen-dock glass-surface hidden" role="region" aria-label="Active Focus Timer">
+    <div class="mzd-info">
+      <span class="status-pulse"></span>
+      <span class="mono-num mzd-time" id="mzd-time-lbl">25:00</span>
+      <span class="mzd-slot" id="mzd-slot-lbl">Deep Work</span>
+    </div>
+    <div class="mzd-actions">
+      <button type="button" id="mzd-toggle-btn" class="btn btn-primary btn-xs">Pause</button>
+      <button type="button" id="mzd-jump-btn" class="btn btn-ghost btn-xs">Open</button>
+    </div>
+  </div>
+
+  <!-- ================================================================== -->
+  <!-- BOTTOM 5-TAB NAVIGATION DOCK                                       -->
+  <!-- ================================================================== -->
+  <nav class="os-bottom-nav glass-surface" aria-label="Main OS Navigation">
+    <button type="button" class="nav-btn active" id="tab-btn-home" data-tab="home">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle></svg>
+      <span>Home</span>
     </button>
 
-    <button type="button" class="nav-item" id="nav-habits" data-tab="habits">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
-      <span>Habits</span>
+    <button type="button" class="nav-btn" id="tab-btn-mission" data-tab="mission">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+      <span>Mission</span>
     </button>
 
-    <button type="button" class="nav-item" id="nav-focus" data-tab="focus">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-      <span>Focus</span>
+    <button type="button" class="nav-btn" id="tab-btn-telemetry" data-tab="telemetry">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+      <span>Telemetry</span>
     </button>
 
-    <button type="button" class="nav-item" id="nav-explore" data-tab="explore">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
+    <button type="button" class="nav-btn" id="tab-btn-explore" data-tab="explore">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 19 21 12 17 5 21 12 2"></polygon></svg>
       <span>Explore</span>
     </button>
 
-    <button type="button" class="nav-item" id="nav-vault" data-tab="vault">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+    <button type="button" class="nav-btn" id="tab-btn-vault" data-tab="vault">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
       <span>Vault</span>
     </button>
   </nav>
 
   <!-- ================================================================== -->
-  <!-- MODAL 1: HABIT CREATE / EDIT BOTTOM SHEET                          -->
+  <!-- MODAL 1: COMMAND PALETTE 2.0 (Cmd+K)                               -->
   <!-- ================================================================== -->
-  <div id="habit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="habit-modal-title">
-    <div class="modal-sheet glass-card">
-      <div class="modal-header">
-        <h3 id="habit-modal-title">Create Habit Protocol</h3>
-        <button type="button" class="icon-btn" data-close-modal="habit-modal" aria-label="Close modal">&times;</button>
+  <div id="cmd-palette-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div class="modal-panel cmd-panel glass-surface">
+      <div class="cmd-input-wrap">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" id="cmd-palette-input" class="cmd-search-input" placeholder="Type a command (e.g. 'Focus 50', 'Urge', 'Grind', 'Export')..." autocomplete="off" />
+        <button type="button" class="btn btn-ghost btn-xs" data-close-modal="cmd-palette-modal">ESC</button>
+      </div>
+      <ul id="cmd-palette-results" class="cmd-results-list"></ul>
+    </div>
+  </div>
+
+  <!-- ================================================================== -->
+  <!-- MODAL 2: 60-SECOND OPERATOR ONBOARDING WIZARD                      -->
+  <!-- ================================================================== -->
+  <div id="onboarding-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ob-title">
+    <div class="modal-panel glass-surface">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow-tag">SYSTEM INITIALIZATION</span>
+          <h3 id="ob-title">Configure Comeback OS v5.0</h3>
+        </div>
+        <button type="button" class="btn btn-ghost btn-xs" id="ob-skip-btn">Skip</button>
       </div>
 
-      <form id="habit-crud-form" class="modal-body" autocomplete="off">
-        <input type="hidden" id="habit-edit-id" value="" />
-
-        <div class="field-group">
-          <label for="habit-name-input" class="field-label">Habit Name</label>
-          <input type="text" id="habit-name-input" class="glass-input" required maxlength="60" placeholder="e.g., Deep Coding / Study" />
+      <form id="onboarding-form" class="modal-body-stack">
+        <div class="field-cell">
+          <label class="field-lbl" for="ob-name-input">Operator Callsign</label>
+          <input type="text" id="ob-name-input" class="ti-input" placeholder="Your Name" />
         </div>
 
-        <div class="field-group">
-          <label for="habit-category-select" class="field-label">Category</label>
-          <select id="habit-category-select" class="glass-select">
-            <option value="Study/Skill">Study / Skill</option>
-            <option value="Health/Body">Health / Body</option>
-            <option value="Mindset">Mindset</option>
-            <option value="Project/Work">Project / Work</option>
-          </select>
+        <div class="field-cell">
+          <label class="field-lbl">Select Execution Archetype</label>
+          <div class="archetype-grid" id="ob-archetype-grid">
+            <button type="button" class="arch-card active" data-arch="builder">
+              <strong>CS / Engineering Builder</strong>
+              <span>DSA, System Design, Deep Coding & GitHub shipping</span>
+            </button>
+            <button type="button" class="arch-card" data-arch="exam">
+              <strong>Competitive Exam / Pre-Med</strong>
+              <span>High-volume recall, mock tests & strict revision blocks</span>
+            </button>
+            <button type="button" class="arch-card" data-arch="creator">
+              <strong>Creator / Founder</strong>
+              <span>Deep creation sprints, audience shipping & recovery</span>
+            </button>
+            <button type="button" class="arch-card" data-arch="architect">
+              <strong>Custom Architect</strong>
+              <span>Balanced discipline, fitness & modular self-mastery</span>
+            </button>
+          </div>
         </div>
 
-        <div class="field-group">
-          <label for="habit-grind-input" class="field-label">Attack / Grind Mode Target (Full Execution)</label>
-          <input type="text" id="habit-grind-input" class="glass-input" required maxlength="80" placeholder="e.g., 60 mins focused problem solving" />
+        <div class="settings-form-grid">
+          <div class="field-cell">
+            <label class="field-lbl" for="ob-wake-input">Wake Anchor</label>
+            <input type="time" id="ob-wake-input" class="ti-input mono-num" value="06:00" />
+          </div>
+          <div class="field-cell">
+            <label class="field-lbl" for="ob-phone-cap-input">Daily Phone Cap (m)</label>
+            <input type="number" id="ob-phone-cap-input" class="ti-input mono-num" value="180" min="30" max="600" />
+          </div>
         </div>
 
-        <div class="field-group">
-          <label for="habit-reset-input" class="field-label">Recovery / Reset Mode Target (Minimum Viable)</label>
-          <input type="text" id="habit-reset-input" class="glass-input" required maxlength="80" placeholder="e.g., 10 mins reviewing flashcards or 1 problem" />
-        </div>
-
-        <div class="modal-actions">
-          <button type="button" class="btn btn-ghost" data-close-modal="habit-modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Protocol</button>
-        </div>
+        <button type="submit" class="btn btn-primary btn-block">Boot Comeback OS</button>
       </form>
     </div>
   </div>
 
   <!-- ================================================================== -->
-  <!-- MODAL 2: SETTINGS, DATA VAULT & DEMO CONTROLS                      -->
+  <!-- MODAL 3: CUSTOM MODE & SLOT CRUD EDITOR                            -->
   <!-- ================================================================== -->
-  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
-    <div class="modal-sheet glass-card">
-      <div class="modal-header">
-        <h3 id="settings-modal-title">System & Data Vault</h3>
-        <button type="button" class="icon-btn" data-close-modal="settings-modal" aria-label="Close modal">&times;</button>
+  <div id="mode-editor-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="med-title">
+    <div class="modal-panel glass-surface">
+      <div class="modal-head">
+        <h3 id="med-title">Schedule Modes & Slot Architect</h3>
+        <button type="button" class="icon-close-btn" data-close-modal="mode-editor-modal">&times;</button>
       </div>
 
-      <div class="modal-body">
-        <!-- Personalization Name -->
-        <div class="field-group">
-          <label for="user-name-input" class="field-label">Operator Callsign / Name</label>
-          <div class="inline-add-form">
-            <input type="text" id="user-name-input" class="glass-input" maxlength="32" placeholder="Enter your name..." />
-            <button type="button" id="save-username-btn" class="btn btn-primary">Save</button>
+      <div class="modal-body-stack">
+        <div class="inline-form">
+          <input type="text" id="new-mode-name-input" class="ti-input" placeholder="New Custom Mode Name (e.g. Exam Crunch)..." />
+          <button type="button" id="create-custom-mode-btn" class="btn btn-primary btn-sm">+ Create</button>
+        </div>
+        <div class="btn-cluster">
+          <button type="button" id="clone-current-mode-btn" class="btn btn-ghost btn-xs">Clone Active Mode</button>
+          <button type="button" id="delete-custom-mode-btn" class="btn btn-danger btn-xs">Delete Active Custom Mode</button>
+        </div>
+
+        <hr class="hairline-sep" />
+
+        <form id="slot-editor-form" class="slot-form-box">
+          <input type="hidden" id="edit-slot-id" value="" />
+          <h4 id="slot-form-heading">Add / Edit Schedule Slot</h4>
+          <div class="settings-form-grid">
+            <div class="field-cell">
+              <label class="field-lbl" for="slot-start-input">Start Time</label>
+              <input type="time" id="slot-start-input" class="ti-input mono-num" required value="06:00" />
+            </div>
+            <div class="field-cell">
+              <label class="field-lbl" for="slot-end-input">End Time</label>
+              <input type="time" id="slot-end-input" class="ti-input mono-num" required value="07:30" />
+            </div>
+            <div class="field-cell">
+              <label class="field-lbl" for="slot-title-input">Slot Objective</label>
+              <input type="text" id="slot-title-input" class="ti-input" required placeholder="e.g. DSA Graphs + 2 Mediums" />
+            </div>
+            <div class="field-cell">
+              <label class="field-lbl" for="slot-cat-select">Domain Category</label>
+              <select id="slot-cat-select" class="ti-select">
+                <option value="Deep Work">Deep Work</option>
+                <option value="Study/DSA">Study / DSA</option>
+                <option value="Health/Body">Health / Body</option>
+                <option value="Routine/Fuel">Routine / Fuel</option>
+                <option value="Recovery/Sleep">Recovery / Sleep</option>
+              </select>
+            </div>
+            <div class="field-cell">
+              <label class="field-lbl" for="slot-pts-input">Base Points</label>
+              <input type="number" id="slot-pts-input" class="ti-input mono-num" min="5" max="100" value="20" />
+            </div>
+            <div class="field-cell">
+              <label class="field-lbl" for="slot-minviable-input">Reset / Minimum-Viable Target</label>
+              <input type="text" id="slot-minviable-input" class="ti-input" placeholder="e.g. 15m concept review" />
+            </div>
           </div>
-        </div>
-
-        <!-- Demo Mode Controls -->
-        <div class="vault-box">
-          <h4>Instant Preview / Demo Data</h4>
-          <p class="section-sub">Load realistic 30-day sample data to test charts, streaks, and ranks—or clear it cleanly.</p>
-          <div class="btn-row">
-            <button type="button" id="load-demo-btn" class="btn btn-ghost btn-sm">Load Demo Data</button>
-            <button type="button" id="clear-demo-btn" class="btn btn-ghost btn-sm">Clear Demo Data</button>
+          <div class="btn-cluster mt-10">
+            <button type="submit" class="btn btn-primary btn-sm">Save Slot</button>
+            <button type="button" id="cancel-slot-edit-btn" class="btn btn-ghost btn-sm">Clear Form</button>
           </div>
-        </div>
-
-        <!-- Backup & Export -->
-        <div class="vault-box">
-          <h4>Backup & Portable Reports</h4>
-          <p class="section-sub">100% offline local storage. Export timestamped backups anytime.</p>
-          <div class="btn-row">
-            <button type="button" id="export-json-btn" class="btn btn-primary btn-sm">Export JSON Backup</button>
-            <button type="button" id="export-csv-btn" class="btn btn-ghost btn-sm">Export CSV Report</button>
-            <button type="button" id="export-md-btn" class="btn btn-ghost btn-sm">Export Markdown</button>
-          </div>
-        </div>
-
-        <!-- Validated JSON Restore -->
-        <div class="vault-box">
-          <h4>Restore from JSON Backup</h4>
-          <p class="section-sub">Schema-validated import protects against corrupted files.</p>
-          <input type="file" id="import-json-file" accept=".json,application/json" class="glass-input file-input" />
-          <div id="import-preview-box" class="import-preview hidden"></div>
-        </div>
-
-        <!-- 2-Step Danger Zone -->
-        <div class="vault-box danger-box">
-          <h4>Danger Zone</h4>
-          <p class="section-sub">Permanently erase all habits, logs, XP, and settings on this device.</p>
-          <button type="button" id="factory-reset-btn" class="btn btn-danger btn-sm">Erase All Data</button>
-        </div>
+        </form>
       </div>
     </div>
   </div>
 
   <!-- ================================================================== -->
-  <!-- MODAL 3: RESOURCE READER / PLAYBOOK VIEWER                         -->
+  <!-- MODAL 4: PROPORTIONAL LATE SCORING POPOVER MODAL                   -->
   <!-- ================================================================== -->
-  <div id="reader-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reader-modal-title">
-    <div class="modal-sheet glass-card">
-      <div class="modal-header">
-        <h3 id="reader-modal-title">Resource Brief</h3>
-        <button type="button" class="icon-btn" data-close-modal="reader-modal" aria-label="Close reader">&times;</button>
+  <div id="late-score-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="late-modal-title">
+    <div class="modal-panel glass-surface">
+      <div class="modal-head">
+        <h3 id="late-modal-title">Proportional Late Calibration</h3>
+        <button type="button" class="icon-close-btn" data-close-modal="late-score-modal">&times;</button>
       </div>
-      <div class="modal-body" id="reader-modal-body"></div>
+      <div class="modal-body-stack">
+        <p class="block-sub" id="late-slot-desc">Select partial execution credit for delayed completion:</p>
+        <div class="btn-cluster">
+          <button type="button" class="btn btn-ghost btn-sm" data-late-pct="75">75% (Minor Delay)</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-late-pct="50">50% (Half Credit)</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-late-pct="25">25% (Minimum Viable)</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-late-pct="0">0% (Missed / Trigger Calibration)</button>
+        </div>
+        <div class="slider-inline">
+          <span>Custom Credit: <strong id="late-custom-pct-lbl" class="mono-num">60%</strong></span>
+          <input type="range" id="late-custom-slider" min="0" max="100" step="5" value="60" />
+        </div>
+        <button type="button" id="apply-custom-late-btn" class="btn btn-primary btn-block">Apply Proportional Score</button>
+      </div>
     </div>
   </div>
 
-  <!-- Non-Blocking Toast Container -->
-  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <!-- ================================================================== -->
+  <!-- MODAL 5: 10-SECOND URGE BREAKER EMERGENCY PROTOCOL                 -->
+  <!-- ================================================================== -->
+  <div id="urge-breaker-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="urge-title">
+    <div class="modal-panel urge-panel glass-surface">
+      <div class="modal-head">
+        <h3 id="urge-title">10-Second Urge Breaker</h3>
+        <button type="button" class="icon-close-btn" data-close-modal="urge-breaker-modal">&times;</button>
+      </div>
+      <div class="urge-stage">
+        <p class="urge-mantra">Do not negotiate with impulse. Hold stillness for 10 seconds.</p>
+        <div class="urge-countdown-ring">
+          <span class="mono-num" id="urge-timer-num">10</span>
+        </div>
+        <p class="block-sub" id="urge-status-lbl">Breathe out slowly. Your future self is watching.</p>
+        <button type="button" id="claim-urge-victory-btn" class="btn btn-primary btn-block" disabled>Hold 10s to Defeat Urge...</button>
+      </div>
+    </div>
+  </div>
 
-  <!-- Modular Vanilla ES6+ Engine -->
-  <script src="./storage.js"></script>
+  <!-- ================================================================== -->
+  <!-- MODAL 6: PROOF-OF-WORK ARTIFACT LOGGER                             -->
+  <!-- ================================================================== -->
+  <div id="pow-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pow-title">
+    <div class="modal-panel glass-surface">
+      <div class="modal-head">
+        <h3 id="pow-title">Log Proof-of-Work Artifact</h3>
+        <button type="button" class="icon-close-btn" data-close-modal="pow-modal">&times;</button>
+      </div>
+      <form id="pow-form" class="modal-body-stack">
+        <div class="field-cell">
+          <label class="field-lbl" for="pow-title-input">What did you ship or master?</label>
+          <input type="text" id="pow-title-input" class="ti-input" required placeholder="e.g. Solved Dijkstra shortest path + pushed PR" />
+        </div>
+        <div class="field-cell">
+          <label class="field-lbl" for="pow-link-input">Reference URL / Commit / Note (Optional)</label>
+          <input type="text" id="pow-link-input" class="ti-input" placeholder="https://github.com/... or Problem #142" />
+        </div>
+        <label class="toggle-chip">
+          <input type="checkbox" id="pow-auto-sm2-chk" checked />
+          <span>Auto-generate SM-2 Recall Flashcard from this artifact</span>
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Commit Proof-of-Work (+30 XP)</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================================================================== -->
+  <!-- MODAL 7: DATE INSPECTOR & WEEKLY REVIEW RITUAL                     -->
+  <!-- ================================================================== -->
+  <div id="date-inspector-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="di-title">
+    <div class="modal-panel glass-surface">
+      <div class="modal-head">
+        <h3 id="di-title">Date Telemetry Inspector</h3>
+        <button type="button" class="icon-close-btn" data-close-modal="date-inspector-modal">&times;</button>
+      </div>
+      <div id="date-inspector-body" class="modal-body-stack"></div>
+    </div>
+  </div>
+
+  <div id="weekly-review-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="wr-title">
+    <div class="modal-panel glass-surface">
+      <div class="modal-head">
+        <h3 id="wr-title">5-Minute Weekly Executive Review</h3>
+        <button type="button" class="icon-close-btn" data-close-modal="weekly-review-modal">&times;</button>
+      </div>
+      <div id="weekly-review-body" class="modal-body-stack"></div>
+    </div>
+  </div>
+
+  <!-- Non-Blocking Undo Toast Stack -->
+  <div id="toast-rack" class="toast-rack" aria-live="polite"></div>
+
+  <!-- Modular ES6+ Engine -->
   <script src="./data.js"></script>
+  <script src="./storage.js"></script>
   <script src="./studio.js"></script>
   <script src="./pro.js"></script>
   <script src="./app.js"></script>
