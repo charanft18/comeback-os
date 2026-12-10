@@ -1,976 +1,849 @@
 /* ==========================================================================
-   COMEBACK OS v4.5 — ZEN FOCUS STUDIO, WEB AUDIO MASTERING & ALARMS (STUDIO.JS)
+   COMEBACK OS v5.0 GLOBAL TITANIUM — studio.js
+   Zen Focus Studio 3.0, Procedural 3-Layer Web Audio DSP Mixer (Clean Node
+   Teardown), 24 Classical/Cinematic Alarm Synthesizer with Anti-Clip
+   Compressor + 250% Boost, 5 Timer Engines, True Canvas Picture-in-Picture,
+   Wake Lock, Box/4-7-8 Breathing Pacer, 10s Urge Breaker & Distraction Park
    ========================================================================== */
+(function (global) {
+  "use strict";
 
-let audioCtx = null;
-let masterCompressor = null;
-let focusGainNode = null;
-let alarmGainNode = null;
+  let audioCtx = null;
+  let masterCompressor = null;
+  let masterOutGain = null;
 
-// Active Focus Audio State
-let activeAudioTab = "binaural";
-let activeAudioId = null;
-let activeAudioNodes = [];
-let activeSynthInterval = null;
-let activeUserAudioEl = null;
-let activeUserAudioUrl = null;
-let cachedUserTracks = [];
+  // Layer 1: Binaural Brainwave Entrainment Nodes
+  let binauralNodes = null;
+  // Layer 2: Procedural Acoustic Noise Nodes
+  let noiseNodes = null;
+  // Layer 3: IndexedDB Vault Audio Element
+  let vaultAudioEl = null;
+  let vaultObjectUrl = null;
+  // Alarm Sequencer Handle
+  let alarmInterval = null;
+  let activeAlarmOscs = [];
 
-// Active Alarm State
-let activeAlarmInterval = null;
-let activeAlarmAudioEl = null;
-let activeAlarmAudioUrl = null;
-let activeAlarmOscs = [];
+  // Timer State (Monotonic performance.now() drift-corrected)
+  const timerState = {
+    engine: "countdown", // countdown | pomodoro | flowtime | exam | breathing
+    running: false,
+    paused: false,
+    targetSeconds: 25 * 60,
+    elapsedSeconds: 0,
+    lastTickPerf: 0,
+    rafId: null,
+    pomoPhase: "WORK", // WORK | SHORT_BREAK | LONG_BREAK
+    pomoRound: 1,
+    breathPattern: "box", // box (4-4-4-4) | 478 (4-7-8)
+    breathCycle: 1,
+    distractions: 0,
+    purity: 100,
+    splits: [],
+    boundSlotId: ""
+  };
 
-// Focus Timer State
-let focusMode = "timer"; // timer | pomodoro | stopwatch
-let focusRunning = false;
-let focusInterval = null;
-let focusTotalSecs = 25 * 60;
-let focusRemainingSecs = 25 * 60;
-let focusElapsedSecs = 0;
-let focusSessionAccumSecs = 0;
-let focusPomoPhase = "work"; // work | break
-let focusLaps = [];
-let focusDistractions = 0;
-let focusActiveSlotId = null;
-let focusFullscreen = false;
-let focusLandscape = false;
+  let wakeLockSentinel = null;
+  let pipActive = false;
+  let urgeTimerId = null;
 
-// Box Breathing State
-let breathActive = false;
-let breathInterval = null;
-let breathStep = 0;
+  /* ========================================================================
+     WEB AUDIO DSP CONTEXT & CLEAN GRAPH TEARDOWN
+     ======================================================================== */
+  function ensureAudioContext() {
+    if (!audioCtx) {
+      const AudioContextClass = global.AudioContext || global.webkitAudioContext;
+      audioCtx = new AudioContextClass();
+      masterCompressor = audioCtx.createDynamicsCompressor();
+      masterCompressor.threshold.setValueAtTime(-14, audioCtx.currentTime);
+      masterCompressor.knee.setValueAtTime(18, audioCtx.currentTime);
+      masterCompressor.ratio.setValueAtTime(8, audioCtx.currentTime);
+      masterCompressor.attack.setValueAtTime(0.004, audioCtx.currentTime);
+      masterCompressor.release.setValueAtTime(0.18, audioCtx.currentTime);
 
-// PiP State
-let pipCanvas = null;
-let pipVideo = null;
+      masterOutGain = audioCtx.createGain();
+      masterOutGain.gain.setValueAtTime(0.9, audioCtx.currentTime);
 
-/* ==========================================================================
-   WEB AUDIO MASTERING BUS (250% DYNAMICSCOMPRESSORNODE)
-   ========================================================================== */
-function ensureAudioCtx() {
-  if (!audioCtx) {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return null;
-    audioCtx = new Ctx();
-
-    masterCompressor = audioCtx.createDynamicsCompressor();
-    masterCompressor.threshold.setValueAtTime(-14, audioCtx.currentTime);
-    masterCompressor.knee.setValueAtTime(18, audioCtx.currentTime);
-    masterCompressor.ratio.setValueAtTime(10, audioCtx.currentTime);
-    masterCompressor.attack.setValueAtTime(0.003, audioCtx.currentTime);
-    masterCompressor.release.setValueAtTime(0.22, audioCtx.currentTime);
-
-    focusGainNode = audioCtx.createGain();
-    focusGainNode.gain.setValueAtTime((state.focusVol || 85) / 100, audioCtx.currentTime);
-
-    alarmGainNode = audioCtx.createGain();
-    alarmGainNode.gain.setValueAtTime((state.alarmVol || 100) / 100, audioCtx.currentTime);
-
-    focusGainNode.connect(masterCompressor);
-    alarmGainNode.connect(masterCompressor);
-    masterCompressor.connect(audioCtx.destination);
+      masterCompressor.connect(masterOutGain);
+      masterOutGain.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
   }
-  if (audioCtx.state === "suspended") {
-    audioCtx.resume().catch(() => {});
-  }
-  return audioCtx;
-}
 
-/* ==========================================================================
-   TACTILE SFX & MILESTONE CHIMES
-   ========================================================================== */
-function playTap() {
-  if (!state.sfx) return;
-  const ctx = ensureAudioCtx();
-  if (!ctx) return;
-  try {
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(520, ctx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(220, ctx.currentTime + 0.045);
-    g.gain.setValueAtTime(0.06, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
-    osc.connect(g);
-    g.connect(masterCompressor);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.055);
-  } catch (e) {}
-}
-
-function playMilestoneChime() {
-  if (!state.sfx) return;
-  const ctx = ensureAudioCtx();
-  if (!ctx) return;
-  const notes = [523.25, 659.25, 783.99, 1046.5];
-  notes.forEach((freq, idx) => {
+  function safeTeardownBinaural() {
+    if (!binauralNodes || !audioCtx) return;
+    const { oscL, oscR, merger, gainNode } = binauralNodes;
+    const now = audioCtx.currentTime;
     try {
-      const t = ctx.currentTime + idx * 0.09;
+      gainNode.gain.cancelScheduledValues(now);
+      gainNode.gain.setValueAtTime(Math.max(0.0001, gainNode.gain.value), now);
+      gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+    } catch (_) {}
+
+    setTimeout(() => {
+      try { oscL.stop(); oscL.disconnect(); } catch (_) {}
+      try { oscR.stop(); oscR.disconnect(); } catch (_) {}
+      try { merger.disconnect(); } catch (_) {}
+      try { gainNode.disconnect(); } catch (_) {}
+    }, 95);
+    binauralNodes = null;
+  }
+
+  function setBinauralLayer(mode, volPct) {
+    safeTeardownBinaural();
+    const vol = Math.max(0, Math.min(1, Number(volPct || 0) / 100));
+    if (!mode || mode === "none" || vol <= 0.001) return;
+
+    const ctx = ensureAudioContext();
+    const beatMap = { gamma: 40, beta: 14, alpha: 10, theta: 6 };
+    const beatHz = beatMap[mode] || 14;
+    const carrier = 200;
+
+    const oscL = ctx.createOscillator();
+    const oscR = ctx.createOscillator();
+    const merger = ctx.createChannelMerger(2);
+    const gainNode = ctx.createGain();
+
+    oscL.type = "sine";
+    oscR.type = "sine";
+    oscL.frequency.setValueAtTime(carrier, ctx.currentTime);
+    oscR.frequency.setValueAtTime(carrier + beatHz, ctx.currentTime);
+
+    gainNode.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(vol * 0.28, ctx.currentTime + 0.15);
+
+    oscL.connect(merger, 0, 0);
+    oscR.connect(merger, 0, 1);
+    merger.connect(gainNode);
+    gainNode.connect(masterCompressor);
+
+    oscL.start();
+    oscR.start();
+    binauralNodes = { oscL, oscR, merger, gainNode };
+  }
+
+  function updateBinauralVolume(volPct) {
+    if (!binauralNodes || !audioCtx) return;
+    const vol = Math.max(0.0001, (Number(volPct) / 100) * 0.28);
+    binauralNodes.gainNode.gain.setTargetAtTime(vol, audioCtx.currentTime, 0.04);
+  }
+
+  function safeTeardownNoise() {
+    if (!noiseNodes || !audioCtx) return;
+    const { sources, nodes, gainNode, intervalId } = noiseNodes;
+    if (intervalId) clearInterval(intervalId);
+    const now = audioCtx.currentTime;
+    try {
+      gainNode.gain.cancelScheduledValues(now);
+      gainNode.gain.setValueAtTime(Math.max(0.0001, gainNode.gain.value), now);
+      gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+    } catch (_) {}
+
+    setTimeout(() => {
+      (sources || []).forEach((s) => { try { s.stop(); s.disconnect(); } catch (_) {} });
+      (nodes || []).forEach((n) => { try { n.disconnect(); } catch (_) {} });
+      try { gainNode.disconnect(); } catch (_) {}
+    }, 95);
+    noiseNodes = null;
+  }
+
+  function createNoiseBuffer(ctx, type) {
+    const sampleRate = ctx.sampleRate;
+    const length = sampleRate * 3;
+    const buffer = ctx.createBuffer(1, length, sampleRate);
+    const data = buffer.getChannelData(0);
+
+    if (type === "brown") {
+      let lastOut = 0.0;
+      for (let i = 0; i < length; i++) {
+        const white = Math.random() * 2 - 1;
+        data[i] = (lastOut + 0.02 * white) / 1.02;
+        lastOut = data[i];
+        data[i] *= 3.2;
+      }
+    } else {
+      // Pink noise (Paul Kellet's refined filter)
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      for (let i = 0; i < length; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.99886 * b0 + white * 0.0555179;
+        b1 = 0.99332 * b1 + white * 0.0750759;
+        b2 = 0.96900 * b2 + white * 0.1538520;
+        b3 = 0.86650 * b3 + white * 0.3104856;
+        b4 = 0.55000 * b4 + white * 0.5329522;
+        b5 = -0.7616 * b5 - white * 0.0168980;
+        data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.08;
+        b6 = white * 0.115926;
+      }
+    }
+    return buffer;
+  }
+
+  function setAcousticNoiseLayer(mode, volPct) {
+    safeTeardownNoise();
+    const vol = Math.max(0, Math.min(1, Number(volPct || 0) / 100));
+    if (!mode || mode === "none" || vol <= 0.001) return;
+
+    const ctx = ensureAudioContext();
+    const gainNode = ctx.createGain();
+    gainNode.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(vol * 0.45, ctx.currentTime + 0.15);
+    gainNode.connect(masterCompressor);
+
+    const sources = [];
+    const nodes = [];
+    let intervalId = null;
+
+    if (mode === "brown" || mode === "pink") {
+      const src = ctx.createBufferSource();
+      src.buffer = createNoiseBuffer(ctx, mode);
+      src.loop = true;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(mode === "brown" ? 420 : 1200, ctx.currentTime);
+
+      src.connect(filter);
+      filter.connect(gainNode);
+      src.start();
+      sources.push(src);
+      nodes.push(filter);
+    } else if (mode === "drone") {
+      [55, 82.41, 110].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const subGain = ctx.createGain();
+        osc.type = idx === 0 ? "sine" : "triangle";
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        subGain.gain.setValueAtTime(0.16 / (idx + 1), ctx.currentTime);
+        osc.connect(subGain);
+        subGain.connect(gainNode);
+        osc.start();
+        sources.push(osc);
+        nodes.push(subGain);
+      });
+    } else if (mode === "mech") {
+      // Subtle rhythmic tactile keystroke clicks
+      intervalId = setInterval(() => {
+        if (!audioCtx || audioCtx.state !== "running") return;
+        const clickOsc = ctx.createOscillator();
+        const clickEnv = ctx.createGain();
+        clickOsc.type = "triangle";
+        clickOsc.frequency.setValueAtTime(900 + Math.random() * 500, ctx.currentTime);
+        clickEnv.gain.setValueAtTime(0.18, ctx.currentTime);
+        clickEnv.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.025);
+        clickOsc.connect(clickEnv);
+        clickEnv.connect(gainNode);
+        clickOsc.start();
+        clickOsc.stop(ctx.currentTime + 0.03);
+      }, 240);
+    }
+
+    noiseNodes = { sources, nodes, gainNode, intervalId };
+  }
+
+  function updateNoiseVolume(volPct) {
+    if (!noiseNodes || !audioCtx) return;
+    const vol = Math.max(0.0001, (Number(volPct) / 100) * 0.45);
+    noiseNodes.gainNode.gain.setTargetAtTime(vol, audioCtx.currentTime, 0.04);
+  }
+
+  /* ========================================================================
+     24 CLASSICAL & CINEMATIC ALARM SYNTHESIZER (250% BOOST + COMPRESSOR)
+     ======================================================================== */
+  function stopAlarm() {
+    if (alarmInterval) {
+      clearInterval(alarmInterval);
+      alarmInterval = null;
+    }
+    activeAlarmOscs.forEach((o) => {
+      try { o.stop(); o.disconnect(); } catch (_) {}
+    });
+    activeAlarmOscs = [];
+  }
+
+  function playMotifAlarm(motifId, boostPct, loopMode) {
+    stopAlarm();
+    const ctx = ensureAudioContext();
+    const motifs = global.ComebackData.ALARM_MOTIFS;
+    const motif = motifs.find((m) => m.id === motifId) || motifs[0];
+    const boostMult = Math.max(1, Math.min(2.5, Number(boostPct || 180) / 100));
+
+    let step = 0;
+    const noteStepMs = motif.tempo || 180;
+
+    const triggerStep = () => {
+      if (!loopMode && step >= motif.notes.length * 2) {
+        stopAlarm();
+        return;
+      }
+      const freq = motif.notes[step % motif.notes.length];
+      step += 1;
+      if (!freq || freq <= 0) return;
+
+      const now = ctx.currentTime;
+      const dur = (noteStepMs / 1000) * 0.92;
+
       const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(freq, t);
-      g.gain.setValueAtTime(0.001, t);
-      g.gain.linearRampToValueAtTime(0.11, t + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
-      osc.connect(g);
-      g.connect(masterCompressor);
-      osc.start(t);
-      osc.stop(t + 0.38);
-    } catch (e) {}
-  });
-}
+      const harmonic = ctx.createOscillator();
+      const env = ctx.createGain();
 
-/* ==========================================================================
-   ANDROID CHROME MEDIASESSION SILENT AUDIO BRIDGE
-   ========================================================================== */
-let silentWavUrl = null;
-function getSilentWavUrl() {
-  if (silentWavUrl) return silentWavUrl;
-  // Minimal 0.5s silent PCM WAV header
-  const bytes = new Uint8Array([
-    82,73,70,70,36,0,0,0,87,65,86,69,102,109,116,32,16,0,0,0,1,0,1,0,
-    68,172,0,0,136,88,1,0,2,0,16,0,100,97,116,97,0,0,0,0
-  ]);
-  silentWavUrl = URL.createObjectURL(new Blob([bytes], { type: "audio/wav" }));
-  return silentWavUrl;
-}
+      osc.type = motif.wave || "triangle";
+      osc.frequency.setValueAtTime(freq, now);
 
-function syncMediaSessionBridge(title, isPlaying) {
-  const bridge = document.getElementById("mediaBridgeAudio");
-  if (bridge) {
-    if (isPlaying) {
-      if (!bridge.src) bridge.src = getSilentWavUrl();
-      bridge.play().catch(() => {});
-    } else {
-      bridge.pause();
-    }
-  }
-  window.ComebackBridge.setMediaSession(
-    title || "Zen Focus Studio",
-    "Comeback OS v4.5",
-    isPlaying,
-    {
-      play: () => { if (!focusRunning) toggleFocusRun(); },
-      pause: () => { if (focusRunning) toggleFocusRun(); },
-      stop: () => { stopAllFocusAudio(); }
-    }
-  );
-}
+      harmonic.type = "sine";
+      harmonic.frequency.setValueAtTime(freq * 2, now);
 
-/* ==========================================================================
-   ZEN FOCUS STUDIO (TIMER, POMODORO, STOPWATCH, PURITY, BREATHING, PIP, FS)
-   ========================================================================== */
-function formatMMSS(totalSec) {
-  const s = Math.max(0, Math.floor(totalSec));
-  const hrs = Math.floor(s / 3600);
-  const mins = Math.floor((s % 3600) / 60);
-  const secs = s % 60;
-  if (hrs > 0) {
-    return `${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-  }
-  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-}
+      const harmGain = ctx.createGain();
+      harmGain.gain.setValueAtTime(0.18, now);
 
-function openFocusStudio(slotId = null) {
-  if (typeof playTap === "function") playTap();
-  focusActiveSlotId = slotId || focusActiveSlotId;
-  const badge = document.getElementById("focusSlotBadge");
-  const title = document.getElementById("focusSlotTitle");
+      env.gain.setValueAtTime(0.001, now);
+      env.gain.exponentialRampToValueAtTime(0.32 * boostMult, now + 0.018);
+      env.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
-  if (focusActiveSlotId) {
-    const slot = SCHEDULES[state.activeMode].find(s => s.id === focusActiveSlotId);
-    if (slot) {
-      if (badge) badge.textContent = `${slot.t} IST • ${slot.c}`;
-      if (title) title.textContent = slot.n;
-    }
-  } else {
-    if (badge) badge.textContent = "Deep Work Session";
-    if (title) title.textContent = "Zen Focus Studio";
-  }
+      osc.connect(env);
+      harmonic.connect(harmGain);
+      harmGain.connect(env);
+      env.connect(masterCompressor);
 
-  renderAudioTracks();
-  updateFocusDisplay();
-  openModal("focusModal");
-}
-
-function closeFocusStudio() {
-  if (focusFullscreen) toggleFocusFullscreen();
-  closeModal("focusModal");
-  updateMiniFocusPill();
-}
-
-function setFocusMode(mode) {
-  focusMode = mode;
-  stopFocusTick();
-  focusLaps = [];
-  if (mode === "timer") {
-    focusTotalSecs = 25 * 60;
-    focusRemainingSecs = focusTotalSecs;
-  } else if (mode === "pomodoro") {
-    focusPomoPhase = "work";
-    focusTotalSecs = 25 * 60;
-    focusRemainingSecs = focusTotalSecs;
-  } else {
-    focusElapsedSecs = 0;
-  }
-
-  document.querySelectorAll("[data-fmode]").forEach(b => {
-    b.classList.toggle("active", b.dataset.fmode === mode);
-  });
-  document.getElementById("focusPresets")?.classList.toggle("hidden", mode !== "timer");
-  document.getElementById("btnFocusLap")?.classList.toggle("hidden", mode !== "stopwatch");
-  document.getElementById("lapsList")?.classList.toggle("hidden", mode !== "stopwatch");
-  renderLaps();
-  updateFocusDisplay();
-}
-
-function setFocusMinutes(mins) {
-  stopFocusTick();
-  focusTotalSecs = mins * 60;
-  focusRemainingSecs = focusTotalSecs;
-  updateFocusDisplay();
-  if (typeof playTap === "function") playTap();
-}
-
-function toggleFocusRun() {
-  ensureAudioCtx();
-  if (focusRunning) {
-    stopFocusTick();
-  } else {
-    focusRunning = true;
-    const btn = document.getElementById("btnFocusStart");
-    if (btn) btn.textContent = "Pause";
-    syncMediaSessionBridge(document.getElementById("focusSlotTitle")?.textContent, true);
-    focusInterval = setInterval(tickFocus, 1000);
-  }
-  updateFocusDisplay();
-  updateMiniFocusPill();
-}
-
-function stopFocusTick() {
-  focusRunning = false;
-  clearInterval(focusInterval);
-  focusInterval = null;
-  const btn = document.getElementById("btnFocusStart");
-  if (btn) btn.textContent = "Start Focus";
-  if (!activeAudioId) syncMediaSessionBridge("Zen Focus Studio", false);
-}
-
-function tickFocus() {
-  focusSessionAccumSecs++;
-  if (focusSessionAccumSecs >= 60) {
-    focusSessionAccumSecs = 0;
-    state.focusMinsToday = (state.focusMinsToday || 0) + 1;
-    saveState();
-  }
-
-  if (focusMode === "stopwatch") {
-    focusElapsedSecs++;
-  } else {
-    focusRemainingSecs--;
-    if (focusRemainingSecs <= 0) {
-      playMilestoneChime();
-      window.ComebackBridge.haptic([120, 60, 120]);
-      if (focusMode === "pomodoro") {
-        focusPomoPhase = focusPomoPhase === "work" ? "break" : "work";
-        focusTotalSecs = focusPomoPhase === "work" ? 25 * 60 : 5 * 60;
-        focusRemainingSecs = focusTotalSecs;
-        showToast(focusPomoPhase === "work" ? "Break over — Back to Deep Work!" : "Pomodoro complete! 5-min break.");
-      } else {
-        stopFocusTick();
-        focusRemainingSecs = 0;
-        showToast("Focus session complete!");
-        if (focusActiveSlotId && typeof openPowModal === "function") {
-          setTimeout(() => openPowModal(focusActiveSlotId), 600);
-        }
+      osc.start(now);
+      harmonic.start(now);
+      osc.stop(now + dur + 0.02);
+      harmonic.stop(now + dur + 0.02);
+      activeAlarmOscs.push(osc, harmonic);
+      if (activeAlarmOscs.length > 24) {
+        activeAlarmOscs = activeAlarmOscs.slice(-12);
       }
+    };
+
+    triggerStep();
+    alarmInterval = setInterval(triggerStep, noteStepMs);
+  }
+
+  function playCompletionChime() {
+    const ctx = ensureAudioContext();
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((f, idx) => {
+      const now = ctx.currentTime + idx * 0.09;
+      const osc = ctx.createOscillator();
+      const env = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(f, now);
+      env.gain.setValueAtTime(0.001, now);
+      env.gain.exponentialRampToValueAtTime(0.28, now + 0.02);
+      env.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+      osc.connect(env);
+      env.connect(masterCompressor);
+      osc.start(now);
+      osc.stop(now + 0.48);
+    });
+  }
+
+  /* ========================================================================
+     LAYER 3: INDEXEDDB VAULT AUDIO PLAYBACK
+     ======================================================================== */
+  async function toggleVaultTrackPlayback(trackId, volPct) {
+    if (!vaultAudioEl) {
+      vaultAudioEl = new Audio();
+      vaultAudioEl.loop = true;
+    }
+
+    if (!vaultAudioEl.paused && vaultAudioEl.dataset.trackId === trackId) {
+      vaultAudioEl.pause();
+      return false;
+    }
+
+    if (!trackId) return false;
+
+    if (vaultAudioEl.dataset.trackId !== trackId) {
+      if (vaultObjectUrl) URL.revokeObjectURL(vaultObjectUrl);
+      const { url } = await global.ComebackStorage.getAudioTrackBlobUrl(trackId);
+      vaultObjectUrl = url;
+      vaultAudioEl.src = url;
+      vaultAudioEl.dataset.trackId = trackId;
+    }
+
+    vaultAudioEl.volume = Math.max(0, Math.min(1, Number(volPct || 60) / 100));
+    await vaultAudioEl.play();
+    return true;
+  }
+
+  function setVaultTrackVolume(volPct) {
+    if (vaultAudioEl) {
+      vaultAudioEl.volume = Math.max(0, Math.min(1, Number(volPct || 60) / 100));
     }
   }
-  updateFocusDisplay();
-  updateMiniFocusPill();
-  drawPiPFrame();
-}
 
-function resetFocusTimer() {
-  stopFocusTick();
-  focusDistractions = 0;
-  focusLaps = [];
-  if (focusMode === "stopwatch") {
-    focusElapsedSecs = 0;
-  } else if (focusMode === "pomodoro") {
-    focusPomoPhase = "work";
-    focusTotalSecs = 25 * 60;
-    focusRemainingSecs = focusTotalSecs;
-  } else {
-    focusRemainingSecs = focusTotalSecs;
-  }
-  renderLaps();
-  updatePurityUI();
-  updateFocusDisplay();
-  updateMiniFocusPill();
-}
-
-function recordStopwatchLap() {
-  if (focusMode !== "stopwatch") return;
-  focusLaps.unshift({ num: focusLaps.length + 1, time: formatMMSS(focusElapsedSecs) });
-  renderLaps();
-  playTap();
-}
-
-function renderLaps() {
-  const wrap = document.getElementById("lapsList");
-  if (!wrap) return;
-  wrap.innerHTML = focusLaps.map(l =>
-    `<div class="lap-item tnum"><span>Lap ${l.num}</span><b>${l.time}</b></div>`
-  ).join("");
-}
-
-function updateFocusDisplay() {
-  const disp = document.getElementById("focusDisplay");
-  const phase = document.getElementById("focusPhaseLbl");
-  const ring = document.getElementById("focusRingProg");
-  const txt = focusMode === "stopwatch" ? formatMMSS(focusElapsedSecs) : formatMMSS(focusRemainingSecs);
-  if (disp) disp.textContent = txt;
-
-  if (phase) {
-    if (!focusRunning) {
-      phase.textContent = focusMode === "stopwatch" ? "Stopwatch Ready" : "Ready to Lock In";
-    } else if (focusMode === "pomodoro") {
-      phase.textContent = focusPomoPhase === "work" ? "Pomodoro • Deep Work" : "Pomodoro • 5m Break";
-    } else if (focusMode === "stopwatch") {
-      phase.textContent = "Elapsed Focus Time";
-    } else {
-      phase.textContent = "Deep Work Active";
+  function killAllDsp() {
+    safeTeardownBinaural();
+    safeTeardownNoise();
+    stopAlarm();
+    if (vaultAudioEl && !vaultAudioEl.paused) {
+      vaultAudioEl.pause();
     }
   }
 
-  if (ring) {
-    const circ = 552.92;
-    let ratio = 1;
-    if (focusMode !== "stopwatch" && focusTotalSecs > 0) {
-      ratio = focusRemainingSecs / focusTotalSecs;
-    } else if (focusMode === "stopwatch") {
-      ratio = (focusElapsedSecs % 60) / 60;
-    }
-    ring.style.strokeDashoffset = (circ * (1 - Math.max(0, Math.min(1, ratio)))).toFixed(2);
-  }
-}
-
-function updateMiniFocusPill() {
-  const pill = document.getElementById("miniFocusPill");
-  const timeEl = document.getElementById("miniFocusTime");
-  const slotEl = document.getElementById("miniFocusSlot");
-  if (!pill) return;
-  const modalHidden = document.getElementById("focusModal")?.classList.contains("hidden");
-  const show = modalHidden && (focusRunning || !!activeAudioId);
-  pill.classList.toggle("hidden", !show);
-  if (timeEl) timeEl.textContent = focusMode === "stopwatch" ? formatMMSS(focusElapsedSecs) : formatMMSS(focusRemainingSecs);
-  if (slotEl) slotEl.textContent = document.getElementById("focusSlotTitle")?.textContent || "Focus";
-}
-
-function logFocusDistraction(manual = false) {
-  focusDistractions++;
-  updatePurityUI();
-  if (manual) {
-    playTap();
-    showToast("Distraction logged — Refocus now");
-  }
-}
-
-function updatePurityUI() {
-  const purity = Math.max(0, 100 - focusDistractions * 10);
-  const pEl = document.getElementById("focusPurityVal");
-  const dEl = document.getElementById("focusDistractions");
-  if (pEl) {
-    pEl.textContent = purity + "%";
-    pEl.className = purity >= 80 ? "c-em" : purity >= 50 ? "c-amb" : "c-red";
-  }
-  if (dEl) dEl.textContent = focusDistractions;
-}
-
-// Auto-detect tab switches while Focus Timer is actively running
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden && focusRunning && focusMode !== "stopwatch") {
-    logFocusDistraction(false);
-  }
-});
-
-/* Box Breathing 16s Pacer */
-function toggleBoxBreathing() {
-  const box = document.getElementById("breathBox");
-  const txt = document.getElementById("breathText");
-  breathActive = !breathActive;
-  if (box) box.classList.toggle("hidden", !breathActive);
-  clearInterval(breathInterval);
-  if (breathActive) {
-    const phases = ["Inhale — 4s", "Hold — 4s", "Exhale — 4s", "Hold — 4s"];
-    breathStep = 0;
-    if (txt) txt.textContent = phases[0];
-    breathInterval = setInterval(() => {
-      breathStep = (breathStep + 1) % 4;
-      if (txt) txt.textContent = phases[breathStep];
-    }, 4000);
-  }
-}
-
-/* Edge-to-Edge Fullscreen (9:16 Portrait & 16:9 Landscape Rotate) */
-function toggleFocusFullscreen() {
-  const shell = document.getElementById("focusShell");
-  const rotBtn = document.getElementById("btnFocusRotate");
-  if (!shell) return;
-  focusFullscreen = !focusFullscreen;
-  shell.classList.toggle("is-fullscreen", focusFullscreen);
-  if (rotBtn) rotBtn.classList.toggle("hidden", !focusFullscreen);
-
-  if (focusFullscreen) {
+  /* ========================================================================
+     WAKE LOCK & FLOATING PICTURE-IN-PICTURE (CANVAS -> VIDEO STREAM)
+     ======================================================================== */
+  async function requestWakeLock() {
     try {
-      if (shell.requestFullscreen) shell.requestFullscreen().catch(() => {});
-    } catch (e) {}
-  } else {
-    focusLandscape = false;
-    shell.classList.remove("force-landscape");
-    window.ComebackBridge.unlockOrientation();
-    try {
-      if (document.fullscreenElement && document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
+      if ("wakeLock" in navigator && !wakeLockSentinel) {
+        wakeLockSentinel = await navigator.wakeLock.request("screen");
+        wakeLockSentinel.addEventListener("release", () => { wakeLockSentinel = null; });
       }
-    } catch (e) {}
+    } catch (_) {}
   }
-}
 
-function toggleFocusLandscape() {
-  const shell = document.getElementById("focusShell");
-  if (!shell) return;
-  focusLandscape = !focusLandscape;
-  shell.classList.toggle("force-landscape", focusLandscape);
-  if (focusLandscape) {
-    window.ComebackBridge.lockOrientation("landscape");
-  } else {
-    window.ComebackBridge.lockOrientation("portrait");
+  function releaseWakeLock() {
+    if (wakeLockSentinel) {
+      wakeLockSentinel.release().catch(() => {});
+      wakeLockSentinel = null;
+    }
   }
-}
 
-/* Picture-in-Picture Floating Canvas Timer */
-function drawPiPFrame() {
-  if (!pipCanvas) return;
-  const ctx = pipCanvas.getContext("2d");
-  ctx.fillStyle = "#07080a";
-  ctx.fillRect(0, 0, pipCanvas.width, pipCanvas.height);
-  ctx.strokeStyle = "#22d3ee";
-  ctx.lineWidth = 4;
-  ctx.strokeRect(6, 6, pipCanvas.width - 12, pipCanvas.height - 12);
+  function renderPipFrame(timeStr, phaseStr, purityNum) {
+    const canvas = document.getElementById("pip-render-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#050608";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  ctx.fillStyle = "#939bb0";
-  ctx.font = "600 16px sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText(document.getElementById("focusSlotTitle")?.textContent || "Comeback OS", pipCanvas.width / 2, 46);
+    ctx.strokeStyle = "#00f5d4";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
 
-  ctx.fillStyle = "#f3f5f8";
-  ctx.font = "700 54px monospace";
-  const txt = focusMode === "stopwatch" ? formatMMSS(focusElapsedSecs) : formatMMSS(focusRemainingSecs);
-  ctx.fillText(txt, pipCanvas.width / 2, 118);
-}
+    ctx.fillStyle = "#00f5d4";
+    ctx.font = "bold 16px monospace";
+    ctx.fillText(`COMEBACK OS · ${phaseStr} · PURITY ${purityNum}%`, 26, 44);
 
-async function toggleFocusPiP() {
-  try {
+    ctx.fillStyle = "#f5f7fc";
+    ctx.font = "bold 76px monospace";
+    ctx.fillText(timeStr, 26, 138);
+
+    const slotLabel = getBoundSlotLabel();
+    ctx.fillStyle = "#98a2b8";
+    ctx.font = "16px sans-serif";
+    ctx.fillText(slotLabel.slice(0, 42), 26, 182);
+  }
+
+  async function togglePictureInPicture() {
+    const canvas = document.getElementById("pip-render-canvas");
+    const video = document.getElementById("pip-stream-video");
+    if (!canvas || !video || !document.pictureInPictureEnabled) {
+      throw new Error("Picture-in-Picture is not supported in this browser.");
+    }
+
     if (document.pictureInPictureElement) {
       await document.exitPictureInPicture();
-      return;
+      pipActive = false;
+      return false;
     }
-    if (!document.pictureInPictureEnabled) {
-      showToast("PiP unsupported — Mini Focus Pill active when minimized");
-      return;
+
+    renderPipFrame(formatClock(getDisplaySeconds()), timerState.pomoPhase, timerState.purity);
+    if (!video.srcObject) {
+      video.srcObject = canvas.captureStream(15);
     }
-    if (!pipCanvas) {
-      pipCanvas = document.createElement("canvas");
-      pipCanvas.width = 320;
-      pipCanvas.height = 170;
-    }
-    drawPiPFrame();
-    if (!pipVideo) {
-      pipVideo = document.createElement("video");
-      pipVideo.muted = true;
-      pipVideo.playsInline = true;
-      pipVideo.srcObject = pipCanvas.captureStream(2);
-    }
-    await pipVideo.play();
-    await pipVideo.requestPictureInPicture();
-  } catch (e) {
-    showToast("PiP unavailable here — use Fullscreen or Mini Pill");
+    await video.play();
+    await video.requestPictureInPicture();
+    pipActive = true;
+    return true;
   }
-}
 
-/* ==========================================================================
-   WEB AUDIO STUDIO (12 BINAURAL, 24 SYNTH, 5 NOISE, MY MUSIC)
-   ========================================================================== */
-function initAudioStudioUI() {
-  const fVol = document.getElementById("focusVolRange");
-  const fLbl = document.getElementById("focusVolVal");
-  if (fVol) fVol.value = state.focusVol || 85;
-  if (fLbl) fLbl.textContent = (state.focusVol || 85) + "%";
-
-  const aVol = document.getElementById("alarmVolRange");
-  const aLbl = document.getElementById("alarmVolVal");
-  if (aVol) aVol.value = state.alarmVol || 100;
-  if (aLbl) aLbl.textContent = (state.alarmVol || 100) + "%";
-
-  refreshMyMusicUI();
-  renderAudioTracks();
-}
-
-function setFocusVol(val) {
-  const num = Number(val) || 85;
-  state.focusVol = num;
-  const lbl = document.getElementById("focusVolVal");
-  if (lbl) lbl.textContent = num + "%";
-  if (focusGainNode && audioCtx) {
-    focusGainNode.gain.setTargetAtTime(num / 100, audioCtx.currentTime, 0.04);
+  /* ========================================================================
+     5 PRECISION FOCUS ENGINES (DRIFT-CORRECTED MONOTONIC CLOCK)
+     ======================================================================== */
+  function formatClock(totalSec) {
+    const s = Math.max(0, Math.floor(totalSec));
+    const hrs = Math.floor(s / 3600);
+    const mins = Math.floor((s % 3600) / 60);
+    const secs = s % 60;
+    if (hrs > 0) {
+      return `${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
   }
-  if (activeUserAudioEl) {
-    activeUserAudioEl.volume = Math.min(1, num / 100);
+
+  function getBoundSlotLabel() {
+    if (!timerState.boundSlotId) return "Free Deep Work Block";
+    const st = global.ComebackStorage.getState();
+    const mode = st.modes[st.activeModeId];
+    const slot = mode?.slots?.find((x) => x.id === timerState.boundSlotId);
+    return slot ? `${slot.start} · ${slot.title}` : "Bound Focus Slot";
   }
-  saveState();
-}
 
-function switchAudioTab(tab) {
-  activeAudioTab = tab;
-  document.querySelectorAll("[data-atab]").forEach(b => {
-    b.classList.toggle("active", b.dataset.atab === tab);
-  });
-  renderAudioTracks();
-}
+  function getDisplaySeconds() {
+    if (timerState.engine === "flowtime") {
+      return timerState.elapsedSeconds;
+    }
+    return Math.max(0, timerState.targetSeconds - timerState.elapsedSeconds);
+  }
 
-function renderAudioTracks() {
-  const grid = document.getElementById("audioTrackGrid");
-  if (!grid) return;
+  function setEngine(engineName, minsOverride) {
+    pauseTimer();
+    timerState.engine = engineName;
+    timerState.elapsedSeconds = 0;
+    timerState.pomoPhase = "WORK";
+    timerState.pomoRound = 1;
+    timerState.splits = [];
+    timerState.distractions = 0;
+    timerState.purity = 100;
 
-  if (activeAudioTab === "binaural") {
-    grid.innerHTML = BINAURAL.map(b => `
-      <button class="audio-track-btn ${activeAudioId === b.id ? "playing" : ""}" onclick="playBinaural('${b.id}')">
-        <strong>${b.n}</strong><span>${b.d}</span>
-      </button>
-    `).join("");
-  } else if (activeAudioTab === "music") {
-    grid.innerHTML = MUSIC_TRACKS.map(m => `
-      <button class="audio-track-btn ${activeAudioId === m.id ? "playing" : ""}" onclick="playSynthTrack('${m.id}')">
-        <strong>${m.n}</strong><span>${m.cat} • ${m.bpm} BPM</span>
-      </button>
-    `).join("");
-  } else if (activeAudioTab === "noise") {
-    grid.innerHTML = NOISE_TRACKS.map(n => `
-      <button class="audio-track-btn ${activeAudioId === n.id ? "playing" : ""}" onclick="playNoiseTrack('${n.id}')">
-        <strong>${n.n}</strong><span>${n.d}</span>
-      </button>
-    `).join("");
-  } else if (activeAudioTab === "mymusic") {
-    if (!cachedUserTracks.length) {
-      grid.innerHTML = `<div class="muted" style="grid-column:1/-1;">No uploaded tracks yet. Upload .mp3/.wav files in Vault → My Music.</div>`;
+    if (engineName === "pomodoro") {
+      timerState.targetSeconds = 25 * 60;
+    } else if (engineName === "flowtime") {
+      timerState.targetSeconds = 0;
+    } else if (engineName === "exam") {
+      timerState.targetSeconds = (minsOverride || 90) * 60;
+    } else if (engineName === "breathing") {
+      timerState.targetSeconds = 4 * 60;
     } else {
-      grid.innerHTML = cachedUserTracks.map(u => `
-        <button class="audio-track-btn ${activeAudioId === u.id ? "playing" : ""}" onclick="playUserTrack('${u.id}')">
-          <strong>${escapeHtml(u.name)}</strong><span>My Music Vault</span>
-        </button>
-      `).join("");
+      timerState.targetSeconds = (minsOverride || 25) * 60;
     }
+    syncStudioUi();
   }
-}
 
-function stopAllFocusAudio() {
-  activeAudioNodes.forEach(n => {
-    try { if (n.stop) n.stop(); } catch (e) {}
-    try { if (n.disconnect) n.disconnect(); } catch (e) {}
-  });
-  activeAudioNodes = [];
-  clearInterval(activeSynthInterval);
-  activeSynthInterval = null;
-  if (activeUserAudioEl) {
-    activeUserAudioEl.pause();
-    activeUserAudioEl = null;
+  function setDurationMinutes(mins) {
+    const clean = Math.max(1, Math.min(240, Number(mins || 25)));
+    pauseTimer();
+    timerState.elapsedSeconds = 0;
+    timerState.targetSeconds = clean * 60;
+    syncStudioUi();
   }
-  if (activeUserAudioUrl) {
-    URL.revokeObjectURL(activeUserAudioUrl);
-    activeUserAudioUrl = null;
+
+  function startTimer() {
+    if (timerState.running) return;
+    timerState.running = true;
+    timerState.paused = false;
+    timerState.lastTickPerf = performance.now();
+    requestWakeLock();
+
+    const loop = (now) => {
+      if (!timerState.running) return;
+      const deltaSec = (now - timerState.lastTickPerf) / 1000;
+      if (deltaSec >= 0.25) {
+        timerState.elapsedSeconds += deltaSec;
+        timerState.lastTickPerf = now;
+        handleTimerTick();
+      }
+      timerState.rafId = requestAnimationFrame(loop);
+    };
+    timerState.rafId = requestAnimationFrame(loop);
+    syncStudioUi();
   }
-  activeAudioId = null;
-  const lbl = document.getElementById("audioNowLbl");
-  if (lbl) lbl.textContent = "Audio Idle";
-  if (!focusRunning) syncMediaSessionBridge("Zen Focus Studio", false);
-  renderAudioTracks();
-    updateMiniFocusPill();
-}
 
-function playBinaural(id) {
-  if (activeAudioId === id) { stopAllFocusAudio(); return; }
-  stopAllFocusAudio();
-  const track = BINAURAL.find(b => b.id === id);
-  const ctx = ensureAudioCtx();
-  if (!track || !ctx) return;
-
-  const oscL = ctx.createOscillator();
-  const oscR = ctx.createOscillator();
-  const panL = ctx.createStereoPanner();
-  const panR = ctx.createStereoPanner();
-  const g = ctx.createGain();
-
-  oscL.type = "sine";
-  oscR.type = "sine";
-  oscL.frequency.setValueAtTime(track.base, ctx.currentTime);
-  oscR.frequency.setValueAtTime(track.base + track.f, ctx.currentTime);
-  panL.pan.setValueAtTime(-1, ctx.currentTime);
-  panR.pan.setValueAtTime(1, ctx.currentTime);
-  g.gain.setValueAtTime(0.18, ctx.currentTime);
-
-  oscL.connect(panL); panL.connect(g);
-  oscR.connect(panR); panR.connect(g);
-  g.connect(focusGainNode);
-  oscL.start(); oscR.start();
-
-  activeAudioNodes = [oscL, oscR, panL, panR, g];
-  activeAudioId = id;
-  document.getElementById("audioNowLbl").textContent = `Playing: ${track.n} (${track.d})`;
-  syncMediaSessionBridge(track.n, true);
-  renderAudioTracks();
-}
-
-function playSynthTrack(id) {
-  if (activeAudioId === id) { stopAllFocusAudio(); return; }
-  stopAllFocusAudio();
-  const track = MUSIC_TRACKS.find(m => m.id === id);
-  const ctx = ensureAudioCtx();
-  if (!track || !ctx) return;
-
-  let step = 0;
-  const stepMs = Math.round((60000 / track.bpm) * 0.5);
-  const playNote = () => {
-    const freq = track.notes[step % track.notes.length];
-    step++;
-    const osc = ctx.createOscillator();
-    const filt = ctx.createBiquadFilter();
-    const g = ctx.createGain();
-    osc.type = track.wave || "sine";
-    osc.frequency.setValueAtTime(freq, ctx.currentTime);
-    filt.type = "lowpass";
-    filt.frequency.setValueAtTime(track.lofi ? 950 : 1800, ctx.currentTime);
-    g.gain.setValueAtTime(0.001, ctx.currentTime);
-    g.gain.linearRampToValueAtTime(0.14, ctx.currentTime + 0.04);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + stepMs / 1000 * 1.4);
-    osc.connect(filt); filt.connect(g); g.connect(focusGainNode);
-    osc.start();
-    osc.stop(ctx.currentTime + stepMs / 1000 * 1.5);
-  };
-  playNote();
-  activeSynthInterval = setInterval(playNote, stepMs);
-  activeAudioId = id;
-  document.getElementById("audioNowLbl").textContent = `Playing: ${track.n} (${track.cat})`;
-  syncMediaSessionBridge(track.n, true);
-  renderAudioTracks();
-}
-
-function playNoiseTrack(id) {
-  if (activeAudioId === id) { stopAllFocusAudio(); return; }
-  stopAllFocusAudio();
-  const track = NOISE_TRACKS.find(n => n.id === id);
-  const ctx = ensureAudioCtx();
-  if (!track || !ctx) return;
-
-  const bufferSize = ctx.sampleRate * 2;
-  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-  const out = buffer.getChannelData(0);
-  let last = 0;
-  for (let i = 0; i < bufferSize; i++) {
-    const white = Math.random() * 2 - 1;
-    if (track.type === "brown" || track.type === "wind") {
-      out[i] = (last + 0.02 * white) / 1.02;
-      last = out[i];
-      out[i] *= 3.2;
-    } else if (track.type === "pink" || track.type === "rain") {
-      out[i] = (last + 0.08 * white) / 1.08;
-      last = out[i];
-      out[i] *= 1.8;
-    } else {
-      out[i] = white * 0.45;
+  function pauseTimer() {
+    timerState.running = false;
+    timerState.paused = timerState.elapsedSeconds > 0;
+    if (timerState.rafId) {
+      cancelAnimationFrame(timerState.rafId);
+      timerState.rafId = null;
     }
+    releaseWakeLock();
+    syncStudioUi();
   }
 
-  const src = ctx.createBufferSource();
-  src.buffer = buffer;
-  src.loop = true;
-  const filt = ctx.createBiquadFilter();
-  filt.type = "lowpass";
-  filt.frequency.setValueAtTime(track.type === "rain" ? 1200 : track.type === "wind" ? 550 : 2800, ctx.currentTime);
-  const g = ctx.createGain();
-  g.gain.setValueAtTime(0.24, ctx.currentTime);
-
-  src.connect(filt); filt.connect(g); g.connect(focusGainNode);
-  src.start();
-  activeAudioNodes = [src, filt, g];
-  activeAudioId = id;
-  document.getElementById("audioNowLbl").textContent = `Playing: ${track.n}`;
-  syncMediaSessionBridge(track.n, true);
-  renderAudioTracks();
-}
-
-async function playUserTrack(id) {
-  if (activeAudioId === id) { stopAllFocusAudio(); return; }
-  stopAllFocusAudio();
-  const rec = await idbGetAudio(id);
-  if (!rec || !rec.blob) { showToast("Audio file not found"); return; }
-
-  activeUserAudioUrl = URL.createObjectURL(rec.blob);
-  activeUserAudioEl = new Audio(activeUserAudioUrl);
-  activeUserAudioEl.loop = true;
-  activeUserAudioEl.volume = Math.min(1, (state.focusVol || 85) / 100);
-  activeUserAudioEl.play().catch(() => {});
-
-  activeAudioId = id;
-  document.getElementById("audioNowLbl").textContent = `Playing: ${rec.name}`;
-  syncMediaSessionBridge(rec.name, true);
-  renderAudioTracks();
-}
-
-/* ==========================================================================
-   MY MUSIC VAULT (INDEXEDDB UPLOAD & ALARM DROPDOWN SYNC)
-   ========================================================================== */
-async function handleMusicUpload(evt) {
-  const files = Array.from(evt.target.files || []);
-  if (!files.length) return;
-  let added = 0;
-  for (const f of files) {
-    try {
-      await idbSaveAudio(f);
-      added++;
-    } catch (err) {
-      showToast(err.message || "Audio upload failed");
-    }
-  }
-  evt.target.value = "";
-  await refreshMyMusicUI();
-  updateStorageQuotaUI();
-  if (added) showToast(`Saved ${added} track(s) permanently to IndexedDB`);
-}
-
-async function refreshMyMusicUI() {
-  cachedUserTracks = await idbGetAllAudio();
-  const list = document.getElementById("myMusicList");
-  if (list) {
-    if (!cachedUserTracks.length) {
-      list.innerHTML = `<div class="muted">No custom audio uploaded yet.</div>`;
-    } else {
-      list.innerHTML = cachedUserTracks.map(u => `
-        <div class="music-item">
-          <div><strong>${escapeHtml(u.name)}</strong> <span class="muted tnum">(${(u.size / (1024 * 1024)).toFixed(1)} MB)</span></div>
-          <div class="btn-row">
-            <button class="btn btn-xs" onclick="playUserTrack('${u.id}')">Play</button>
-            <button class="btn btn-xs btn-danger-soft" onclick="deleteUserTrack('${u.id}')">Delete</button>
-          </div>
-        </div>
-      `).join("");
-    }
+  function resetTimer() {
+    pauseTimer();
+    timerState.paused = false;
+    timerState.elapsedSeconds = 0;
+    timerState.splits = [];
+    timerState.distractions = 0;
+    timerState.purity = 100;
+    syncStudioUi();
   }
 
-  // Sync Alarm Ringtone Selector (20 Classical Motifs + My Music)
-  const sel = document.getElementById("alarmSoundSel");
-  if (sel) {
-    const motifOpts = ALARM_MOTIFS.map(a =>
-      `<option value="${a.id}" ${state.alarmSound === a.id ? "selected" : ""}>${escapeHtml(a.n)}</option>`
-    ).join("");
-    const userOpts = cachedUserTracks.map(u =>
-      `<option value="${u.id}" ${state.alarmSound === u.id ? "selected" : ""}>★ My Music: ${escapeHtml(u.name)}</option>`
-    ).join("");
-    sel.innerHTML = `<optgroup label="20 Classical Alarm Motifs">${motifOpts}</optgroup>` +
-      (userOpts ? `<optgroup label="My Music Vault">${userOpts}</optgroup>` : "");
-  }
-  if (activeAudioTab === "mymusic") renderAudioTracks();
-}
-
-async function deleteUserTrack(id) {
-  if (activeAudioId === id) stopAllFocusAudio();
-  await idbDeleteAudio(id);
-  if (state.alarmSound === id) {
-    state.alarmSound = "a01";
-    saveState();
-  }
-  await refreshMyMusicUI();
-  updateStorageQuotaUI();
-  showToast("Track deleted");
-}
-
-/* ==========================================================================
-   MASTER ALARM ENGINE (EXACT IST START/END + 250% BOOST + .ICS EXPORT)
-   ========================================================================== */
-function setAlarmSound(val) {
-  state.alarmSound = val;
-  saveState();
-}
-
-function setAlarmVol(val) {
-  const num = Number(val) || 100;
-  state.alarmVol = num;
-  const lbl = document.getElementById("alarmVolVal");
-  if (lbl) lbl.textContent = num + "%";
-  if (alarmGainNode && audioCtx) {
-    alarmGainNode.gain.setTargetAtTime(num / 100, audioCtx.currentTime, 0.04);
-  }
-  saveState();
-}
-
-async function playAlarmMotif(soundId) {
-  stopAlarmSound();
-  const ctx = ensureAudioCtx();
-  if (!ctx) return;
-
-  if (String(soundId).startsWith("u_")) {
-    const rec = await idbGetAudio(soundId);
-    if (rec && rec.blob) {
-      activeAlarmAudioUrl = URL.createObjectURL(rec.blob);
-      activeAlarmAudioEl = new Audio(activeAlarmAudioUrl);
-      activeAlarmAudioEl.loop = true;
-      activeAlarmAudioEl.volume = 1;
-      activeAlarmAudioEl.play().catch(() => {});
-      return;
-    }
-  }
-
-  const motif = ALARM_MOTIFS.find(m => m.id === soundId) || ALARM_MOTIFS[0];
-  let idx = 0;
-  const playStep = () => {
-    const freq = motif.notes[idx % motif.notes.length];
-    idx++;
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(freq, ctx.currentTime);
-    g.gain.setValueAtTime(0.001, ctx.currentTime);
-    g.gain.linearRampToValueAtTime(0.28, ctx.currentTime + 0.03);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + motif.tempo / 1000 * 1.1);
-    osc.connect(g);
-    g.connect(alarmGainNode);
-    osc.start();
-    osc.stop(ctx.currentTime + motif.tempo / 1000 * 1.15);
-    activeAlarmOscs.push(osc);
-  };
-  playStep();
-  activeAlarmInterval = setInterval(playStep, motif.tempo);
-}
-
-function testAlarmSound() {
-  playAlarmMotif(state.alarmSound || "a01");
-  showToast("Playing alarm ringtone...");
-}
-
-function stopAlarmSound() {
-  clearInterval(activeAlarmInterval);
-  activeAlarmInterval = null;
-  activeAlarmOscs.forEach(o => { try { o.stop(); } catch (e) {} });
-  activeAlarmOscs = [];
-  if (activeAlarmAudioEl) {
-    activeAlarmAudioEl.pause();
-    activeAlarmAudioEl = null;
-  }
-  if (activeAlarmAudioUrl) {
-    URL.revokeObjectURL(activeAlarmAudioUrl);
-    activeAlarmAudioUrl = null;
-  }
-}
-
-function dismissActiveAlarm() {
-  stopAlarmSound();
-  closeModal("alarmRingModal");
-}
-
-function checkScheduledAlarms(ist) {
-  if (!state.alarmsOn) return;
-  const nowM = ist.h * 60 + ist.min;
-  const mode = state.activeMode;
-  const list = SCHEDULES[mode];
-
-  for (const slot of list) {
-    if (state.slotBells[mode][slot.id] === false) continue;
-
-    // Exact Start Trigger
-    const startKey = `${ist.date}_${mode}_${slot.id}_start`;
-    if (nowM === slot.s && !state.firedAlarms[startKey]) {
-      state.firedAlarms[startKey] = true;
-      saveState();
-      triggerSessionAlarm(slot, "Session Starting");
-      return;
+  function handleTimerTick() {
+    if (timerState.engine === "breathing") {
+      updateBreathingMandala();
     }
 
-    // Exact End Trigger (for non-single range slots)
-    if (!slot.single) {
-      const endKey = `${ist.date}_${mode}_${slot.id}_end`;
-      if (nowM === slot.e && !state.firedAlarms[endKey]) {
-        state.firedAlarms[endKey] = true;
-        saveState();
-        triggerSessionAlarm(slot, "Session Ending");
+    if (timerState.engine !== "flowtime" && timerState.elapsedSeconds >= timerState.targetSeconds) {
+      if (timerState.engine === "pomodoro") {
+        handlePomodoroTransition();
+      } else {
+        completeAndLogSession();
         return;
       }
     }
+
+    const timeStr = formatClock(getDisplaySeconds());
+    if (pipActive) {
+      renderPipFrame(timeStr, timerState.pomoPhase, timerState.purity);
+    }
+    syncClockDomOnly();
   }
-}
 
-function triggerSessionAlarm(slot, label) {
-  const typeEl = document.getElementById("alarmRingType");
-  const slotEl = document.getElementById("alarmRingSlot");
-  const timeEl = document.getElementById("alarmRingTime");
-  if (typeEl) typeEl.textContent = label;
-  if (slotEl) slotEl.textContent = slot.n;
-  if (timeEl) timeEl.textContent = `${slot.t} IST`;
-  openModal("alarmRingModal");
-  playAlarmMotif(state.alarmSound || "a01");
-  window.ComebackBridge.haptic([200, 100, 200, 100, 200]);
-}
+  function handlePomodoroTransition() {
+    playCompletionChime();
+    if (timerState.pomoPhase === "WORK") {
+      recordFocusMinutes(Math.round(timerState.targetSeconds / 60));
+      // Duck audio slightly during break
+      if (masterOutGain && audioCtx) {
+        masterOutGain.gain.setTargetAtTime(0.35, audioCtx.currentTime, 0.2);
+      }
+      const isLong = timerState.pomoRound % 4 === 0;
+      timerState.pomoPhase = isLong ? "LONG BREAK" : "SHORT BREAK";
+      timerState.targetSeconds = (isLong ? 15 : 5) * 60;
+      timerState.elapsedSeconds = 0;
+      if (global.ComebackApp) {
+        global.ComebackApp.showToast(`Pomodoro Round ${timerState.pomoRound} logged! Starting ${timerState.pomoPhase}.`);
+      }
+    } else {
+      if (masterOutGain && audioCtx) {
+        masterOutGain.gain.setTargetAtTime(0.9, audioCtx.currentTime, 0.2);
+      }
+      timerState.pomoRound += 1;
+      timerState.pomoPhase = "WORK";
+      timerState.targetSeconds = 25 * 60;
+      timerState.elapsedSeconds = 0;
+    }
+    syncStudioUi();
+  }
 
-function exportScheduleICS() {
-  const mode = state.activeMode;
-  const list = SCHEDULES[mode];
-  const ist = getISTParts();
-  const ymd = `${ist.y}${String(ist.m).padStart(2, "0")}${String(ist.day).padStart(2, "0")}`;
+  function recordFocusMinutes(mins) {
+    const cleanMins = Math.max(1, Math.round(mins));
+    const S = global.ComebackStorage;
+    const st = S.getState();
+    const todayKey = S.getLogicalDateKey();
+    const day = S.ensureDayRecord(todayKey);
 
-  const fmtIcsTime = (mins) => {
-    const h = String(Math.floor(mins / 60)).padStart(2, "0");
-    const m = String(mins % 60).padStart(2, "0");
-    return `${ymd}T${h}${m}00`;
-  };
+    day.focusMins = Number(day.focusMins || 0) + cleanMins;
+    st.stats.totalFocusMins = Number(st.stats.totalFocusMins || 0) + cleanMins;
+    S.addXp(cleanMins);
+    S.saveState();
+  }
 
-  let lines = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//Comeback OS v4.5//Hostel Discipline//EN",
-    "CALSCALE:GREGORIAN"
-  ];
+  function completeAndLogSession() {
+    const focusedMins = Math.max(1, Math.round(timerState.elapsedSeconds / 60));
+    pauseTimer();
+    playCompletionChime();
+    recordFocusMinutes(focusedMins);
 
-  list.forEach(s => {
-    const dtStart = fmtIcsTime(s.s);
-    const dtEnd = fmtIcsTime(s.single ? s.s + 5 : s.e);
-    lines.push(
-      "BEGIN:VEVENT",
-      `UID:comeback-${ymd}-${mode}-${s.id}@comeback.os`,
-      `DTSTART;TZID=Asia/Kolkata:${dtStart}`,
-      `DTEND;TZID=Asia/Kolkata:${dtEnd}`,
-      `SUMMARY:Comeback OS — ${s.n}`,
-      `DESCRIPTION:${s.c} (${s.t} IST)`,
-      "BEGIN:VALARM",
-      "TRIGGER:PT0M",
-      "ACTION:DISPLAY",
-      `DESCRIPTION:${s.n} starting now`,
-      "END:VALARM",
-      "END:VEVENT"
-    );
+    let extraMsg = "";
+    if (timerState.engine === "flowtime") {
+      const earnedBreak = Math.max(3, Math.round(focusedMins / 5));
+      extraMsg = ` Earned Flowtime break: ${earnedBreak} mins.`;
+    }
+
+    timerState.elapsedSeconds = 0;
+    timerState.paused = false;
+    syncStudioUi();
+
+    if (global.ComebackApp) {
+      global.ComebackApp.showToast(`Logged ${focusedMins}m Deep Focus (+${focusedMins} XP, Purity ${timerState.purity}%).${extraMsg}`);
+      global.ComebackApp.refreshAll();
+    }
+  }
+
+  function recordLapSplit() {
+    const stamp = formatClock(timerState.elapsedSeconds);
+    timerState.splits.push(`Section #${timerState.splits.length + 1} @ ${stamp}`);
+    const listEl = document.getElementById("exam-splits-list");
+    if (listEl) {
+      listEl.classList.remove("hidden");
+      listEl.innerHTML = timerState.splits.map((s) => `<li class="parked-item"><span>${s}</span></li>`).join("");
+    }
+  }
+
+  function logDistractionPenalty() {
+    timerState.distractions += 1;
+    timerState.purity = Math.max(20, timerState.purity - 8);
+    syncStudioUi();
+  }
+
+  function updateBreathingMandala() {
+    const ring = document.getElementById("mandala-ring");
+    const phaseLbl = document.getElementById("mandala-phase-lbl");
+    const secLbl = document.getElementById("mandala-sec-lbl");
+    const cycleLbl = document.getElementById("mandala-cycle-lbl");
+    if (!ring || !phaseLbl || !secLbl) return;
+
+    const is478 = timerState.breathPattern === "478";
+    const cycleLen = is478 ? 19 : 16;
+    const t = timerState.elapsedSeconds % cycleLen;
+    const cycleNum = Math.floor(timerState.elapsedSeconds / cycleLen) + 1;
+
+    ring.classList.remove("inhale", "hold", "exhale");
+    if (t < 4) {
+      ring.classList.add("inhale");
+      phaseLbl.textContent = "INHALE";
+      secLbl.textContent = `${Math.ceil(4 - t)}s`;
+    } else if (t < (is478 ? 11 : 8)) {
+      ring.classList.add("hold");
+      phaseLbl.textContent = "HOLD";
+      secLbl.textContent = `${Math.ceil((is478 ? 11 : 8) - t)}s`;
+    } else if (t < (is478 ? 19 : 12)) {
+      ring.classList.add("exhale");
+      phaseLbl.textContent = "EXHALE";
+      secLbl.textContent = `${Math.ceil((is478 ? 19 : 12) - t)}s`;
+    } else {
+      phaseLbl.textContent = "STILLNESS";
+      secLbl.textContent = `${Math.ceil(16 - t)}s`;
+    }
+    if (cycleLbl) {
+      cycleLbl.textContent = `Cycle ${cycleNum} · ${is478 ? "4-7-8 Nervous Reset" : "4-4-4-4 Box Protocol"}`;
+    }
+  }
+
+  /* ========================================================================
+     10-SECOND URGE BREAKER PROTOCOL
+     ======================================================================== */
+  function launchUrgeBreaker() {
+    const modal = document.getElementById("urge-breaker-modal");
+    const numEl = document.getElementById("urge-timer-num");
+    const statusEl = document.getElementById("urge-status-lbl");
+    const claimBtn = document.getElementById("claim-urge-victory-btn");
+    if (!modal || !numEl || !claimBtn) return;
+
+    if (urgeTimerId) clearInterval(urgeTimerId);
+    let remaining = 10;
+    numEl.textContent = "10";
+    statusEl.textContent = "Breathe out slowly. Do not touch the impulse.";
+    claimBtn.disabled = true;
+    claimBtn.textContent = "Hold 10s to Defeat Urge...";
+    modal.classList.remove("hidden");
+
+    urgeTimerId = setInterval(() => {
+      remaining -= 1;
+      numEl.textContent = String(Math.max(0, remaining));
+      if (remaining <= 0) {
+        clearInterval(urgeTimerId);
+        urgeTimerId = null;
+        statusEl.textContent = "Impulse wave broken. Claim your victory.";
+        claimBtn.disabled = false;
+        claimBtn.textContent = "Urge Defeated (+20 XP)";
+        playCompletionChime();
+      }
+    }, 1000);
+  }
+
+  function claimUrgeVictory() {
+    const S = global.ComebackStorage;
+    const st = S.getState();
+    const todayKey = S.getLogicalDateKey();
+    const day = S.ensureDayRecord(todayKey);
+
+    day.urgesResisted = Number(day.urgesResisted || 0) + 1;
+    st.stats.urgesResisted = Number(st.stats.urgesResisted || 0) + 1;
+    S.addXp(20);
+    S.saveState();
+
+    document.getElementById("urge-breaker-modal")?.classList.add("hidden");
+    syncStudioUi();
+    if (global.ComebackApp) {
+      global.ComebackApp.showToast("Urge defeated! Neural discipline +20 XP.");
+      global.ComebackApp.refreshAll();
+    }
+  }
+
+  /* ========================================================================
+     STUDIO DOM SYNCHRONIZATION
+     ======================================================================== */
+  function syncClockDomOnly() {
+    const timeStr = formatClock(getDisplaySeconds());
+    const clockEl = document.getElementById("chrono-time-display");
+    const ringEl = document.getElementById("chrono-progress-ring");
+    const dockTime = document.getElementById("mzd-time-lbl");
+
+    if (clockEl) clockEl.textContent = timeStr;
+    if (dockTime) dockTime.textContent = timeStr;
+
+    if (ringEl) {
+      const circumference = 666.02;
+      if (timerState.engine === "flowtime" || timerState.targetSeconds <= 0) {
+        ringEl.style.strokeDashoffset = "0";
+      } else {
+        const ratio = Math.min(1, timerState.elapsedSeconds / timerState.targetSeconds);
+        ringEl.style.strokeDashoffset = String(circumference * ratio);
+      }
+    }
+  }
+
+  function syncStudioUi() {
+    syncClockDomOnly();
+    const startBtn = document.getElementById("studio-start-btn");
+    const phaseBadge = document.getElementById("chrono-phase-badge");
+    const subInfo = document.getElementById("chrono-sub-info");
+    const purityBadge = document.getElementById("studio-purity-badge");
+    const distCount = document.getElementById("studio-distraction-count");
+    const urgeCount = document.getElementById("studio-urge-count");
+    const lapBtn = document.getElementById("studio-lap-btn");
+    const dialWrap = document.getElementById("chrono-dial-wrap");
+    const mandalaWrap = document.getElementById("breathing-mandala-wrap");
+    const dock = document.getElementById("mini-zen-dock");
+    const dockToggle = document.getElementById("mzd-toggle-btn");
+    const dockSlot = document.getElementById("mzd-slot-lbl");
+
+    if (startBtn) {
+      startBtn.textContent = timerState.running ? "Pause Focus" : (timerState.paused ? "Resume Focus" : "Engage Focus");
+    }
+    if (phaseBadge) {
+      phaseBadge.textContent = timerState.running ? timerState.pomoPhase : (timerState.paused ? "PAUSED" : "READY");
+    }
+    if (subInfo) {
+      const estMins = timerState.engine === "flowtime"
+        ? Math.max(1, Math.round(timerState.elapsedSeconds / 60))
+        : Math.round(timerState.targetSeconds / 60);
+      subInfo.textContent = timerState.engine === "pomodoro"
+        ? `ROUND ${timerState.pomoRound} · +${estMins} XP`
+        : `${timerState.engine.toUpperCase()} · +${estMins} XP`;
+    }
+    if (purityBadge) purityBadge.textContent = `PURITY ${timerState.purity}%`;
+    if (distCount) distCount.textContent = String(timerState.distractions);
+
+    const st = global.ComebackStorage.getState();
+    if (urgeCount) urgeCount.textContent = String(st.stats.urgesResisted || 0);
+
+    if (lapBtn) {
+      lapBtn.classList.toggle("hidden", timerState.engine !== "exam");
+    }
+    if (dialWrap && mandalaWrap) {
+      const isBreath = timerState.engine === "breathing";
+      dialWrap.classList.toggle("hidden", isBreath);
+      mandalaWrap.classList.toggle("hidden", !isBreath);
+    }
+
+    if (dock) {
+      const homeActive = document.getElementById("view-home")?.classList.contains("active");
+      dock.classList.toggle("hidden", !timerState.running || homeActive);
+      if (dockToggle) dockToggle.textContent = timerState.running ? "Pause" : "Resume";
+      if (dockSlot) dockSlot.textContent = getBoundSlotLabel();
+    }
+  }
+
+  /* Visibility Tab-Switch Guard */
+  document.addEventListener("visibilitychange", () => {
+    const guardChk = document.getElementById("studio-tab-guard-chk");
+    if (document.hidden && timerState.running && guardChk && guardChk.checked && timerState.engine !== "breathing") {
+      logDistractionPenalty();
+    }
   });
 
-  lines.push("END:VCALENDAR");
-  const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `comeback_${mode}_alarms_${ist.date}.ics`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1500);
-  showToast("Exported .ics native Android calendar alarms");
-}
+  global.ComebackStudio = {
+    getTimerState: () => timerState,
+    setEngine,
+    setDurationMinutes,
+    startTimer,
+    pauseTimer,
+    resetTimer,
+    completeAndLogSession,
+    recordLapSplit,
+    logDistractionPenalty,
+    setBinauralLayer,
+    updateBinauralVolume,
+    setAcousticNoiseLayer,
+    updateNoiseVolume,
+    toggleVaultTrackPlayback,
+    setVaultTrackVolume,
+    killAllDsp,
+    playMotifAlarm,
+    stopAlarm,
+    playCompletionChime,
+    togglePictureInPicture,
+    launchUrgeBreaker,
+    claimUrgeVictory,
+    syncStudioUi
+  };
+})(window);
