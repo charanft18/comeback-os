@@ -1,20 +1,48 @@
 {
-  "name": "Comeback OS v4.5 — Luxury Discipline System",
+  "name": "Comeback OS v5.0 — Global Titanium",
   "short_name": "Comeback OS",
-  "description": "Flagship Personal Discipline, Focus Studio & B.Tech CSE Mastery System",
+  "description": "Luxury Dual-Mode Personal Execution, Telemetry & Deep Focus Operating System.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "any",
-  "background_color": "#07080A",
-  "theme_color": "#07080A",
-  "categories": ["productivity", "education", "lifestyle"],
+  "orientation": "portrait-primary",
+  "background_color": "#050608",
+  "theme_color": "#050608",
+  "categories": ["productivity", "education", "utilities"],
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%236366F1'/%3E%3Cstop offset='100%25' stop-color='%2322D3EE'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='%2307080A'/%3E%3Ccircle cx='256' cy='256' r='164' fill='none' stroke='rgba(255,255,255,0.1)' stroke-width='26'/%3E%3Ccircle cx='256' cy='256' r='164' fill='none' stroke='url(%23g)' stroke-width='26' stroke-linecap='round' stroke-dasharray='772 260' transform='rotate(-90 256 256)'/%3E%3Cpath d='M202 258l36 36 74-78' fill='none' stroke='%23F3F5F8' stroke-width='28' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
-      "sizes": "192x192 512x512",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2300f5d4'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='42' fill='%23050608'/%3E%3Ccircle cx='96' cy='96' r='68' fill='none' stroke='url(%23g)' stroke-width='8'/%3E%3Cpolygon points='106 36 54 106 94 106 86 156 138 86 98 86 106 36' fill='url(%23g)'/%3E%3C/svg%3E",
+      "sizes": "192x192",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2300f5d4'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' fill='%23050608'/%3E%3Ccircle cx='256' cy='256' r='165' fill='none' stroke='url(%23g)' stroke-width='18'/%3E%3Cpolygon points='280 106 152 280 250 280 232 406 360 232 262 232 280 106' fill='url(%23g)'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Launch Focus Studio",
+      "short_name": "Focus 25m",
+      "url": "./index.html?action=focus"
+    },
+    {
+      "name": "Log Today's Mission",
+      "short_name": "Mission",
+      "url": "./index.html?action=mission"
+    },
+    {
+      "name": "10s Urge Breaker",
+      "short_name": "Urge Shield",
+      "url": "./index.html?action=urge"
+    },
+    {
+      "name": "SM-2 Recall Arena",
+      "short_name": "SM-2 Recall",
+      "url": "./index.html?action=sm2"
     }
   ]
 }
