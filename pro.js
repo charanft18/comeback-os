@@ -1,11 +1,17 @@
 /* ==========================================================================
    COMEBACK OS v5.0 GLOBAL TITANIUM — pro.js
-   5 Interactive SVG Telemetry Charts (365d Heatmap + Date Inspector, 5-Axis
-   Radar Polygon, 30d Momentum Sparkline, Category Execution Bars & Tag Impact
-   Correlations), Upgraded SM-2 Spaced Repetition Arena, Distraction-Free
-   YouTube Study Theatre, Live Open Library & Dev.to Aggregator, and 4 High-Res
-   1080x1350 Luxury Canvas PNG Receipt & Share Templates
+   Complete Telemetry, Knowledge & High-Res Canvas Export Engine:
+   1. 365-Day Multi-Metric SVG Consistency Heatmap + Interactive Date Inspector
+   2. 5-Axis Multi-Dimensional Operator Radar SVG (14-Day Vector)
+   3. 30-Day Execution Momentum Area Sparkline SVG (75% Streak Benchmark)
+   4. Category Execution Bars & Behavioral Tag Score Impact Deltas
+   5. SM-2 Spaced Repetition Active Recall Arena (Keyboard Space / 1-4 Ready)
+   6. Distraction-Free YouTube Study Theatre (Nocookie Embed + Playlist Parser)
+   7. Live Open Library E-Books & Dev.to Engineering Feed + Offline Vault
+   8. High-Res 1080x1350 Luxury PNG Telemetry Studio (Receipt, Heatmap, Radar,
+      Transparent Sticker) + Privacy Shield + Native Web Share + .ICS Export
    ========================================================================== */
+
 (function (global) {
   "use strict";
 
@@ -24,25 +30,31 @@
   }
 
   /* ========================================================================
-     1. 365-DAY MULTI-MODE CONSISTENCY HEATMAP SVG
+     1. 365-DAY MULTI-METRIC CONSISTENCY HEATMAP SVG + DATE INSPECTOR
      ======================================================================== */
   function renderHeatmapSvg(metric) {
     const svg = document.getElementById("telemetry-heatmap-svg");
     if (!svg) return;
+
     const S = global.ComebackStorage;
-    const todayKey = S.getLogicalDateKey();
+    const st = S.getState();
+    const todayKey = S.getLogicalDayKey();
+    const phoneCap = Math.max(15, Number(st.settings.phoneCapMins) || 180);
+    const selectedMetric =
+      metric || document.getElementById("heatmap-metric-select")?.value || "score";
+
     const cellSize = 11;
     const gap = 3;
     const step = cellSize + gap;
 
-    // Build 365 days ending today
     const days = [];
     for (let i = 364; i >= 0; i--) {
       const d = new Date(todayKey + "T12:00:00Z");
       d.setUTCDate(d.getUTCDate() - i);
       const dk = d.toISOString().slice(0, 10);
-      const t = S.computeDayTelemetry(dk);
-      days.push({ dk, dow: d.getUTCDay(), t });
+      const day = st.days[dk] || null;
+      const sc = S.computeDayScore(dk);
+      days.push({ dk, dow: d.getUTCDay(), day, sc });
     }
 
     const firstDow = days[0].dow;
@@ -52,21 +64,34 @@
       const offsetIdx = idx + firstDow;
       const col = Math.floor(offsetIdx / 7);
       const row = offsetIdx % 7;
-      const x = col * step + 2;
-      const y = row * step + 6;
+      const x = col * step + 4;
+      const y = row * step + 8;
 
       let intensity = 0;
-      const { t } = item;
-      if (metric === "focus") {
-        intensity = t.focusMins >= 180 ? 4 : t.focusMins >= 120 ? 3 : t.focusMins >= 60 ? 2 : t.focusMins > 0 ? 1 : 0;
-      } else if (metric === "phone") {
-        if (t.completedCount > 0 || t.phoneMins > 0) {
-          intensity = t.phoneMins <= t.phoneCap * 0.5 ? 4 : t.phoneMins <= t.phoneCap ? 3 : t.phoneMins <= t.phoneCap * 1.25 ? 2 : 1;
+      const { day, sc } = item;
+      const focusMins = day ? Number(day.focusMins) || 0 : 0;
+      const phoneMins = day ? Number(day.phoneMins) || 0 : 0;
+      const urges = day ? Number(day.urgesDefeated) || 0 : 0;
+
+      if (selectedMetric === "focus") {
+        intensity =
+          focusMins >= 180 ? 4 : focusMins >= 120 ? 3 : focusMins >= 60 ? 2 : focusMins > 0 ? 1 : 0;
+      } else if (selectedMetric === "phone") {
+        if (day && (sc.completedCount > 0 || focusMins > 0 || phoneMins > 0)) {
+          intensity =
+            phoneMins <= phoneCap * 0.5
+              ? 4
+              : phoneMins <= phoneCap
+              ? 3
+              : phoneMins <= phoneCap * 1.25
+              ? 2
+              : 1;
         }
-      } else if (metric === "urges") {
-        intensity = t.urgesResisted >= 4 ? 4 : t.urgesResisted >= 3 ? 3 : t.urgesResisted >= 2 ? 2 : t.urgesResisted >= 1 ? 1 : 0;
+      } else if (selectedMetric === "urges") {
+        intensity = urges >= 4 ? 4 : urges >= 3 ? 3 : urges >= 2 ? 2 : urges >= 1 ? 1 : 0;
       } else {
-        intensity = t.scorePct >= 90 ? 4 : t.scorePct >= 75 ? 3 : t.scorePct >= 45 ? 2 : t.scorePct > 0 ? 1 : 0;
+        intensity =
+          sc.pct >= 90 ? 4 : sc.pct >= 75 ? 3 : sc.pct >= 45 ? 2 : sc.pct > 0 ? 1 : 0;
       }
 
       const fills = [
@@ -77,7 +102,7 @@
         "#00f5d4"
       ];
 
-      rects += `<rect class="hm-rect" data-date="${item.dk}" x="${x}" y="${y}" width="${cellSize}" height="${cellSize}" rx="2.5" fill="${fills[intensity]}"><title>${item.dk}: Score ${t.scorePct}% · Focus ${t.focusMins}m · Phone ${t.phoneMins}m</title></rect>`;
+      rects += `<rect class="hm-rect" data-date="${item.dk}" x="${x}" y="${y}" width="${cellSize}" height="${cellSize}" rx="2.5" fill="${fills[intensity]}"><title>${item.dk}: Score ${sc.pct}% (${sc.finalPts} pts) · Focus ${focusMins}m · Phone ${phoneMins}m</title></rect>`;
     });
 
     svg.innerHTML = rects;
@@ -94,54 +119,74 @@
 
     const S = global.ComebackStorage;
     const st = S.getState();
-    const t = S.computeDayTelemetry(dateKey);
+    const sc = S.computeDayScore(dateKey);
     const day = st.days[dateKey] || {};
+    const phoneCap = Number(st.settings.phoneCapMins) || 180;
+    const phoneMins = Number(day.phoneMins) || 0;
+    const thermal =
+      phoneMins > phoneCap ? "OVERHEAT PENALTY" : phoneMins > phoneCap * 0.75 ? "WARM" : "COOL";
+
+    const slotsLabel = sc.hasSchedule
+      ? `${sc.completedCount}/${sc.totalSessions} (${sc.finalPts} pts)`
+      : "Unscheduled";
 
     body.innerHTML = `
       <div class="telemetry-kpis">
-        <div class="kpi-box"><span class="kpi-num mono-num">${t.scorePct}%</span><span class="kpi-lbl">Score</span></div>
-        <div class="kpi-box"><span class="kpi-num mono-num">${t.completedCount}/${t.totalSlots}</span><span class="kpi-lbl">Slots</span></div>
-        <div class="kpi-box"><span class="kpi-num mono-num">${t.focusMins}m</span><span class="kpi-lbl">Focus</span></div>
-        <div class="kpi-box"><span class="kpi-num mono-num">${t.phoneMins}m</span><span class="kpi-lbl">Phone</span></div>
+        <div class="kpi-box"><span class="kpi-num mono-num">${sc.pct}%</span><span class="kpi-lbl">Score</span></div>
+        <div class="kpi-box"><span class="kpi-num mono-num">${slotsLabel}</span><span class="kpi-lbl">Routine</span></div>
+        <div class="kpi-box"><span class="kpi-num mono-num">${day.focusMins || 0}m</span><span class="kpi-lbl">Focus</span></div>
+        <div class="kpi-box"><span class="kpi-num mono-num">${phoneMins}m</span><span class="kpi-lbl">Phone</span></div>
       </div>
-      <div class="phone-cap-card">
-        <span class="eyebrow-tag">DATE: ${escapeHtml(dateKey)} · ${escapeHtml(t.thermalState)}</span>
-        <p class="slot-title-txt">Debrief Note</p>
+      <div class="phone-cap-card mt-12">
+        <span class="eyebrow-tag">DATE: ${escapeHtml(dateKey)} · ${escapeHtml(sc.scheduleName)} · ${thermal}</span>
+        <p class="slot-title-txt mt-10">Operator Debrief Note</p>
         <p class="block-sub">${escapeHtml(day.note || "No debrief note recorded for this date.")}</p>
-        <p class="block-sub mt-10">Tags: ${escapeHtml((day.tags || []).join(" ") || "None")}</p>
+        <p class="block-sub mt-10">Tags: ${escapeHtml((day.tags || []).join(" ") || "None")} · Proof-of-Work: ${(day.pow || []).length}</p>
       </div>
     `;
     modal.classList.remove("hidden");
   }
 
   /* ========================================================================
-     2. 5-AXIS PERFORMANCE RADAR POLYGON SVG
+     2. 5-AXIS MULTI-DIMENSIONAL OPERATOR RADAR POLYGON SVG
      ======================================================================== */
   function computeRadarAxes() {
     const S = global.ComebackStorage;
     const st = S.getState();
-    const c = S.computeConsistencyMetrics();
-    const todayKey = S.getLogicalDateKey();
+    const streaks = S.recalculateStreaksAndShields();
+    const todayKey = S.getLogicalDayKey();
 
-    let totalSlots = 0;
+    let totalScheduledSlots = 0;
     let onTimeSlots = 0;
     let totalFocus14d = 0;
+    let powCount14d = 0;
 
     for (let i = 0; i < 14; i++) {
       const d = new Date(todayKey + "T12:00:00Z");
       d.setUTCDate(d.getUTCDate() - i);
       const dk = d.toISOString().slice(0, 10);
-      const t = S.computeDayTelemetry(dk);
-      totalSlots += t.completedCount;
-      onTimeSlots += t.onTimeCount;
-      totalFocus14d += t.focusMins;
+      const day = st.days[dk];
+      const sc = S.computeDayScore(dk);
+
+      totalScheduledSlots += sc.completedCount;
+      onTimeSlots += sc.slotBreakdown.filter((s) => s.status === "ontime").length;
+      if (day) {
+        totalFocus14d += Number(day.focusMins) || 0;
+        powCount14d += Array.isArray(day.pow) ? day.pow.length : 0;
+      }
     }
 
-    const consistency = Math.min(100, c.integrity30d);
-    const punctuality = totalSlots > 0 ? Math.min(100, Math.round((onTimeSlots / totalSlots) * 100)) : 20;
-    const deepFocus = Math.min(100, Math.round((totalFocus14d / (14 * 120)) * 100));
-    const recovery = Math.min(100, 35 + (st.stats.salvageWins || 0) * 12 + c.cryoShields * 10);
-    const recall = Math.min(100, 25 + (st.stats.sm2Reviews || 0) * 2);
+    const consistency = Math.min(100, Math.max(12, streaks.integrity30));
+    const punctuality =
+      totalScheduledSlots > 0
+        ? Math.min(100, Math.round((onTimeSlots / totalScheduledSlots) * 100))
+        : 20;
+    const deepFocus = Math.min(100, Math.max(12, Math.round((totalFocus14d / (14 * 120)) * 100)));
+    const recovery = Math.min(
+      100,
+      30 + (st.totalUrgesDefeated || 0) * 6 + (streaks.cryoShields || 0) * 12
+    );
+    const recall = Math.min(100, 20 + (st.totalSm2Reviews || 0) * 2 + powCount14d * 5);
 
     return [
       { label: "Consistency", val: consistency },
@@ -155,10 +200,11 @@
   function renderRadarSvg() {
     const svg = document.getElementById("telemetry-radar-svg");
     if (!svg) return;
+
     const axes = computeRadarAxes();
     const cx = 140;
     const cy = 132;
-    const maxR = 84;
+    const maxR = 82;
     const n = axes.length;
 
     const pt = (idx, radius) => {
@@ -178,12 +224,12 @@
 
     axes.forEach((ax, i) => {
       const [ox, oy] = pt(i, maxR);
-      spokesHtml += `<line x1="${cx}" y1="${cy}" x2="${ox}" y2="${oy}" stroke="rgba(255,255,255,0.12)" stroke-width="1" />`;
+      spokesHtml += `<line x1="${cx}" y1="${cy}" x2="${ox.toFixed(1)}" y2="${oy.toFixed(1)}" stroke="rgba(255,255,255,0.12)" stroke-width="1" />`;
 
       const [lx, ly] = pt(i, maxR + 22);
-      labelsHtml += `<text x="${lx}" y="${ly}" fill="#98a2b8" font-size="10" font-weight="700" text-anchor="middle" dominant-baseline="middle">${ax.label} (${ax.val}%)</text>`;
+      labelsHtml += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="#98a2b8" font-size="9.5" font-weight="700" text-anchor="middle" dominant-baseline="middle">${ax.label} (${ax.val}%)</text>`;
 
-      dataPts.push(pt(i, (ax.val / 100) * maxR).join(","));
+      dataPts.push(pt(i, (ax.val / 100) * maxR).map((v) => v.toFixed(1)).join(","));
     });
 
     svg.innerHTML = `
@@ -195,34 +241,49 @@
   }
 
   /* ========================================================================
-     3. 30-DAY MOMENTUM AREA SPARKLINE SVG
+     3. 30-DAY EXECUTION MOMENTUM AREA SPARKLINE SVG
      ======================================================================== */
   function renderSparklineSvg() {
     const svg = document.getElementById("telemetry-sparkline-svg");
     if (!svg) return;
+
     const S = global.ComebackStorage;
-    const todayKey = S.getLogicalDateKey();
+    const todayKey = S.getLogicalDayKey();
     const w = 360;
-    const h = 165;
-    const padX = 14;
-    const padY = 18;
+    const h = 175;
+    const padX = 16;
+    const padY = 20;
 
     const scores = [];
+    const dates = [];
     for (let i = 29; i >= 0; i--) {
       const d = new Date(todayKey + "T12:00:00Z");
       d.setUTCDate(d.getUTCDate() - i);
-      scores.push(S.computeDayTelemetry(d.toISOString().slice(0, 10)).scorePct);
+      const dk = d.toISOString().slice(0, 10);
+      dates.push(dk);
+      scores.push(S.computeDayScore(dk).pct);
     }
 
     const stepX = (w - padX * 2) / (scores.length - 1);
     const coords = scores.map((sc, idx) => {
       const x = padX + idx * stepX;
       const y = h - padY - (sc / 100) * (h - padY * 2);
-      return [x, y];
+      return [x, y, sc, dates[idx]];
     });
 
-    const linePath = coords.map((c, idx) => `${idx === 0 ? "M" : "L"}${c[0].toFixed(1)},${c[1].toFixed(1)}`).join(" ");
+    const linePath = coords
+      .map((c, idx) => `${idx === 0 ? "M" : "L"}${c[0].toFixed(1)},${c[1].toFixed(1)}`)
+      .join(" ");
     const areaPath = `${linePath} L${coords[coords.length - 1][0].toFixed(1)},${h - padY} L${coords[0][0].toFixed(1)},${h - padY} Z`;
+    const threshY = h - padY - 0.75 * (h - padY * 2);
+
+    const dotsHtml = coords
+      .filter((c) => c[2] > 0)
+      .map(
+        (c) =>
+          `<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="2.6" fill="${c[2] >= 75 ? "#00f5d4" : "#a3aec2"}"><title>${c[3]}: ${c[2]}%</title></circle>`
+      )
+      .join("");
 
     svg.innerHTML = `
       <defs>
@@ -231,9 +292,11 @@
           <stop offset="100%" stop-color="#00f5d4" stop-opacity="0.0" />
         </linearGradient>
       </defs>
-      <line x1="${padX}" y1="${h - padY - 0.75 * (h - padY * 2)}" x2="${w - padX}" y2="${h - padY - 0.75 * (h - padY * 2)}" stroke="rgba(255,255,255,0.14)" stroke-dasharray="4 4" />
+      <line x1="${padX}" y1="${threshY.toFixed(1)}" x2="${w - padX}" y2="${threshY.toFixed(1)}" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="4 4" />
+      <text x="${w - padX}" y="${(threshY - 5).toFixed(1)}" fill="#fbbf24" font-size="8.5" font-family="monospace" text-anchor="end">75% STREAK THRESHOLD</text>
       <path d="${areaPath}" fill="url(#sparkGrad)" />
       <path d="${linePath}" fill="none" stroke="#00f5d4" stroke-width="2.4" stroke-linecap="round" />
+      ${dotsHtml}
     `;
   }
 
@@ -245,68 +308,83 @@
     const tagContainer = document.getElementById("telemetry-tag-correlations");
     const S = global.ComebackStorage;
     const st = S.getState();
-    const todayKey = S.getLogicalDateKey();
+    const todayKey = S.getLogicalDayKey();
 
     if (catContainer) {
-      const domainTotals = {};
+      const domainMax = {};
       const domainEarned = {};
       for (let i = 0; i < 14; i++) {
         const d = new Date(todayKey + "T12:00:00Z");
         d.setUTCDate(d.getUTCDate() - i);
         const dk = d.toISOString().slice(0, 10);
-        const day = st.days[dk];
-        if (!day) continue;
-        const mode = st.modes[day.modeId] || st.modes[st.activeModeId];
-        (mode?.slots || []).forEach((s) => {
-          const log = day.slotLogs?.[s.id];
-          if (log && log.status === "exempt") return;
-          domainTotals[s.category] = (domainTotals[s.category] || 0) + 1;
-          if (log && log.credit > 0) {
-            domainEarned[s.category] = (domainEarned[s.category] || 0) + log.credit;
-          }
+        if (!st.days[dk]) continue;
+        const sc = S.computeDayScore(dk);
+        sc.slotBreakdown.forEach((item) => {
+          if (item.status === "exempt") return;
+          const cat = item.slot.cat || "General";
+          domainMax[cat] = (domainMax[cat] || 0) + item.maxPts;
+          domainEarned[cat] = (domainEarned[cat] || 0) + item.earnedPts;
         });
       }
 
-      const cats = Object.keys(domainTotals);
+      const cats = Object.keys(domainMax);
       if (cats.length === 0) {
-        catContainer.innerHTML = `<p class="block-sub">Log schedule slots to unlock domain breakdown.</p>`;
+        catContainer.innerHTML = `<p class="block-sub">Activate a schedule and log sessions to unlock category breakdown.</p>`;
       } else {
-        catContainer.innerHTML = cats.map((cat) => {
-          const pct = Math.round(((domainEarned[cat] || 0) / domainTotals[cat]) * 100);
-          return `
-            <div class="cat-bar-row">
-              <div class="cat-bar-top"><span>${escapeHtml(cat)}</span><strong class="mono-num">${pct}%</strong></div>
-              <div class="cat-bar-track"><div class="cat-bar-fill" style="width:${pct}%"></div></div>
-            </div>
-          `;
-        }).join("");
+        catContainer.innerHTML = cats
+          .map((cat) => {
+            const pct = domainMax[cat] > 0 ? Math.round((domainEarned[cat] / domainMax[cat]) * 100) : 0;
+            return `
+              <div class="cat-bar-row">
+                <div class="cat-bar-top"><span>${escapeHtml(cat)}</span><strong class="mono-num">${pct}%</strong></div>
+                <div class="cat-bar-track"><div class="cat-bar-fill" style="width:${pct}%"></div></div>
+              </div>
+            `;
+          })
+          .join("");
       }
     }
 
     if (tagContainer) {
-      const loggedKeys = Object.keys(st.days).filter((k) => S.computeDayTelemetry(k).completedCount > 0);
+      const loggedKeys = Object.keys(st.days).filter((k) => {
+        const sc = S.computeDayScore(k);
+        return sc.completedCount > 0 || (st.days[k].focusMins || 0) > 0;
+      });
+
       if (loggedKeys.length === 0) {
-        tagContainer.innerHTML = `<p class="block-sub">Tag your days in Mission tab to reveal score deltas.</p>`;
+        tagContainer.innerHTML = `<p class="block-sub">Tag your days in Schedules tab to reveal score impact deltas.</p>`;
       } else {
-        const baseline = loggedKeys.reduce((acc, k) => acc + S.computeDayTelemetry(k).scorePct, 0) / loggedKeys.length;
-        const allTags = ["#EarlyWake", "#DeepFlow", "#Gym/Yoga", "#HostelNoise", "#LateScroll", "#ExamWeek"];
-        tagContainer.innerHTML = allTags.map((tag) => {
-          const matching = loggedKeys.filter((k) => (st.days[k].tags || []).includes(tag));
-          if (matching.length === 0) {
-            return `<div class="cat-bar-top"><span>${tag}</span><span class="block-sub">No data</span></div>`;
-          }
-          const avg = matching.reduce((acc, k) => acc + S.computeDayTelemetry(k).scorePct, 0) / matching.length;
-          const delta = Math.round(avg - baseline);
-          const sign = delta >= 0 ? "+" : "";
-          const color = delta >= 0 ? "#10b981" : "#f43f5e";
-          return `<div class="cat-bar-top"><span>${tag} (${matching.length}d)</span><strong class="mono-num" style="color:${color}">${sign}${delta}%</strong></div>`;
-        }).join("");
+        const baseline =
+          loggedKeys.reduce((acc, k) => acc + S.computeDayScore(k).pct, 0) / loggedKeys.length;
+        const allTags = [
+          "#EarlyWake",
+          "#DeepFlow",
+          "#CampusLab",
+          "#Gym/Yoga",
+          "#HostelNoise",
+          "#LateScroll",
+          "#ExamWeek"
+        ];
+        tagContainer.innerHTML = allTags
+          .map((tag) => {
+            const matching = loggedKeys.filter((k) => (st.days[k].tags || []).includes(tag));
+            if (matching.length === 0) {
+              return `<div class="cat-bar-top"><span>${tag}</span><span class="block-sub">No data</span></div>`;
+            }
+            const avg =
+              matching.reduce((acc, k) => acc + S.computeDayScore(k).pct, 0) / matching.length;
+            const delta = Math.round(avg - baseline);
+            const sign = delta >= 0 ? "+" : "";
+            const color = delta >= 0 ? "#10b981" : "#f43f5e";
+            return `<div class="cat-bar-top"><span>${tag} (${matching.length}d)</span><strong class="mono-num" style="color:${color}">${sign}${delta}%</strong></div>`;
+          })
+          .join("");
       }
     }
   }
 
   /* ========================================================================
-     5. SM-2 SPACED REPETITION ARENA
+     5. SM-2 SPACED REPETITION ACTIVE RECALL ARENA
      ======================================================================== */
   function renderSm2Arena() {
     const stage = document.getElementById("sm2-arena-stage");
@@ -316,14 +394,17 @@
 
     const S = global.ComebackStorage;
     const st = S.getState();
-    const todayKey = S.getLogicalDateKey();
-    const cards = st.flashcards || [];
+    const todayKey = S.getLogicalDayKey();
+    const cards = st.sm2Cards || [];
 
     if (filterRow) {
       const subjects = ["all", ...new Set(cards.map((c) => c.subject))];
-      filterRow.innerHTML = subjects.map((sub) =>
-        `<button type="button" class="pill-btn ${activeSm2Subject === sub ? "active" : ""}" data-sm2-sub="${escapeHtml(sub)}">${sub === "all" ? "All Decks" : escapeHtml(sub)}</button>`
-      ).join("");
+      filterRow.innerHTML = subjects
+        .map(
+          (sub) =>
+            `<button type="button" class="pill-btn ${activeSm2Subject === sub ? "active" : ""}" data-sm2-sub="${escapeHtml(sub)}">${sub === "all" ? "All Decks" : escapeHtml(sub)}</button>`
+        )
+        .join("");
       filterRow.querySelectorAll("[data-sm2-sub]").forEach((btn) => {
         btn.addEventListener("click", () => {
           activeSm2Subject = btn.dataset.sm2Sub;
@@ -333,7 +414,8 @@
       });
     }
 
-    const filtered = activeSm2Subject === "all" ? cards : cards.filter((c) => c.subject === activeSm2Subject);
+    const filtered =
+      activeSm2Subject === "all" ? cards : cards.filter((c) => c.subject === activeSm2Subject);
     const dueCards = filtered.filter((c) => (c.dueDate || "2000-01-01") <= todayKey);
 
     if (statsLbl) {
@@ -353,7 +435,9 @@
         </div>
       `;
       document.getElementById("sm2-practice-all-btn")?.addEventListener("click", () => {
-        cards.forEach((c) => { c.dueDate = todayKey; });
+        cards.forEach((c) => {
+          c.dueDate = todayKey;
+        });
         S.saveState();
         renderSm2Arena();
       });
@@ -371,22 +455,23 @@
 
     stage.innerHTML = `
       <div class="sm2-flashcard">
-        <div class="block-head">
-          <span class="eyebrow-tag">${escapeHtml(card.subject)} · INTERVAL ${card.interval || 1}D</span>
+        <div class="panel-header-row" style="margin-bottom:4px">
+          <span class="eyebrow-tag">${escapeHtml(card.subject)} · INTERVAL ${card.interval || 1}D · EASE ${(card.ease || 2.5).toFixed(2)}</span>
           <button type="button" class="btn btn-ghost btn-xs" id="sm2-delete-card-btn">Delete</button>
         </div>
         <div>
           ${frontHtml}
-          ${sm2Flipped ? `<hr class="hairline-sep" style="margin:12px 0" />${backHtml}` : ""}
+          ${sm2Flipped ? `<hr style="border:0;border-top:1px solid var(--border-hairline);margin:12px 0" />${backHtml}` : ""}
         </div>
-        ${!sm2Flipped
-          ? `<button type="button" class="btn btn-primary btn-block" id="sm2-flip-btn">Reveal Answer (Space)</button>`
-          : `<div class="sm2-rating-grid">
-              <button type="button" class="btn btn-danger btn-xs" data-sm2-q="1">1 · Again</button>
-              <button type="button" class="btn btn-ghost btn-xs" data-sm2-q="2">2 · Hard</button>
-              <button type="button" class="btn btn-primary btn-xs" data-sm2-q="3">3 · Good</button>
-              <button type="button" class="btn btn-ghost btn-xs" data-sm2-q="4">4 · Easy</button>
-            </div>`
+        ${
+          !sm2Flipped
+            ? `<button type="button" class="btn btn-primary btn-block" id="sm2-flip-btn">Reveal Answer (Space)</button>`
+            : `<div class="sm2-rating-grid">
+                <button type="button" class="btn btn-danger btn-xs" data-sm2-q="1">1 · Again</button>
+                <button type="button" class="btn btn-ghost btn-xs" data-sm2-q="2">2 · Hard</button>
+                <button type="button" class="btn btn-primary btn-xs" data-sm2-q="3">3 · Good</button>
+                <button type="button" class="btn btn-ghost btn-xs" data-sm2-q="4">4 · Easy</button>
+              </div>`
         }
       </div>
     `;
@@ -397,52 +482,23 @@
     });
 
     document.getElementById("sm2-delete-card-btn")?.addEventListener("click", () => {
-      st.flashcards = st.flashcards.filter((c) => c.id !== card.id);
+      st.sm2Cards = st.sm2Cards.filter((c) => c.id !== card.id);
       S.saveState();
       sm2Flipped = false;
       renderSm2Arena();
     });
 
     stage.querySelectorAll("[data-sm2-q]").forEach((btn) => {
-      btn.addEventListener("click", () => rateSm2Card(card.id, Number(btn.dataset.sm2Q)));
+      btn.addEventListener("click", () => {
+        const updated = S.gradeSm2Card(card.id, Number(btn.dataset.sm2Q));
+        sm2Flipped = false;
+        renderSm2Arena();
+        if (updated && global.ComebackApp) {
+          global.ComebackApp.showToast(`Card scheduled in ${updated.interval}d (+10 XP).`);
+          global.ComebackApp.refreshAllViews();
+        }
+      });
     });
-  }
-
-  function rateSm2Card(cardId, quality) {
-    const S = global.ComebackStorage;
-    const st = S.getState();
-    const card = st.flashcards.find((c) => c.id === cardId);
-    if (!card) return;
-
-    // SM-2 Algorithm
-    if (quality === 1) {
-      card.repetition = 0;
-      card.interval = 1;
-    } else {
-      if (card.repetition === 0) card.interval = 1;
-      else if (card.repetition === 1) card.interval = 4;
-      else card.interval = Math.round(card.interval * (card.easeFactor || 2.5));
-      if (quality === 4) card.interval = Math.round(card.interval * 1.35);
-      card.repetition += 1;
-    }
-
-    const qMap = { 1: 1, 2: 3, 3: 4, 4: 5 };
-    const q = qMap[quality] || 4;
-    card.easeFactor = Math.max(1.3, (card.easeFactor || 2.5) + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)));
-
-    const nextDate = new Date(S.getLogicalDateKey() + "T12:00:00Z");
-    nextDate.setUTCDate(nextDate.getUTCDate() + card.interval);
-    card.dueDate = nextDate.toISOString().slice(0, 10);
-
-    st.stats.sm2Reviews = Number(st.stats.sm2Reviews || 0) + 1;
-    S.addXp(8);
-    S.saveState();
-
-    sm2Flipped = false;
-    renderSm2Arena();
-    if (global.ComebackApp) {
-      global.ComebackApp.showToast(`Card scheduled in ${card.interval}d (+8 XP).`);
-    }
   }
 
   /* ========================================================================
@@ -455,7 +511,9 @@
       if (str.includes("list=")) {
         const u = new URL(str.startsWith("http") ? str : "https://" + str);
         const listId = u.searchParams.get("list");
-        if (listId) return `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(listId)}&rel=0`;
+        if (listId) {
+          return `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(listId)}&rel=0`;
+        }
       }
       if (str.includes("youtu.be/")) {
         const id = str.split("youtu.be/")[1].split(/[?&]/)[0];
@@ -464,11 +522,16 @@
       if (str.includes("v=")) {
         const u = new URL(str.startsWith("http") ? str : "https://" + str);
         const vid = u.searchParams.get("v");
-        if (vid) return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}?rel=0`;
+        if (vid) {
+          return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}?rel=0`;
+        }
       }
     } catch (_) {}
     if (/^[a-zA-Z0-9_-]{11}$/.test(str)) {
       return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(str)}?rel=0`;
+    }
+    if (/^PL[a-zA-Z0-9_-]{10,}$/.test(str)) {
+      return `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(str)}&rel=0`;
     }
     return null;
   }
@@ -477,11 +540,11 @@
     const embedUrl = parseYouTubeTarget(rawInput);
     const frame = document.getElementById("youtube-theatre-frame");
     if (!embedUrl || !frame) {
-      if (global.ComebackApp) global.ComebackApp.showToast("Paste a valid YouTube video/playlist link or 11-char ID.");
+      global.ComebackApp?.showToast("Paste a valid YouTube video/playlist link or 11-char ID.");
       return;
     }
     frame.src = embedUrl;
-    if (global.ComebackApp) global.ComebackApp.showToast("Loaded in Distraction-Free Study Theatre.");
+    global.ComebackApp?.showToast("Loaded in Distraction-Free Study Theatre.");
   }
 
   /* ========================================================================
@@ -519,7 +582,9 @@
                   tag: "OPEN LIBRARY E-BOOK",
                   title: doc.title || "Untitled Book",
                   meta: `${(doc.author_name || ["Unknown Author"])[0]} · ${doc.first_publish_year || ""}`,
-                  desc: doc.first_sentence ? String(doc.first_sentence[0]) : "Free digital lending & reference record via Open Library.",
+                  desc: doc.first_sentence
+                    ? String(doc.first_sentence[0])
+                    : "Free digital lending & reference record via Open Library.",
                   url: `https://openlibrary.org${doc.key}`
                 });
               });
@@ -529,7 +594,12 @@
       }
 
       if (sourceMode === "both" || sourceMode === "devto") {
-        const tag = encodeURIComponent((query || "programming").split(/\s+/)[0].toLowerCase().replace(/[^a-z0-9]/g, "") || "programming");
+        const tag = encodeURIComponent(
+          (query || "programming")
+            .split(/\s+/)[0]
+            .toLowerCase()
+            .replace(/[^a-z0-9]/g, "") || "programming"
+        );
         tasks.push(
           fetch(`https://dev.to/api/articles?tag=${tag}&per_page=6`)
             .then((r) => r.json())
@@ -558,15 +628,18 @@
         if (status) status.textContent = "Offline / cached results displayed.";
         renderResourceTiles(grid, liveFeedCache);
       } else {
-        if (status) status.textContent = "Offline mode — showing built-in Knowledge Cartridges.";
-        renderResourceTiles(grid, global.ComebackData.KNOWLEDGE_CARTRIDGES.map((k) => ({
-          id: k.id,
-          tag: k.source,
-          title: k.title,
-          meta: k.cat.toUpperCase(),
-          desc: k.desc,
-          url: k.url || "#"
-        })));
+        if (status) status.textContent = "Offline mode — showing built-in CS Cartridges.";
+        renderResourceTiles(
+          grid,
+          global.COMEBACK_DATA.CS_CARTRIDGES.map((k) => ({
+            id: k.id,
+            tag: k.badge,
+            title: k.title,
+            meta: k.category.toUpperCase(),
+            desc: k.summary,
+            url: "#"
+          }))
+        );
       }
     } catch (_) {
       if (status) status.textContent = "Network unavailable — offline cache active.";
@@ -583,23 +656,25 @@
       return;
     }
 
-    container.innerHTML = items.map((item) => {
-      const isSaved = savedIds.has(item.id);
-      return `
-        <article class="res-tile">
-          <div class="block-head" style="margin-bottom:2px">
-            <span class="eyebrow-tag">${escapeHtml(item.tag)}</span>
-            <button type="button" class="btn btn-ghost btn-xs" data-bm-id="${escapeHtml(item.id)}">${isSaved ? "Saved ✓" : "+ Save"}</button>
-          </div>
-          <h3 class="slot-title-txt">${escapeHtml(item.title)}</h3>
-          <p class="slot-sub-meta">${escapeHtml(item.meta || "")}</p>
-          <p class="block-sub">${escapeHtml(item.desc || "")}</p>
-          <div class="btn-cluster">
-            ${item.url && item.url !== "#" ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-xs">Open Resource</a>` : ""}
-          </div>
-        </article>
-      `;
-    }).join("");
+    container.innerHTML = items
+      .map((item) => {
+        const isSaved = savedIds.has(item.id);
+        return `
+          <article class="res-tile">
+            <div class="panel-header-row" style="margin-bottom:2px">
+              <span class="eyebrow-tag">${escapeHtml(item.tag)}</span>
+              <button type="button" class="btn btn-ghost btn-xs" data-bm-id="${escapeHtml(item.id)}">${isSaved ? "Saved ✓" : "+ Save"}</button>
+            </div>
+            <h3 class="slot-title-txt">${escapeHtml(item.title)}</h3>
+            <p class="slot-sub-meta">${escapeHtml(item.meta || "")}</p>
+            <p class="block-sub">${escapeHtml(item.desc || "")}</p>
+            <div class="btn-cluster">
+              ${item.url && item.url !== "#" ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-xs">Open Resource</a>` : ""}
+            </div>
+          </article>
+        `;
+      })
+      .join("");
 
     container.querySelectorAll("[data-bm-id]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -610,13 +685,15 @@
         else st.bookmarks.unshift(found);
         S.saveState();
         renderResourceTiles(container, items);
-        if (global.ComebackApp) global.ComebackApp.showToast(idx >= 0 ? "Removed from Saved Vault." : "Bookmarked offline!");
+        global.ComebackApp?.showToast(
+          idx >= 0 ? "Removed from Saved Vault." : "Bookmarked offline!"
+        );
       });
     });
   }
 
   /* ========================================================================
-     8. LUXURY HTML5 CANVAS PNG SHARE STUDIO (1080x1350 HIGH-RES)
+     8. LUXURY HTML5 CANVAS PNG SHARE STUDIO (1080x1350 HIGH-RES) + .ICS
      ======================================================================== */
   function renderPngCard(templateId) {
     if (templateId) activePngTemplate = templateId;
@@ -628,13 +705,17 @@
 
     const S = global.ComebackStorage;
     const st = S.getState();
-    const todayKey = S.getLogicalDateKey();
-    const t = S.computeDayTelemetry(todayKey);
-    const c = S.computeConsistencyMetrics();
+    const todayKey = S.getLogicalDayKey();
+    const day = S.getDayRecord(todayKey);
+    const sc = S.computeDayScore(todayKey);
+    const streaks = S.recalculateStreaksAndShields();
     const r = S.getRankInfo();
-    const hideNotes = Boolean(st.settings.hideNotesOnPng);
+    const hideNotes = document.getElementById("png-privacy-shield-chk")?.checked ?? true;
+    const phoneCap = Number(st.settings.phoneCapMins) || 180;
+    const phoneMins = Number(day.phoneMins) || 0;
+    const thermal =
+      phoneMins > phoneCap ? "OVERHEAT PENALTY" : phoneMins > phoneCap * 0.75 ? "WARM" : "COOL";
 
-    // Background Gradient
     ctx.clearRect(0, 0, W, H);
     if (activePngTemplate !== "sticker") {
       const grad = ctx.createLinearGradient(0, 0, W, H);
@@ -644,11 +725,11 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, W, H);
     } else {
-      ctx.fillStyle = "rgba(8, 11, 18, 0.92)";
+      ctx.fillStyle = "rgba(8, 11, 18, 0.94)";
       ctx.fillRect(40, 40, W - 80, H - 80);
     }
 
-    // Outer Luxury Titanium Frame
+    // Luxury Titanium Frame
     ctx.strokeStyle = "#00f5d4";
     ctx.lineWidth = 4;
     ctx.strokeRect(48, 48, W - 96, H - 96);
@@ -660,25 +741,34 @@
 
     ctx.fillStyle = "#98a2b8";
     ctx.font = "24px monospace";
-    ctx.fillText(`OPERATOR: ${String(st.settings.operatorName || "OPERATOR").toUpperCase()}  ·  ${todayKey}`, 96, 170);
+    ctx.fillText(
+      `OPERATOR: ${String(st.settings.operatorName || "OPERATOR").toUpperCase()}  ·  ${todayKey}`,
+      96,
+      170
+    );
 
     if (activePngTemplate === "receipt" || activePngTemplate === "sticker") {
-      // Big Score Hero
       ctx.fillStyle = "#f5f7fc";
       ctx.font = "bold 168px monospace";
-      ctx.fillText(`${t.scorePct}%`, 96, 370);
+      ctx.fillText(`${sc.pct}%`, 96, 370);
 
       ctx.fillStyle = "#00f5d4";
-      ctx.font = "bold 32px monospace";
-      ctx.fillText(`EXECUTION SCORE  ·  ${t.thermalState}`, 96, 425);
+      ctx.font = "bold 30px monospace";
+      ctx.fillText(`EXECUTION SCORE (${sc.finalPts}/1000 PTS)  ·  ${thermal}`, 96, 425);
 
-      // Telemetry Grid Rows
+      const slotsSummary = sc.hasSchedule
+        ? `${sc.completedCount} / ${sc.totalSessions} SESSIONS (${sc.scheduleName.toUpperCase()})`
+        : "UNSCHEDULED DEEP WORK MODE";
+
+      const fdrVal =
+        phoneMins > 0 ? ((day.focusMins || 0) / phoneMins).toFixed(1) : String(day.focusMins || 0);
+
       const metrics = [
-        ["ACTIVE STREAK", `${c.currentStreak} DAYS (BEST ${c.bestStreak}D)`],
-        ["30D SYSTEM INTEGRITY", `${c.integrity30d}%`],
-        ["SLOTS EXECUTED", `${t.completedCount} / ${t.totalSlots} (${t.earnedPts} PTS)`],
-        ["DEEP FOCUS LOGGED", `${t.focusMins} MINUTES`],
-        ["FOCUS / DISTRACTION", `${t.phoneMins > 0 ? (t.focusMins / t.phoneMins).toFixed(1) : t.focusMins}x FDR`],
+        ["ACTIVE STREAK", `${streaks.currentStreak} DAYS (BEST ${streaks.bestStreak}D)`],
+        ["30D SYSTEM INTEGRITY", `${streaks.integrity30}%`],
+        ["ROUTINE EXECUTION", slotsSummary],
+        ["DEEP FOCUS LOGGED", `${day.focusMins || 0} MINUTES`],
+        ["FOCUS / DISTRACTION", `${fdrVal}x FDR (${phoneMins}/${phoneCap}M)`],
         ["CRYSTALLINE RANK", `LVL ${r.current.level} · ${r.current.name.toUpperCase()} (${r.xp} XP)`]
       ];
 
@@ -692,28 +782,27 @@
         ctx.stroke();
 
         ctx.fillStyle = "#98a2b8";
-        ctx.font = "24px monospace";
+        ctx.font = "23px monospace";
         ctx.fillText(k, 96, y);
 
         ctx.fillStyle = "#f5f7fc";
-        ctx.font = "bold 28px monospace";
-        ctx.fillText(v, 500, y);
+        ctx.font = "bold 25px monospace";
+        ctx.fillText(v.slice(0, 32), 470, y);
         y += 88;
       });
 
-      const dayRec = st.days[todayKey];
-      const footerLine = (!hideNotes && dayRec?.note)
-        ? `DEBRIEF: ${dayRec.note.slice(0, 56)}`
-        : "VERIFIED OFFLINE TELEMETRY · ZERO EXCUSES";
+      const footerLine =
+        !hideNotes && day.note
+          ? `DEBRIEF: ${day.note.slice(0, 56)}`
+          : "VERIFIED OFFLINE TELEMETRY · ZERO EXCUSES";
       ctx.fillStyle = "#00f5d4";
       ctx.font = "22px monospace";
       ctx.fillText(footerLine, 96, H - 110);
     } else if (activePngTemplate === "heatmap") {
       ctx.fillStyle = "#f5f7fc";
-      ctx.font = "bold 52px sans-serif";
+      ctx.font = "bold 50px sans-serif";
       ctx.fillText("365-DAY CONSISTENCY MATRIX", 96, 265);
 
-      const cols = 53;
       const rows = 7;
       const sz = 14;
       const gap = 3;
@@ -721,19 +810,32 @@
         const idx = 364 - i;
         const d = new Date(todayKey + "T12:00:00Z");
         d.setUTCDate(d.getUTCDate() - i);
-        const sc = S.computeDayTelemetry(d.toISOString().slice(0, 10)).scorePct;
+        const pct = S.computeDayScore(d.toISOString().slice(0, 10)).pct;
         const col = Math.floor(idx / rows);
         const row = idx % rows;
-        ctx.fillStyle = sc >= 90 ? "#00f5d4" : sc >= 75 ? "rgba(0,245,212,0.72)" : sc >= 45 ? "rgba(0,245,212,0.42)" : sc > 0 ? "rgba(0,245,212,0.2)" : "rgba(255,255,255,0.08)";
+        ctx.fillStyle =
+          pct >= 90
+            ? "#00f5d4"
+            : pct >= 75
+            ? "rgba(0,245,212,0.72)"
+            : pct >= 45
+            ? "rgba(0,245,212,0.42)"
+            : pct > 0
+            ? "rgba(0,245,212,0.2)"
+            : "rgba(255,255,255,0.08)";
         ctx.fillRect(96 + col * (sz + gap), 340 + row * (sz + gap), sz, sz);
       }
 
       ctx.fillStyle = "#f5f7fc";
-      ctx.font = "bold 42px monospace";
-      ctx.fillText(`STREAK: ${c.currentStreak}D   |   INTEGRITY: ${c.integrity30d}%   |   SHIELDS: ${c.cryoShields}/4`, 96, 560);
+      ctx.font = "bold 38px monospace";
+      ctx.fillText(
+        `STREAK: ${streaks.currentStreak}D  |  INTEGRITY: ${streaks.integrity30}%  |  SHIELDS: ${streaks.cryoShields}/4`,
+        96,
+        560
+      );
     } else if (activePngTemplate === "radar") {
       ctx.fillStyle = "#f5f7fc";
-      ctx.font = "bold 52px sans-serif";
+      ctx.font = "bold 50px sans-serif";
       ctx.fillText(`RANK: ${r.current.name.toUpperCase()} (LVL ${r.current.level})`, 96, 265);
 
       const axes = computeRadarAxes();
@@ -741,12 +843,12 @@
       const rcy = 680;
       const maxR = 290;
 
-      [0.33, 0.66, 1].forEach((sc) => {
+      [0.33, 0.66, 1].forEach((scale) => {
         ctx.beginPath();
         axes.forEach((_, i) => {
           const ang = (Math.PI * 2 * i) / axes.length - Math.PI / 2;
-          const px = rcx + maxR * sc * Math.cos(ang);
-          const py = rcy + maxR * sc * Math.sin(ang);
+          const px = rcx + maxR * scale * Math.cos(ang);
+          const py = rcy + maxR * scale * Math.sin(ang);
           if (i === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
         });
@@ -790,7 +892,7 @@
     if (!canvas) return;
     renderPngCard();
     const link = document.createElement("a");
-    link.download = `comeback-os-${activePngTemplate}-${global.ComebackStorage.getLogicalDateKey()}.png`;
+    link.download = `comeback-os-${activePngTemplate}-${global.ComebackStorage.getLogicalDayKey()}.png`;
     link.href = canvas.toDataURL("image/png");
     link.click();
   }
@@ -803,11 +905,58 @@
       if (!blob) return;
       const file = new File([blob], "comeback-os-telemetry.png", { type: "image/png" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ title: "Comeback OS v5.0 Telemetry", files: [file] });
-      } else {
-        downloadPngCard();
+        try {
+          await navigator.share({ title: "Comeback OS v5.0 Telemetry", files: [file] });
+          return;
+        } catch (_) {}
       }
+      downloadPngCard();
     }, "image/png");
+  }
+
+  function exportScheduleICS() {
+    const sched = global.ComebackStorage.getActiveSchedule();
+    if (!sched) {
+      global.ComebackApp?.showToast("Activate a schedule in the Schedules tab before exporting .ICS alarms.");
+      return;
+    }
+
+    const today = global.ComebackStorage.getLogicalDayKey().replace(/-/g, "");
+    const lines = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Comeback OS v5.0//Titanium Execution Engine//EN"
+    ];
+
+    sched.slots.forEach((slot) => {
+      const sClean = slot.start.replace(":", "") + "00";
+      const eClean = slot.end.replace(":", "") + "00";
+      lines.push(
+        "BEGIN:VEVENT",
+        `UID:${slot.id}@comebackos.local`,
+        `DTSTAMP:${today}T000000Z`,
+        `DTSTART:${today}T${sClean}`,
+        `DTEND:${today}T${eClean}`,
+        `SUMMARY:[Comeback OS] ${slot.title}`,
+        `DESCRIPTION:${slot.cat} | Min-Viable: ${slot.minViable || "Execute core block"}`,
+        "BEGIN:VALARM",
+        "TRIGGER:-PT0M",
+        "ACTION:DISPLAY",
+        `DESCRIPTION:Session Ignition: ${slot.title}`,
+        "END:VALARM",
+        "END:VEVENT"
+      );
+    });
+
+    lines.push("END:VCALENDAR");
+    const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `ComebackOS_${sched.id}_Alarms.ics`;
+    a.click();
+    URL.revokeObjectURL(url);
+    global.ComebackApp?.showToast(`Exported ${sched.slots.length} native calendar alarms (.ICS).`);
   }
 
   function handleSm2Keydown(e) {
@@ -822,7 +971,13 @@
       renderSm2Arena();
     } else if (sm2Flipped && ["1", "2", "3", "4"].includes(e.key)) {
       e.preventDefault();
-      rateSm2Card(currentSm2CardId, Number(e.key));
+      const updated = global.ComebackStorage.gradeSm2Card(currentSm2CardId, Number(e.key));
+      sm2Flipped = false;
+      renderSm2Arena();
+      if (updated && global.ComebackApp) {
+        global.ComebackApp.showToast(`Card scheduled in ${updated.interval}d (+10 XP).`);
+        global.ComebackApp.refreshAllViews();
+      }
     }
   }
 
@@ -838,6 +993,7 @@
 
   global.ComebackPro = {
     renderHeatmapSvg,
+    openDateInspector,
     renderRadarSvg,
     renderSparklineSvg,
     renderCategoryAndTagTelemetry,
@@ -847,6 +1003,7 @@
     renderPngCard,
     downloadPngCard,
     sharePngCard,
+    exportScheduleICS,
     handleSm2Keydown,
     renderAllPro
   };
