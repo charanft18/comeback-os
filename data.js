@@ -1,203 +1,376 @@
 /* ==========================================================================
    COMEBACK OS v5.0 GLOBAL TITANIUM — data.js
-   Universal Archetypes, 20-Slot & Recovery Modes, 24 Classical/Cinematic
-   Web Audio Motifs, 16 Tiered Badges, 8 Crystalline Ranks & Knowledge Cartridges
+   Static Knowledge Banks, Built-in 20-Session College Mode, Built-in
+   20-Session Study/Holiday Mode, Custom N-Session Seed Templates (17/22/30),
+   20 Classical & Cinematic Web Audio Alarm Motifs, Crystalline Rank Ladder,
+   16 Mastery Badges, SM-2 DSA/Java/CS Recall Decks, Offline CS Cartridges &
+   Indian Engineering Student Opportunities Radar
    ========================================================================== */
+
 (function (global) {
   "use strict";
 
-  const RANKS = [
-    { level: 1, name: "Initiate", minXp: 0 },
-    { level: 2, name: "Calibrated", minXp: 300 },
-    { level: 3, name: "Vanguard", minXp: 850 },
-    { level: 4, name: "Relentless", minXp: 1800 },
-    { level: 5, name: "Cybernetic", minXp: 3400 },
-    { level: 6, name: "Overclocked", minXp: 5800 },
-    { level: 7, name: "Sovereign", minXp: 9200 },
-    { level: 8, name: "Comeback Legend", minXp: 14000 }
-  ];
+  const COMEBACK_DATA = {};
 
-  const BADGES = [
-    { id: "first_blood", name: "First Ignition", desc: "Complete your first scheduled slot on time", icon: "⚡" },
-    { id: "streak_3", name: "3-Day Spark", desc: "Maintain a 3-day execution streak (≥75%)", icon: "🔥" },
-    { id: "streak_7", name: "Iron Week", desc: "Complete 7 consecutive Good Days & mint a Cryo-Shield", icon: "🛡️" },
-    { id: "streak_21", name: "Neural Rewire", desc: "21-day unbroken consistency chain", icon: "🧬" },
-    { id: "streak_60", name: "Titanium Will", desc: "60 days of high-integrity execution", icon: "💎" },
-    { id: "overclock_day", name: "Reactor Overclock", desc: "Score ≥95% in a single day", icon: "☢️" },
-    { id: "phoenix_salvage", name: "Slip-Recovery Phoenix", desc: "Trigger & win 3 Calibration Recovery windows", icon: "🦅" },
-    { id: "deep_100", name: "Centurion Focus", desc: "Accumulate 100 minutes in Zen Focus Studio", icon: "🎯" },
-    { id: "deep_1000", name: "1,000-Min Monolith", desc: "Accumulate 1,000 minutes of pure deep work", icon: "🏛️" },
-    { id: "urge_slayer_5", name: "Impulse Firewall", desc: "Defeat 5 urges with the 10-second Urge Breaker", icon: "🧱" },
-    { id: "urge_slayer_25", name: "Dopamine Sovereign", desc: "Defeat 25 urges without relapsing", icon: "👑" },
-    { id: "phone_monk", name: "Thermal Discipline", desc: "Stay under 50% of daily phone cap on a Good Day", icon: "📵" },
-    { id: "sm2_scholar", name: "Memory Architect", desc: "Review 20 SM-2 spaced repetition cards", icon: "🧠" },
-    { id: "pow_shipper", name: "Artifact Shipper", desc: "Log 5 Proof-of-Work deliverables", icon: "🚀" },
-    { id: "shield_banker", name: "Cryo-Vault Maxed", desc: "Hold 3 or more banked Cryo-Shields simultaneously", icon: "❄️" },
-    { id: "rank_sovereign", name: "Sovereign Tier", desc: "Reach Level 7 Sovereign rank (9,200+ XP)", icon: "🌌" }
-  ];
-
-  /* 24 Classical & Cinematic Web Audio Motif Definitions */
-  const ALARM_MOTIFS = [
-    { id: "bach_prelude", name: "01 · Bach — Cello Suite No.1 Prelude", wave: "triangle", tempo: 145, notes: [130.81, 196.0, 329.63, 293.66, 329.63, 196.0, 329.63, 196.0, 130.81, 220.0, 349.23, 329.63, 349.23, 220.0, 349.23, 220.0] },
-    { id: "bach_toccata", name: "02 · Bach — Toccata in D Minor", wave: "sawtooth", tempo: 170, notes: [440.0, 392.0, 440.0, 0, 392.0, 349.23, 329.63, 293.66, 277.18, 293.66, 0, 146.83] },
-    { id: "debussy_clair", name: "03 · Debussy — Clair de Lune Arpeggio", wave: "sine", tempo: 260, notes: [349.23, 440.0, 523.25, 659.25, 587.33, 523.25, 440.0, 349.23, 329.63, 392.0, 493.88, 587.33] },
-    { id: "chopin_nocturne", name: "04 · Chopin — Nocturne Op.9 No.2", wave: "sine", tempo: 240, notes: [392.0, 659.25, 587.33, 659.25, 587.33, 523.25, 493.88, 523.25, 440.0, 392.0, 329.63, 392.0] },
-    { id: "chopin_raindrop", name: "05 · Chopin — Raindrop Pulse", wave: "triangle", tempo: 210, notes: [415.3, 415.3, 415.3, 466.16, 415.3, 369.99, 415.3, 415.3, 523.25, 466.16, 415.3, 369.99] },
-    { id: "rach_prelude", name: "06 · Rachmaninoff — C# Minor Bell", wave: "sawtooth", tempo: 280, notes: [220.0, 207.65, 138.59, 0, 138.59, 164.81, 207.65, 220.0, 207.65, 138.59] },
-    { id: "rach_concerto2", name: "07 · Rachmaninoff — Piano Concerto No.2", wave: "triangle", tempo: 230, notes: [261.63, 311.13, 392.0, 466.16, 523.25, 466.16, 392.0, 349.23, 311.13, 293.66, 261.63] },
-    { id: "tchaik_swan", name: "08 · Tchaikovsky — Swan Lake Theme", wave: "triangle", tempo: 235, notes: [329.63, 220.0, 246.94, 261.63, 293.66, 329.63, 261.63, 329.63, 261.63, 329.63, 220.0, 261.63, 220.0, 174.61, 261.63, 220.0] },
-    { id: "tchaik_sugar", name: "09 · Tchaikovsky — Sugar Plum Celesta", wave: "sine", tempo: 155, notes: [659.25, 523.25, 659.25, 493.88, 523.25, 440.0, 392.0, 369.99, 392.0, 329.63, 392.0, 261.63] },
-    { id: "einaudi_nuvole", name: "10 · Einaudi — Nuvole Bianche Flow", wave: "sine", tempo: 185, notes: [349.23, 415.3, 523.25, 622.25, 523.25, 415.3, 311.13, 392.0, 466.16, 622.25, 466.16, 392.0] },
-    { id: "einaudi_experience", name: "11 · Einaudi — Experience Rising", wave: "triangle", tempo: 140, notes: [277.18, 329.63, 415.3, 493.88, 554.37, 493.88, 415.3, 329.63, 293.66, 369.99, 440.0, 554.37] },
-    { id: "zimmer_time", name: "12 · Zimmer — Time Horizon Swell", wave: "triangle", tempo: 270, notes: [220.0, 329.63, 261.63, 329.63, 196.0, 293.66, 246.94, 293.66, 174.61, 261.63, 220.0, 261.63] },
-    { id: "zimmer_interstellar", name: "13 · Zimmer — Organ Pulse", wave: "sawtooth", tempo: 220, notes: [440.0, 659.25, 440.0, 659.25, 493.88, 659.25, 493.88, 659.25, 523.25, 659.25, 523.25, 659.25] },
-    { id: "satie_gymno", name: "14 · Satie — Gymnopédie No.1", wave: "sine", tempo: 310, notes: [369.99, 440.0, 392.0, 369.99, 277.18, 246.94, 277.18, 293.66, 220.0] },
-    { id: "glass_meta", name: "15 · Philip Glass — Metamorphosis", wave: "triangle", tempo: 165, notes: [329.63, 493.88, 329.63, 493.88, 349.23, 493.88, 349.23, 493.88, 392.0, 493.88, 392.0, 493.88] },
-    { id: "richter_november", name: "16 · Max Richter — November Surge", wave: "sawtooth", tempo: 150, notes: [293.66, 349.23, 440.0, 587.33, 523.25, 440.0, 349.23, 329.63, 392.0, 493.88, 587.33, 659.25] },
-    { id: "beethoven_moonlight", name: "17 · Beethoven — Moonlight Sonata", wave: "sine", tempo: 215, notes: [207.65, 277.18, 329.63, 207.65, 277.18, 329.63, 207.65, 277.18, 329.63, 220.0, 277.18, 329.63] },
-    { id: "beethoven_ode", name: "18 · Beethoven — Ode to Victory", wave: "triangle", tempo: 190, notes: [329.63, 329.63, 349.23, 392.0, 392.0, 349.23, 329.63, 293.66, 261.63, 261.63, 293.66, 329.63] },
-    { id: "vivaldi_winter", name: "19 · Vivaldi — Winter Allegro", wave: "sawtooth", tempo: 125, notes: [523.25, 523.25, 523.25, 523.25, 493.88, 493.88, 493.88, 493.88, 554.37, 554.37, 554.37, 554.37, 523.25, 493.88, 466.16, 440.0] },
-    { id: "mozart_turkish", name: "20 · Mozart — Rondo Alla Turca", wave: "triangle", tempo: 135, notes: [493.88, 440.0, 415.3, 440.0, 523.25, 0, 587.33, 523.25, 493.88, 523.25, 659.25, 0] },
-    { id: "pachelbel_canon", name: "21 · Pachelbel — Canon in D", wave: "sine", tempo: 225, notes: [587.33, 440.0, 493.88, 369.99, 392.0, 293.66, 392.0, 440.0] },
-    { id: "grieg_morning", name: "22 · Grieg — Morning Mood", wave: "sine", tempo: 205, notes: [659.25, 554.37, 493.88, 440.0, 493.88, 554.37, 659.25, 554.37, 493.88, 440.0, 493.88, 554.37] },
-    { id: "grieg_hall", name: "23 · Grieg — Mountain King Escalation", wave: "sawtooth", tempo: 145, notes: [246.94, 277.18, 293.66, 329.63, 369.99, 293.66, 369.99, 349.23, 277.18, 349.23, 329.63, 261.63, 329.63] },
-    { id: "titanium_reactor", name: "24 · Titanium OS — Reactor Ignition", wave: "square", tempo: 130, notes: [261.63, 329.63, 392.0, 523.25, 659.25, 783.99, 1046.5, 0, 783.99, 1046.5] }
-  ];
-
-  /* Universal & High-Output 20-Slot Schedule Modes */
-  const DEFAULT_MODES = {
-    holiday_grind: {
-      id: "holiday_grind",
-      name: "Holiday Deep Grind (20 Slots)",
-      builtIn: true,
-      description: "Maximum output 20-slot execution protocol for holidays, self-study & shipping.",
+  /* ========================================================================
+     1. BUILT-IN SCHEDULE 1: COLLEGE MODE (EXACTLY 20 SESSIONS -> 50 PTS EACH)
+     ======================================================================== */
+  COMEBACK_DATA.BUILT_IN_SCHEDULES = {
+    college_20: {
+      id: "college_20",
+      name: "College Mode (20 Sessions)",
+      archetype: "college",
+      builtin: true,
+      description:
+        "Full campus & commute execution routine: 05:30 wake protocol, morning DSA sprint, campus lectures, lab execution, evening revision & sleep lock.",
       slots: [
-        { id: "hg_01", start: "05:30", end: "06:00", title: "Wake, Cold Water & Zero-Phone Sunlight", category: "Routine/Fuel", points: 15, minViable: "Wake on alarm + 500ml water" },
-        { id: "hg_02", start: "06:00", end: "06:45", title: "Physical Conditioning / Mobility / Run", category: "Health/Body", points: 20, minViable: "15m stretching or pushups" },
-        { id: "hg_03", start: "06:45", end: "07:15", title: "Shower & High-Protein Morning Fuel", category: "Routine/Fuel", points: 10, minViable: "Clean fuel + hydration" },
-        { id: "hg_04", start: "07:15", end: "08:45", title: "Deep Block I: Core DSA / Algorithms", category: "Study/DSA", points: 35, minViable: "Solve 1 easy/medium problem" },
-        { id: "hg_05", start: "08:45", end: "09:00", title: "Neural Decompression & Eye Rest", category: "Recovery/Sleep", points: 10, minViable: "5m away from screens" },
-        { id: "hg_06", start: "09:00", end: "10:30", title: "Deep Block II: Core Engineering / CS Subject", category: "Study/DSA", points: 35, minViable: "25m lecture + notes" },
-        { id: "hg_07", start: "10:30", end: "11:00", title: "SM-2 Flashcard Recall & Error Log", category: "Study/DSA", points: 20, minViable: "Review 5 due cards" },
-        { id: "hg_08", start: "11:00", end: "12:30", title: "Deep Block III: Project Build / Code Shipping", category: "Deep Work", points: 35, minViable: "1 clean git commit" },
-        { id: "hg_09", start: "12:30", end: "13:30", title: "Lunch & Midday Walk", category: "Routine/Fuel", points: 10, minViable: "Balanced lunch" },
-        { id: "hg_10", start: "13:30", end: "14:15", title: "NSDR / Power Nap / Nervous System Reset", category: "Recovery/Sleep", points: 15, minViable: "10m Box Breathing" },
-        { id: "hg_11", start: "14:15", end: "15:45", title: "Deep Block IV: Problem Solving / Mock Drills", category: "Study/DSA", points: 30, minViable: "30m timed practice" },
-        { id: "hg_12", start: "15:45", end: "16:15", title: "Hydration & Snack Reset", category: "Routine/Fuel", points: 10, minViable: "Water + protein snack" },
-        { id: "hg_13", start: "16:15", end: "17:45", title: "Deep Block V: System Design / Portfolio Polish", category: "Deep Work", points: 30, minViable: "Read 1 architecture doc" },
-        { id: "hg_14", start: "17:45", end: "18:45", title: "Evening Strength / Outdoor Sport", category: "Health/Body", points: 20, minViable: "20m brisk walk" },
-        { id: "hg_15", start: "18:45", end: "19:30", title: "Dinner & Family / Social Disconnect", category: "Routine/Fuel", points: 10, minViable: "Screen-free meal" },
-        { id: "hg_16", start: "19:30", end: "20:45", title: "Deep Block VI: Revision & Weak-Spot Patching", category: "Study/DSA", points: 25, minViable: "Review today's notes" },
-        { id: "hg_17", start: "20:45", end: "21:15", title: "Technical Reading / Open Library E-Book", category: "Deep Work", points: 15, minViable: "Read 5 pages" },
-        { id: "hg_18", start: "21:15", end: "21:45", title: "Comeback OS Telemetry Audit & Proof-of-Work", category: "Routine/Fuel", points: 20, minViable: "Log daily score & win" },
-        { id: "hg_19", start: "21:45", end: "22:15", title: "Tomorrow Slot Prep & Phone Docked Outside Bed", category: "Recovery/Sleep", points: 15, minViable: "Charge phone away from bed" },
-        { id: "hg_20", start: "22:15", end: "05:30", title: "Lights Out · 7h15m Sleep Recovery Window", category: "Recovery/Sleep", points: 20, minViable: "In bed by 22:30" }
+        { id: "col_01", start: "05:30", end: "05:50", title: "Wake Protocol, Cold Water & Bed Reset", cat: "Health & Mind", weight: 1, minViable: "Drink 500ml water + zero phone for 15 mins" },
+        { id: "col_02", start: "05:50", end: "06:15", title: "Morning Mobility, Breathwork & Sunlight", cat: "Health & Mind", weight: 1, minViable: "5 mins joint mobility + 10 box breaths" },
+        { id: "col_03", start: "06:15", end: "07:15", title: "Prime DSA Sprint (2 Core Problems)", cat: "DSA & Coding", weight: 1, minViable: "Solve 1 medium problem + trace complexity" },
+        { id: "col_04", start: "07:15", end: "07:55", title: "Revision Flashcards & Formula Recall", cat: "Core Academics", weight: 1, minViable: "Clear 12 due SM-2 cards" },
+        { id: "col_05", start: "07:55", end: "08:40", title: "Fuel Breakfast, Bag Check & Hydration", cat: "Recovery & Logistics", weight: 1, minViable: "Protein breakfast + pack charger/notes" },
+        { id: "col_06", start: "08:40", end: "09:20", title: "Campus Commute Audio / Concept Review", cat: "Core Academics", weight: 1, minViable: "Listen to technical audio or review cheatsheet" },
+        { id: "col_07", start: "09:20", end: "10:20", title: "Morning Lecture Block I — Active Notes", cat: "Core Academics", weight: 1, minViable: "Write structured Cornell notes, zero scrolling" },
+        { id: "col_08", start: "10:20", end: "11:20", title: "Morning Lecture Block II — Core Concepts", cat: "Core Academics", weight: 1, minViable: "Capture 3 key exam takeaways" },
+        { id: "col_09", start: "11:20", end: "12:20", title: "Practical Lab / Tutorial Execution", cat: "System Build", weight: 1, minViable: "Complete lab code/circuit before leaving bench" },
+        { id: "col_10", start: "12:20", end: "13:15", title: "Midday Lunch & Screen-Free Decompression", cat: "Recovery & Logistics", weight: 1, minViable: "Eat mindfully + 10-min walk outdoors" },
+        { id: "col_11", start: "13:15", end: "14:15", title: "Afternoon Lecture Block III", cat: "Core Academics", weight: 1, minViable: "Stay engaged + mark unclear topics" },
+        { id: "col_12", start: "14:15", end: "15:15", title: "Afternoon Lab / Library Problem Drill", cat: "DSA & Coding", weight: 1, minViable: "Solve 1 timed problem in library/lab" },
+        { id: "col_13", start: "15:15", end: "16:15", title: "Campus Gap / Project Repository Commit", cat: "System Build", weight: 1, minViable: "Push 1 clean Git commit or update README" },
+        { id: "col_14", start: "16:15", end: "17:00", title: "Return Commute & Mental Transition", cat: "Recovery & Logistics", weight: 1, minViable: "Decompress without short-form video feeds" },
+        { id: "col_15", start: "17:00", end: "17:50", title: "Physical Training / Strength / Cardio", cat: "Health & Mind", weight: 1, minViable: "25 mins bodyweight circuit or brisk run" },
+        { id: "col_16", start: "17:50", end: "18:30", title: "Cold Shower, Snack & Energy Reset", cat: "Recovery & Logistics", weight: 1, minViable: "Shower + hydrate before evening study" },
+        { id: "col_17", start: "18:30", end: "20:00", title: "Evening Deep Work — DSA & Backend Engineering", cat: "DSA & Coding", weight: 1, minViable: "60 mins uninterrupted Zen Studio sprint" },
+        { id: "col_18", start: "20:00", end: "20:45", title: "Dinner & Family / Peer Check-In", cat: "Recovery & Logistics", weight: 1, minViable: "Balanced dinner away from desk" },
+        { id: "col_19", start: "20:45", end: "22:00", title: "University Syllabus Consolidation & Assignments", cat: "Core Academics", weight: 1, minViable: "Finish pending record/assignment section" },
+        { id: "col_20", start: "22:00", end: "22:45", title: "Tomorrow Prep, Phone Dock & Sleep Lock", cat: "Health & Mind", weight: 1, minViable: "Log debrief + place phone outside bed reach" }
       ]
     },
-    campus_mode: {
-      id: "campus_mode",
-      name: "College / Campus Mode (20 Slots)",
-      builtIn: true,
-      description: "Engineered around classes, labs, commute gaps & high-leverage evening execution.",
+
+    /* ======================================================================
+       2. BUILT-IN SCHEDULE 2: STUDY / HOLIDAY MODE (20 SESSIONS -> 50 PTS)
+       ====================================================================== */
+    study_holiday_20: {
+      id: "study_holiday_20",
+      name: "Study / Holiday Mode (20 Sessions)",
+      archetype: "holiday",
+      builtin: true,
+      description:
+        "High-output self-study & holiday sprint: multi-block DSA/system engineering, timed problem sets, mock drills, SM-2 recall & physical recovery.",
       slots: [
-        { id: "cm_01", start: "06:00", end: "06:30", title: "Wake, Hydrate & Morning Mobility", category: "Routine/Fuel", points: 15, minViable: "Wake + 500ml water" },
-        { id: "cm_02", start: "06:30", end: "07:45", title: "Dawn Golden Hour: 1 DSA Problem Before Campus", category: "Study/DSA", points: 35, minViable: "15m problem analysis" },
-        { id: "cm_03", start: "07:45", end: "08:30", title: "Breakfast, Pack Kit & Campus Transit", category: "Routine/Fuel", points: 10, minViable: "Ready on time" },
-        { id: "cm_04", start: "08:30", end: "09:30", title: "Lecture Block 1 — Active Cornell Notes", category: "Study/DSA", points: 15, minViable: "Attend & capture key points" },
-        { id: "cm_05", start: "09:30", end: "10:30", title: "Lecture Block 2 — Zero Doomscroll Policy", category: "Study/DSA", points: 15, minViable: "Stay present" },
-        { id: "cm_06", start: "10:30", end: "11:00", title: "Break Micro-Sprint: 10 SM-2 Flashcards", category: "Study/DSA", points: 20, minViable: "5 SM-2 cards" },
-        { id: "cm_07", start: "11:00", end: "12:30", title: "Lab / Practical Execution Session", category: "Deep Work", points: 25, minViable: "Complete lab task" },
-        { id: "cm_08", start: "12:30", end: "13:30", title: "Campus Lunch & Sunlight Reset", category: "Routine/Fuel", points: 10, minViable: "Nutritious lunch" },
-        { id: "cm_09", start: "13:30", end: "15:00", title: "Afternoon Seminar / Library Deep Work", category: "Deep Work", points: 25, minViable: "30m focused reading" },
-        { id: "cm_10", start: "15:00", end: "16:30", title: "Free Period Stealth Coding / Assignment Clear", category: "Study/DSA", points: 30, minViable: "Clear 1 pending task" },
-        { id: "cm_11", start: "16:30", end: "17:15", title: "Return Transit (Audio Lecture / Podcast)", category: "Routine/Fuel", points: 10, minViable: "Zero mindless reels" },
-        { id: "cm_12", start: "17:15", end: "18:15", title: "Gym / Calisthenics / Campus Run", category: "Health/Body", points: 25, minViable: "20m workout" },
-        { id: "cm_13", start: "18:15", end: "19:00", title: "Shower & Evening Fuel", category: "Routine/Fuel", points: 10, minViable: "Refresh & refuel" },
-        { id: "cm_14", start: "19:00", end: "20:30", title: "Evening Deep Work I: Competitive Coding / DSA", category: "Study/DSA", points: 35, minViable: "Solve 1 problem" },
-        { id: "cm_15", start: "20:30", end: "21:15", title: "Dinner & Recharge", category: "Routine/Fuel", points: 10, minViable: "Dinner" },
-        { id: "cm_16", start: "21:15", end: "22:30", title: "Evening Deep Work II: Real-World Project Build", category: "Deep Work", points: 35, minViable: "20m code progress" },
-        { id: "cm_17", start: "22:30", end: "23:00", title: "Next-Day Lecture Prep & SM-2 Sync", category: "Study/DSA", points: 15, minViable: "Review tomorrow's agenda" },
-        { id: "cm_18", start: "23:00", end: "23:20", title: "Comeback OS Score Check & Proof-of-Work", category: "Routine/Fuel", points: 15, minViable: "Log daily score" },
-        { id: "cm_19", start: "23:20", end: "23:45", title: "Wind Down & Phone Charging Station", category: "Recovery/Sleep", points: 15, minViable: "Screens off" },
-        { id: "cm_20", start: "23:45", end: "06:00", title: "Lights Out · Deep Sleep Recovery", category: "Recovery/Sleep", points: 20, minViable: "Sleep before midnight" }
-      ]
-    },
-    exam_sprint: {
-      id: "exam_sprint",
-      name: "Exam / OA Crunch Sprint",
-      builtIn: true,
-      description: "High-intensity mock exams, active recall & rapid weak-topic elimination.",
-      slots: [
-        { id: "ex_01", start: "06:00", end: "06:30", title: "Wake, Hydrate & Formula Recall Warmup", category: "Routine/Fuel", points: 15, minViable: "Review 1 formula sheet" },
-        { id: "ex_02", start: "06:30", end: "08:30", title: "Sprint 1: High-Weightage Syllabus Mastery", category: "Study/DSA", points: 40, minViable: "45m focused study" },
-        { id: "ex_03", start: "08:30", end: "09:15", title: "Breakfast & Active Walk", category: "Routine/Fuel", points: 10, minViable: "Fuel up" },
-        { id: "ex_04", start: "09:15", end: "12:15", title: "Full-Length Timed Mock Exam / OA Simulation", category: "Deep Work", points: 50, minViable: "60m timed test" },
-        { id: "ex_05", start: "12:15", end: "13:30", title: "Lunch & Cognitive Recovery", category: "Recovery/Sleep", points: 15, minViable: "Rest eyes & eat" },
-        { id: "ex_06", start: "13:30", end: "15:30", title: "Mock Post-Mortem & Mistake Log Analysis", category: "Study/DSA", points: 40, minViable: "Analyze top 5 errors" },
-        { id: "ex_07", start: "15:30", end: "16:30", title: "SM-2 Spaced Repetition Blitz", category: "Study/DSA", points: 25, minViable: "Clear due queue" },
-        { id: "ex_08", start: "16:30", end: "17:30", title: "Workout & Oxygenation Reset", category: "Health/Body", points: 20, minViable: "20m movement" },
-        { id: "ex_09", start: "17:30", end: "19:30", title: "Sprint 2: Past-Year Questions & Speed Drills", category: "Study/DSA", points: 35, minViable: "10 PYQs" },
-        { id: "ex_10", start: "19:30", end: "20:30", title: "Dinner & Family Reset", category: "Routine/Fuel", points: 10, minViable: "Dinner" },
-        { id: "ex_11", start: "20:30", end: "22:00", title: "Rapid Revision & Memory Consolidation", category: "Study/DSA", points: 30, minViable: "30m summary review" },
-        { id: "ex_12", start: "22:00", end: "06:00", title: "Strict 8-Hour Memory Consolidation Sleep", category: "Recovery/Sleep", points: 25, minViable: "Lights out by 22:30" }
-      ]
-    },
-    recovery_reset: {
-      id: "recovery_reset",
-      name: "Recovery / Minimum-Viable Reset",
-      builtIn: true,
-      description: "Anti-burnout & sick-day shield protocol. Half-load targets keep your streak alive.",
-      slots: [
-        { id: "rc_01", start: "07:30", end: "08:30", title: "Gentle Wake, Hydration & Sunlight", category: "Routine/Fuel", points: 20, minViable: "Drink 500ml water" },
-        { id: "rc_02", start: "08:30", end: "09:15", title: "4-7-8 Nervous System Breathing & Mobility", category: "Health/Body", points: 25, minViable: "5m guided breathing" },
-        { id: "rc_03", start: "10:00", end: "10:45", title: "Minimum-Viable Focus: 1 Small Problem / 10 Pages", category: "Study/DSA", points: 35, minViable: "15m low-friction review" },
-        { id: "rc_04", start: "12:30", end: "14:00", title: "Clean Nutrition & Guilt-Free Rest", category: "Recovery/Sleep", points: 20, minViable: "Healthy meal" },
-        { id: "rc_05", start: "16:00", end: "16:30", title: "SM-2 Maintenance (5 Cards Only)", category: "Study/DSA", points: 25, minViable: "Review 3 cards" },
-        { id: "rc_06", start: "18:00", end: "18:45", title: "Slow Sunset Walk (No Audio / No Phone)", category: "Health/Body", points: 25, minViable: "15m outdoor walk" },
-        { id: "rc_07", start: "21:00", end: "21:30", title: "Telemetry Check-In & Tomorrow Calibration", category: "Routine/Fuel", points: 25, minViable: "Log status" },
-        { id: "rc_08", start: "21:30", end: "07:00", title: "Early Deep Sleep Restoration", category: "Recovery/Sleep", points: 25, minViable: "In bed by 22:00" }
+        { id: "hol_01", start: "06:00", end: "06:25", title: "Zero-Phone Wakeup, Hydration & Sunlight", cat: "Health & Mind", weight: 1, minViable: "500ml water + 5 mins morning sunlight" },
+        { id: "hol_02", start: "06:25", end: "07:00", title: "Morning Breathwork, Mobility & Intentions", cat: "Health & Mind", weight: 1, minViable: "4 cycles box breathing + write top 3 targets" },
+        { id: "hol_03", start: "07:00", end: "08:15", title: "Deep Block 1 — Core DSA Patterns & Trees/Graphs", cat: "DSA & Coding", weight: 1, minViable: "Solve 2 pattern problems without editorial" },
+        { id: "hol_04", start: "08:15", end: "09:00", title: "High-Protein Breakfast & Walk", cat: "Recovery & Logistics", weight: 1, minViable: "Nutritious meal + zero doomscrolling" },
+        { id: "hol_05", start: "09:00", end: "10:15", title: "Deep Block 2 — Java / Backend Architecture", cat: "System Build", weight: 1, minViable: "Build & test 1 service module or API route" },
+        { id: "hol_06", start: "10:15", end: "10:35", title: "Eye Rest, Stretch & Hydration Break", cat: "Recovery & Logistics", weight: 1, minViable: "20-20-20 vision reset + 15 squats" },
+        { id: "hol_07", start: "10:35", end: "11:50", title: "Deep Block 3 — CS Core (OS / DBMS / CN)", cat: "Core Academics", weight: 1, minViable: "Master 1 core chapter + annotate diagrams" },
+        { id: "hol_08", start: "11:50", end: "12:35", title: "SM-2 Active Recall & Weak-Spot Repair", cat: "Core Academics", weight: 1, minViable: "Clear full SM-2 due deck + add 3 new cards" },
+        { id: "hol_09", start: "12:35", end: "13:35", title: "Lunch & Offline Power Rest", cat: "Recovery & Logistics", weight: 1, minViable: "Eat clean + 20-min NSDR / eyes closed" },
+        { id: "hol_10", start: "13:35", end: "14:50", title: "Deep Block 4 — Timed Contest / Mock Problem Set", cat: "DSA & Coding", weight: 1, minViable: "Run 60-min Exam Mode drill in Zen Studio" },
+        { id: "hol_11", start: "14:50", end: "15:35", title: "Upsolving & Complexity Optimization", cat: "DSA & Coding", weight: 1, minViable: "Optimize time/space complexity of 1 solution" },
+        { id: "hol_12", start: "15:35", end: "16:15", title: "Afternoon Reset, Tea & Reading", cat: "Recovery & Logistics", weight: 1, minViable: "Read 10 pages technical book/documentation" },
+        { id: "hol_13", start: "16:15", end: "17:30", title: "Deep Block 5 — Flagship Project Build & Git Ship", cat: "System Build", weight: 1, minViable: "Ship working feature + commit Proof-of-Work" },
+        { id: "hol_14", start: "17:30", end: "18:30", title: "Athletic Workout / Running / Strength", cat: "Health & Mind", weight: 1, minViable: "40 mins vigorous training + stretch" },
+        { id: "hol_15", start: "18:30", end: "19:15", title: "Cold Shower & Recovery Fuel", cat: "Recovery & Logistics", weight: 1, minViable: "Refresh + hydrate" },
+        { id: "hol_16", start: "19:15", end: "20:15", title: "Deep Block 6 — System Design / Aptitude Drill", cat: "Core Academics", weight: 1, minViable: "Solve 20 quantitative/aptitude problems" },
+        { id: "hol_17", start: "20:15", end: "21:00", title: "Dinner & Social / Family Time", cat: "Recovery & Logistics", weight: 1, minViable: "Device-free dinner conversation" },
+        { id: "hol_18", start: "21:00", end: "21:50", title: "Evening Error-Log Review & Code Refactor", cat: "DSA & Coding", weight: 1, minViable: "Re-code today's toughest bug from scratch" },
+        { id: "hol_19", start: "21:50", end: "22:25", title: "Daily Telemetry Debrief & Receipt Audit", cat: "Health & Mind", weight: 1, minViable: "Save operator debrief note + check phone cap" },
+        { id: "hol_20", start: "22:25", end: "23:00", title: "Blue-Light Cutoff & Sleep Architecture Lock", cat: "Health & Mind", weight: 1, minViable: "Phone on charger across room by 23:00" }
       ]
     }
   };
 
-  /* Knowledge Cartridges (Global CS, STEM & Offline Playbooks) */
-  const KNOWLEDGE_CARTRIDGES = [
-    { id: "k_striver", cat: "cs", title: "Striver's A2Z DSA Sheet & Graph Series", source: "takeUforward", url: "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/", desc: "450+ structured DSA problems from arrays to dynamic programming & graphs." },
-    { id: "k_neetcode", cat: "cs", title: "NeetCode 150 & System Design Roadmap", source: "NeetCode", url: "https://neetcode.io/roadmap", desc: "Pattern-based LeetCode mastery with visual complexity breakdowns." },
-    { id: "k_cs50", cat: "cs", title: "Harvard CS50x — Computer Science Foundations", source: "Harvard OCW", url: "https://cs50.harvard.edu/x/", desc: "C, memory, algorithms, Python, SQL & full-stack engineering fundamentals." },
-    { id: "k_mit_ocw", cat: "cs", title: "MIT 6.006 — Introduction to Algorithms", source: "MIT OpenCourseWare", url: "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/", desc: "Rigorous asymptotic analysis, trees, hashing, shortest paths & DP." },
-    { id: "k_sysdesign", cat: "cs", title: "System Design Primer (Distributed Architecture)", source: "GitHub Open Source", url: "https://github.com/donnemartin/system-design-primer", desc: "Load balancers, sharding, CAP theorem, caching & scale interviews." },
-    { id: "k_gate", cat: "cs", title: "Gate Smashers & Abdul Bari Core CS", source: "OS / DBMS / CN", url: "https://www.youtube.com/@GateSmashers", desc: "Crystal-clear Operating Systems, DBMS, Computer Networks & Compiler Design." },
-    { id: "k_3b1b", cat: "stem", title: "3Blue1Brown — Essence of Linear Algebra & Calculus", source: "Visual Math", url: "https://www.3blue1brown.com/", desc: "Geometric intuition behind eigenvalues, neural nets & multivariable calculus." },
-    { id: "k_karpathy", cat: "stem", title: "Andrej Karpathy — Neural Networks: Zero to Hero", source: "AI / Deep Learning", url: "https://karpathy.ai/zero-to-hero.html", desc: "Build micrograd, makemore, and GPT transformers from scratch in Python." },
-    { id: "k_openstax", cat: "stem", title: "OpenStax Peer-Reviewed STEM Textbooks", source: "Rice University", url: "https://openstax.org/subjects", desc: "100% free university physics, calculus, biology, chemistry & economics books." },
-    { id: "pb_dopamine", cat: "playbooks", title: "Playbook: Dopamine Resensitization Protocol", source: "Offline Mental Model", offlineBody: "1. High-stimulus cheap dopamine (short-form feeds, constant notifications) downregulates D2 receptors, making hard coding/study feel physically painful.\n2. Rule: Zero recreational screen in the first 60 minutes after waking.\n3. When an urge hits, trigger the 10-Second Urge Breaker: stillness breaks the cue-craving loop before motor action fires.", desc: "How to restore baseline focus drive within 72 hours by eliminating cheap morning spikes." },
-    { id: "pb_flowtime", cat: "playbooks", title: "Playbook: Flowtime Physics vs. Rigid Pomodoro", source: "Offline Mental Model", offlineBody: "1. Never interrupt peak cognitive flow just because a 25-minute bell rang.\n2. Use Flowtime Open mode: work until natural cognitive fatigue hits, then take Earned Break = Focused Minutes ÷ 5.\n3. Park every random thought in the Distraction Park inbox in <2 seconds so working memory stays 100% devoted to the problem.", desc: "Protect deep problem-solving flow states while earning proportional recovery breaks." },
-    { id: "pb_fsrs", cat: "playbooks", title: "Playbook: Active Recall & SM-2 Spacing Curve", source: "Offline Mental Model", offlineBody: "1. Re-reading notes creates an illusion of competence; retrieval under friction builds myelin.\n2. Rate cards honestly: Again (1) resets interval to 1 day; Hard (2) tightens ease; Good (3) multiplies by Ease Factor (~2.5x); Easy (4) accelerates mastery.\n3. Convert every failed mock question or bug fix into an atomic SM-2 card immediately.", desc: "Mathematical memory retention system for algorithms, formulas, and medical/technical facts." }
-  ];
+  /* ========================================================================
+     3. CUSTOM N-SESSION GENERATOR SEED TEMPLATES (17, 22, 30 SESSIONS)
+     ======================================================================== */
+  COMEBACK_DATA.generateTemplateSlots = function (count) {
+    const n = Math.max(2, Math.min(48, Number(count) || 20));
+    const startMinutes = 6 * 60; // 06:00
+    const endMinutes = 22 * 60 + 30; // 22:30
+    const span = Math.floor((endMinutes - startMinutes) / n);
+    const categories = [
+      "Health & Mind",
+      "DSA & Coding",
+      "Core Academics",
+      "System Build",
+      "Recovery & Logistics"
+    ];
+    const labels = [
+      "Morning Hydration & Wake Protocol",
+      "Breathwork & Mobility Prime",
+      "DSA Pattern Sprint Block",
+      "Core CS Theory & Notes",
+      "Active Recall SM-2 Deck",
+      "System Engineering & Git Commit",
+      "Algorithmic Problem Drill",
+      "Midday Fuel & Screen Break",
+      "Timed Mock / Aptitude Sprint",
+      "Project Feature Implementation",
+      "Physical Conditioning / Workout",
+      "Evening Consolidation & Refactor",
+      "Daily Debrief & Sleep Lock"
+    ];
 
-  const OPPORTUNITIES_RADAR = [
-    { id: "op_gsoc", region: "Global", title: "Google Summer of Code (GSoC)", org: "Google Open Source", url: "https://summerofcode.withgoogle.com/", desc: "Paid global open-source software engineering mentorship with 180+ organizations." },
-    { id: "op_lfx", region: "Global", title: "LFX Mentorship (Linux Foundation / CNCF)", org: "Linux Foundation", url: "https://mentorship.lfx.linuxfoundation.org/", desc: "Quarterly paid cloud-native, Kubernetes, kernel & Rust engineering mentorships." },
-    { id: "op_mlh", region: "Global", title: "Major League Hacking (MLH) & Devpost", org: "Global Hackathons", url: "https://devpost.com/hackathons", desc: "Weekend global & online hackathons to build shipped Proof-of-Work artifacts." },
-    { id: "op_unstop", region: "India", title: "Unstop — Hiring Challenges & Hackathons", org: "India Tech & CRT", url: "https://unstop.com/competitions", desc: "Flipkart GRID, Tata Imagination, Adobe, Wells Fargo & campus hiring challenges." },
-    { id: "op_sih", region: "India", title: "Smart India Hackathon (SIH)", org: "Govt. of India", url: "https://www.sih.gov.in/", desc: "National 36-hour product engineering hackathon solving real ministry & industry statements." },
-    { id: "op_yc", region: "Global", title: "Y Combinator Work at a Startup", org: "YC Engineering", url: "https://www.workatastartup.com/", desc: "Direct engineering & founding intern roles at high-velocity YC startups." }
-  ];
+    const fmt = (totalM) => {
+      const clamped = Math.max(0, Math.min(23 * 60 + 59, totalM));
+      const hh = String(Math.floor(clamped / 60)).padStart(2, "0");
+      const mm = String(clamped % 60).padStart(2, "0");
+      return `${hh}:${mm}`;
+    };
 
-  const DEFAULT_FLASHCARDS = [
-    { id: "fc_1", subject: "DSA", isCode: false, front: "What is the time & space complexity of Dijkstra's Algorithm using a Binary Min-Heap?", back: "Time: O((V + E) log V)\nSpace: O(V + E) for adjacency list + distance array + priority queue.", interval: 1, repetition: 0, easeFactor: 2.5, dueDate: "2020-01-01" },
-    { id: "fc_2", subject: "System Design", isCode: false, front: "Explain the CAP Theorem in distributed systems.", back: "During a network Partition (P), a distributed data store must choose between Consistency (C — every read receives the most recent write) and Availability (A — every request receives a non-error response).", interval: 1, repetition: 0, easeFactor: 2.5, dueDate: "2020-01-01" },
-    { id: "fc_3", subject: "DSA", isCode: true, front: "Write the iterative binary search loop invariant to avoid infinite loops.", back: "while (lo <= hi) {\n  const mid = lo + ((hi - lo) >> 1);\n  if (arr[mid] === target) return mid;\n  if (arr[mid] < target) lo = mid + 1;\n  else hi = mid - 1;\n}", interval: 1, repetition: 0, easeFactor: 2.5, dueDate: "2020-01-01" }
-  ];
-
-  global.ComebackData = {
-    RANKS,
-    BADGES,
-    ALARM_MOTIFS,
-    DEFAULT_MODES,
-    KNOWLEDGE_CARTRIDGES,
-    OPPORTUNITIES_RADAR,
-    DEFAULT_FLASHCARDS
+    const rows = [];
+    for (let i = 0; i < n; i++) {
+      const s = startMinutes + i * span;
+      const e = i === n - 1 ? endMinutes : startMinutes + (i + 1) * span;
+      rows.push({
+        id: `tpl_${n}_${i + 1}`,
+        start: fmt(s),
+        end: fmt(e),
+        title: `Session ${i + 1}: ${labels[i % labels.length]}`,
+        cat: categories[i % categories.length],
+        weight: 1,
+        minViable: `Complete core 15-min minimum viable block for Session ${i + 1}`
+      });
+    }
+    return rows;
   };
+
+  /* ========================================================================
+     4. 20 CLASSICAL & CINEMATIC WEB AUDIO ALARM MOTIFS
+     ======================================================================== */
+  COMEBACK_DATA.ALARM_MOTIFS = [
+    { id: "beethoven_5", name: "Beethoven — Symphony No. 5 (Fate Motif)", tempo: 108, notes: [392, 392, 392, 311.13, 0, 349.23, 349.23, 349.23, 293.66] },
+    { id: "mozart_40", name: "Mozart — Symphony No. 40 in G Minor", tempo: 132, notes: [311.13, 293.66, 293.66, 311.13, 293.66, 293.66, 311.13, 293.66, 293.66, 466.16] },
+    { id: "bach_toccata", name: "J.S. Bach — Toccata in D Minor", tempo: 116, notes: [440, 392, 440, 0, 392, 349.23, 329.63, 293.66, 277.18, 293.66] },
+    { id: "vivaldi_winter", name: "Vivaldi — Four Seasons: Winter Allegro", tempo: 144, notes: [523.25, 523.25, 523.25, 523.25, 493.88, 493.88, 493.88, 493.88, 523.25, 622.25] },
+    { id: "grieg_hall", name: "Grieg — In the Hall of the Mountain King", tempo: 128, notes: [246.94, 277.18, 293.66, 329.63, 369.99, 293.66, 369.99, 349.23, 277.18, 349.23] },
+    { id: "chopin_nocturne", name: "Chopin — Nocturne Op. 9 No. 2 Dawn", tempo: 92, notes: [466.16, 783.99, 739.99, 783.99, 698.46, 783.99, 622.25, 466.16] },
+    { id: "tchaikovsky_swan", name: "Tchaikovsky — Swan Lake Theme", tempo: 102, notes: [659.25, 440, 493.88, 523.25, 587.33, 659.25, 523.25, 659.25, 523.25] },
+    { id: "ode_to_joy", name: "Beethoven — Ode to Joy Brass", tempo: 120, notes: [329.63, 329.63, 349.23, 392, 392, 349.23, 329.63, 293.66, 261.63, 261.63, 293.66, 329.63] },
+    { id: "turkish_march", name: "Mozart — Rondo Alla Turca", tempo: 138, notes: [493.88, 440, 415.3, 440, 523.25, 0, 587.33, 523.25, 493.88, 523.25, 659.25] },
+    { id: "fur_elise", name: "Beethoven — Für Elise Precision Bell", tempo: 118, notes: [659.25, 622.25, 659.25, 622.25, 659.25, 493.88, 587.33, 523.25, 440] },
+    { id: "canon_d", name: "Pachelbel — Canon in D Chimes", tempo: 96, notes: [739.99, 659.25, 587.33, 554.37, 493.88, 440, 493.88, 554.37] },
+    { id: "ride_valkyries", name: "Wagner — Ride of the Valkyries", tempo: 136, notes: [293.66, 369.99, 293.66, 369.99, 440, 369.99, 440, 587.33, 440] },
+    { id: "carmen_toreador", name: "Bizet — Toreador March", tempo: 126, notes: [392, 440, 392, 329.63, 329.63, 329.63, 293.66, 329.63, 349.23, 293.66] },
+    { id: "interstellar_pulse", name: "Cinematic Organ — Time Dilation Pulse", tempo: 110, notes: [440, 659.25, 440, 659.25, 493.88, 659.25, 523.25, 659.25] },
+    { id: "inception_brass", name: "Cinematic Sub-Brass — Titanium Wake", tempo: 90, notes: [146.83, 293.66, 440, 587.33, 0, 130.81, 261.63, 392, 523.25] },
+    { id: "cyber_arpeggio", name: "Neon Arpeggiator — Reactor Ignition", tempo: 150, notes: [261.63, 329.63, 392, 523.25, 659.25, 783.99, 659.25, 523.25] },
+    { id: "zen_singing_bowl", name: "Tibetan Harmonic Singing Bowl", tempo: 76, notes: [432, 648, 864, 0, 528, 792] },
+    { id: "naval_quarters", name: "Naval Watch Command Whistle", tempo: 142, notes: [587.33, 880, 587.33, 880, 1174.66, 0, 880, 1174.66] },
+    { id: "morning_mood", name: "Grieg — Morning Mood Sunrise", tempo: 100, notes: [659.25, 587.33, 523.25, 587.33, 659.25, 587.33, 523.25, 587.33, 659.25, 783.99] },
+    { id: "william_tell", name: "Rossini — William Tell Overture Finale", tempo: 156, notes: [293.66, 293.66, 392, 293.66, 293.66, 392, 293.66, 392, 493.88, 392, 293.66] }
+  ];
+
+  /* ========================================================================
+     5. CRYSTALLINE RANK LADDER & 16 ACHIEVEMENT BADGES
+     ======================================================================== */
+  COMEBACK_DATA.RANK_LADDER = [
+    { level: 1, name: "Initiate", minXp: 0 },
+    { level: 2, name: "Vanguard", minXp: 500 },
+    { level: 3, name: "Operator", minXp: 1400 },
+    { level: 4, name: "Architect", minXp: 2800 },
+    { level: 5, name: "Sentinel", minXp: 4800 },
+    { level: 6, name: "Commander", minXp: 7500 },
+    { level: 7, name: "Grandmaster", minXp: 11000 },
+    { level: 8, name: "Sovereign", minXp: 16000 },
+    { level: 9, name: "Titanium Apex", minXp: 23000 }
+  ];
+
+  COMEBACK_DATA.BADGES = [
+    { id: "b_first_step", title: "Ignition", desc: "Complete your first scheduled session or focus sprint." },
+    { id: "b_streak_3", title: "Spark Momentum", desc: "Maintain a 3-day execution streak (≥75% score)." },
+    { id: "b_streak_7", title: "Cryo Forged", desc: "Reach a 7-day streak and earn a Cryo Streak Shield." },
+    { id: "b_streak_21", title: "Neural Wiring", desc: "Sustain a 21-day streak of disciplined execution." },
+    { id: "b_streak_60", title: "Unbreakable", desc: "Reach a 60-day elite streak." },
+    { id: "b_perfect_day", title: "1000-Pt Perfection", desc: "Score 950+ normalized points in a single day." },
+    { id: "b_focus_60", title: "Deep Diver", desc: "Log 60+ minutes of deep focus in one day." },
+    { id: "b_focus_10h", title: "Flow Architect", desc: "Accumulate 10 lifetime hours in Zen Focus Studio." },
+    { id: "b_focus_50h", title: "Monk Mode", desc: "Accumulate 50 lifetime hours in Zen Focus Studio." },
+    { id: "b_urge_1", title: "Impulse Slayer", desc: "Defeat your first dopamine urge with the 10s Shield." },
+    { id: "b_urge_25", title: "Iron Cortex", desc: "Defeat 25 urges without relapsing." },
+    { id: "b_pow_1", title: "Artifact Shipper", desc: "Log your first Proof-of-Work artifact." },
+    { id: "b_pow_20", title: "Builder Velocity", desc: "Ship 20 verifiable Proof-of-Work artifacts." },
+    { id: "b_sm2_25", title: "Memory Palace", desc: "Review 25 SM-2 flashcards." },
+    { id: "b_phone_clean", title: "Digital Sovereign", desc: "Stay under your 180-minute phone cap for 7 days." },
+    { id: "b_custom_sched", title: "Routine Engineer", desc: "Create and activate a custom N-session schedule." }
+  ];
+
+  /* ========================================================================
+     6. DEFAULT SM-2 SPACED REPETITION DECK (DSA, JAVA, OS, DBMS, CN)
+     ======================================================================== */
+  COMEBACK_DATA.DEFAULT_SM2_CARDS = [
+    {
+      id: "sm2_dsa_1",
+      subject: "DSA Graphs",
+      isCode: true,
+      front: "Dijkstra's Shortest Path: Why does Dijkstra fail on graphs with negative edge weights, and what is its time complexity with a binary min-heap?",
+      back: "Greedy assumption breaks because an already-settled vertex can later receive a shorter path via a negative edge. Complexity: O((V + E) log V) using priority_queue / PriorityQueue.",
+      reps: 0,
+      interval: 0,
+      ease: 2.5,
+      dueDate: "2000-01-01"
+    },
+    {
+      id: "sm2_dsa_2",
+      subject: "DSA Dynamic Programming",
+      isCode: true,
+      front: "0/1 Knapsack vs Unbounded Knapsack: How does the inner capacity loop direction differ in 1D space-optimized DP?",
+      back: "0/1 Knapsack iterates capacity backwards (W down to wt[i]) so each item is used at most once. Unbounded Knapsack iterates forwards (wt[i] up to W) allowing reuse.",
+      reps: 0,
+      interval: 0,
+      ease: 2.5,
+      dueDate: "2000-01-01"
+    },
+    {
+      id: "sm2_java_1",
+      subject: "Java JVM",
+      isCode: false,
+      front: "Explain how Java HashMap handles collisions in Java 8+ when a bucket grows large.",
+      back: "Buckets start as singly-linked lists. Once a bucket reaches TREEIFY_THRESHOLD (8 nodes) and total capacity >= 64, the linked list converts into a balanced Red-Black Tree, improving worst-case lookup from O(n) to O(log n).",
+      reps: 0,
+      interval: 0,
+      ease: 2.5,
+      dueDate: "2000-01-01"
+    },
+    {
+      id: "sm2_os_1",
+      subject: "Operating Systems",
+      isCode: false,
+      front: "What are the 4 necessary Coffman conditions for a Deadlock to occur?",
+      back: "1. Mutual Exclusion\n2. Hold and Wait\n3. No Preemption\n4. Circular Wait\nBreaking any single condition prevents deadlock.",
+      reps: 0,
+      interval: 0,
+      ease: 2.5,
+      dueDate: "2000-01-01"
+    },
+    {
+      id: "sm2_dbms_1",
+      subject: "DBMS & SQL",
+      isCode: false,
+      front: "What distinguishes BCNF (Boyce-Codd Normal Form) from 3NF?",
+      back: "In 3NF, for every non-trivial functional dependency X -> Y, either X is a superkey OR Y is a prime attribute. BCNF removes the second exception: for EVERY non-trivial FD X -> Y, X MUST be a superkey.",
+      reps: 0,
+      interval: 0,
+      ease: 2.5,
+      dueDate: "2000-01-01"
+    },
+    {
+      id: "sm2_cn_1",
+      subject: "Computer Networks",
+      isCode: false,
+      front: "Why does TCP use a 3-Way Handshake (SYN, SYN-ACK, ACK) instead of a 2-Way Handshake?",
+      back: "To synchronize Initial Sequence Numbers (ISN) in both directions and prevent delayed duplicate SYN packets from opening half-open ghost connections on the server.",
+      reps: 0,
+      interval: 0,
+      ease: 2.5,
+      dueDate: "2000-01-01"
+    }
+  ];
+
+  /* ========================================================================
+     7. OFFLINE CS & DSA KNOWLEDGE CARTRIDGES
+     ======================================================================== */
+  COMEBACK_DATA.CS_CARTRIDGES = [
+    {
+      id: "cart_dsa_patterns",
+      category: "dsa",
+      badge: "DSA · COMPLEXITY",
+      title: "14 Core Coding Interview Patterns Cheatsheet",
+      summary: "Sliding Window, Two Pointers, Fast & Slow Pointers, Merge Intervals, Cyclic Sort, Monotonic Stack, Top-K Heap, Binary Search on Answer, Backtracking, Topological Sort & Union-Find.",
+      bullets: [
+        "Input size N <= 20 -> Backtracking / Bitmask DP O(2^N)",
+        "Input size N <= 10^3 -> O(N^2) DP or nested graph traversal",
+        "Input size N <= 10^5 -> O(N log N) Sorting, Heap, Segment Tree, Binary Search",
+        "Input size N <= 10^7 -> O(N) Two-Pointer, Prefix Sum, Hashing"
+      ]
+    },
+    {
+      id: "cart_java_concurrency",
+      category: "java",
+      badge: "JAVA · BACKEND",
+      title: "Java Concurrency, CompletableFuture & Virtual Threads",
+      summary: "Mastering ExecutorService, ReentrantLock, volatile visibility guarantees, ConcurrentHashMap striping, and Project Loom Virtual Threads for high-throughput I/O.",
+      bullets: [
+        "volatile guarantees happens-before memory visibility, NOT compound atomicity.",
+        "Use AtomicInteger / LongAdder for lock-free high-contention counters.",
+        "Virtual Threads (Java 21+) mount onto carrier OS threads and unmount automatically during blocking socket/DB calls."
+      ]
+    },
+    {
+      id: "cart_os_dbms",
+      category: "core",
+      badge: "OS · DBMS · CN",
+      title: "ACID Transactions, MVCC & Page Replacement Core",
+      summary: "Isolation levels (Read Committed, Repeatable Read, Serializable), Write-Ahead Logging (WAL), B+ Tree indexing, and LRU vs Clock page replacement.",
+      bullets: [
+        "MVCC prevents readers from blocking writers by maintaining versioned row snapshots.",
+        "Covering indexes satisfy queries directly from leaf nodes without heap table lookups.",
+        "Thrashing occurs when working-set pages exceed physical frames, spiking page-fault rate."
+      ]
+    },
+    {
+      id: "cart_deep_protocol",
+      category: "protocol",
+      badge: "COGNITIVE PROTOCOL",
+      title: "Ultradian 90-Minute Focus & Dopamine Baseline Protocol",
+      summary: "Aligning deep cognitive sprints with natural 90-minute Basic Rest-Activity Cycles and protecting tonic dopamine by eliminating cheap morning phone spikes.",
+      bullets: [
+        "First 60 minutes after waking: zero short-form feeds or notifications.",
+        "Use 40Hz Gamma binaural beats during problem-solving; 10Hz Alpha during reading.",
+        "When distracted, dump the thought into the Distraction Park in <5 seconds and resume."
+      ]
+    }
+  ];
+
+  /* ========================================================================
+     8. INDIAN ENGINEERING STUDENT OPPORTUNITIES RADAR
+     ======================================================================== */
+  COMEBACK_DATA.OPPORTUNITIES = [
+    {
+      title: "Google Summer of Code (GSoC)",
+      tag: "OPEN SOURCE · GLOBAL STIPEND",
+      window: "Proposals: March – April",
+      desc: "Contribute to open-source organizations (Apache, Linux Foundation, LLVM, CNCF) with mentorship and USD stipend.",
+      url: "https://summerofcode.withgoogle.com/"
+    },
+    {
+      title: "Smart India Hackathon (SIH)",
+      tag: "NATIONAL HACKATHON · GOVT OF INDIA",
+      window: "Internal Prelims: Aug – Sept",
+      desc: "36-hour nationwide product engineering marathon solving real ministry and industry problem statements.",
+      url: "https://www.sih.gov.in/"
+    },
+    {
+      title: "LFX Mentorship (Linux Foundation)",
+      tag: "CLOUD & SYSTEMS · PAID",
+      window: "Spring / Summer / Fall Terms",
+      desc: "Work directly on Kubernetes, Prometheus, eBPF, and cloud-native infrastructure with paid mentorship.",
+      url: "https://mentorship.lfx.linuxfoundation.org/"
+    },
+    {
+      title: "ICPC Asia Regional Contests",
+      tag: "COMPETITIVE PROGRAMMING",
+      window: "Regionals: Oct – Jan",
+      desc: "Premier algorithmic team programming championship across Amritapuri, Kanpur, Kharagpur & Gwalior-Pune sites.",
+      url: "https://icpc.global/"
+    },
+    {
+      title: "Microsoft Imagine Cup & SDE Internships",
+      tag: "PRODUCT & SWE CAREERS",
+      window: "Rolling Cycles",
+      desc: "Build AI/cloud solutions or apply for SWE summer internships with strong DSA + System Design fundamentals.",
+      url: "https://careers.microsoft.com/students"
+    },
+    {
+      title: "Outreachy & MLH Fellowship",
+      tag: "REMOTE ENGINEERING FELLOWSHIP",
+      window: "Bi-Annual Cohorts",
+      desc: "Paid remote open-source software engineering internships for underrepresented builders worldwide.",
+      url: "https://www.outreachy.org/"
+    }
+  ];
+
+  global.COMEBACK_DATA = COMEBACK_DATA;
 })(window);
